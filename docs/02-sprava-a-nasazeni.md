@@ -60,6 +60,22 @@ npx supabase functions deploy save-ai-key ai-complete transcribe admin-users
 
 ## 5. Frontend
 
+### Varianta A (doporučeno): Netlify napojené na GitHub
+
+1. Na netlify.com → **Add new site → Import an existing project → GitHub** → vyber repozitář `MindBranch`.
+2. Nastavení sestavení se načte samo ze souboru `netlify.toml` (složka `web`, příkaz `node tools/netlify-config.mjs`).
+3. **Site configuration → Environment variables** přidej:
+   - `SUPABASE_URL` = `https://TVUJ_PROJECT_REF.supabase.co`
+   - `SUPABASE_ANON_KEY` = veřejný anon / publishable klíč (nikdy service_role ani `sb_secret_…`, sestavení by se zastavilo)
+   - volitelně `APP_NAME` = `MindBranch`
+4. **Deploy.** Každé další sloučení do `main` na GitHubu = automaticky nová verze webu.
+5. **Domain management** → přidej vlastní (sub)doménu, např. `mindbranch.webdesignlab.cz` (u registrátora CNAME na adresu z Netlify). HTTPS zařídí Netlify samo.
+6. Adresu pak dopiš do `APP_ORIGIN`, `APP_URL` (secrets funkcí) a do Site URL v Supabase Auth.
+
+Výchozí `web/_headers` povoluje spojení na `*.supabase.co`. Přísnější verzi jen pro tvůj projekt vytvoříš příkazem v kroku 2 varianty B.
+
+### Varianta B: ruční nahrání na hosting
+
 1. Ve složce `web/` zkopíruj `config.example.js` jako `config.js` a vyplň:
    ```js
    window.MINDMAPA_CONFIG = {
