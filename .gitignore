@@ -3,3 +3,5 @@ web/config.js
 test/shots/
 .env
 supabase/.temp/
+node_modules
+supabase/functions/deno.lock

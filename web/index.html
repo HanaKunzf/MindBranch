@@ -861,7 +861,7 @@ addEventListener('resize',()=>{if(VIEW==='cal')renderView()})}
 
 /* ---------- backend (Supabase) ---------- */
 function makeSupabaseBE(cfg){
-  let sb=null,session=null;const fnUrl=n=>`${cfg.supabaseUrl.replace(/\/+$/,'')}/functions/v1/${n}`;
+  let sb=null,session=null;const fnUrl=n=>`${cfg.supabaseUrl.replace(/\/+$/,'')}/functions/v1/api/${n}`;
   const loadLib=()=>new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js';sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=()=>ko(new Error('Nepodařilo se načíst knihovnu Supabase.'));document.head.append(sc)});
   const E=(r,msg)=>{if(r.error)throw{code:r.error.code||r.status,message:msg||r.error.message};return r.data};
   async function fn(name,body,signal){const {data:{session:s}}=await sb.auth.getSession();if(!s)throw{code:401,message:'Přihlášení vypršelo.'};
