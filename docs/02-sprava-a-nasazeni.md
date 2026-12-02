@@ -47,7 +47,7 @@ npx supabase secrets set \
 Nasaď funkce:
 
 ```bash
-npx supabase functions deploy save-ai-key ai-complete transcribe admin-users
+npx supabase functions deploy api
 ```
 
 ## 4. Nastavení přihlašování (Supabase → Authentication)

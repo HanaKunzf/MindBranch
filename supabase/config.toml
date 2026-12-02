@@ -6,11 +6,5 @@ enable_signup = false          # registrace jen na pozvánku
 enable_signup = false
 double_confirm_changes = true
 
-[functions.save-ai-key]
-verify_jwt = true
-[functions.ai-complete]
-verify_jwt = true
-[functions.transcribe]
-verify_jwt = true
-[functions.admin-users]
+[functions.api]
 verify_jwt = true

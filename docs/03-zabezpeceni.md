@@ -152,7 +152,7 @@ Kdo má zároveň přístup k databázi **i** k tajnému klíči serverových fu
 
 ## 7. Serverové funkce (Edge Functions)
 
-Všechny čtyři funkce (`save-ai-key`, `ai-complete`, `transcribe`, `admin-users`):
+Všechny čtyři operace (`save-ai-key`, `ai-complete`, `transcribe`, `admin-users`, cesty funkce `api`):
 
 - vyžadují platný JWT (ověřuje brána Supabase i samotná funkce),
 - ověří, že profil existuje a není zablokovaný,

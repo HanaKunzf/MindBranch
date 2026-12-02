@@ -3,6 +3,8 @@
 ## v1.0.1 – 2. 12. 2026
 - Nasazení na Netlify přímo z GitHubu: `netlify.toml` a generování `config.js` z proměnných prostředí (s pojistkou proti vložení tajného klíče).
 - Návod k nasazení doplněn o variantu Netlify + vlastní doména.
+- Serverové funkce sloučeny do jedné funkce `api` (cesty `/api/save-ai-key`, `/api/ai-complete`, `/api/transcribe`, `/api/admin-users`) – jednodušší nasazení.
+- Funkce `touch_updated_at` má pevný `search_path` (doporučení bezpečnostního poradce Supabase).
 
 ## v1.0.0 – 2. 12. 2026
 První produkční verze MindBranch.
