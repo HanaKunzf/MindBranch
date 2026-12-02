@@ -1,8 +1,10 @@
 # Historie verzí
 
-## v1.0.2 – 2. 12. 2026
+## v1.0.3 – 2. 12. 2026
 - Šifrovací klíč se generuje přímo v databázi do Supabase Vault a adresa webu je v privátní tabulce – žádné ruční zadávání tajemství.
 - Databázový trigger `invite_only`: nový účet vznikne jen z pozvánky.
+
+## v1.0.2 – 2. 12. 2026
 - Serverové funkce sloučeny do jedné funkce `api` (cesty `/api/save-ai-key`, `/api/ai-complete`, `/api/transcribe`, `/api/admin-users`) – jednodušší nasazení.
 - `KEY_ENCRYPTION_SECRET` může být i náhodné heslo (min. 32 znaků) – klíč se z něj odvodí přes SHA-256.
 - Funkce `touch_updated_at` má pevný `search_path` (doporučení bezpečnostního poradce Supabase).
