@@ -34,6 +34,13 @@ function mkDeps() {
 const req = (jwt: string | null, body: unknown, origin = 'https://mapa.example.cz') => new Request('https://x/fn', { method: 'POST', headers: { ...(jwt ? { authorization: 'Bearer ' + jwt } : {}), origin, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const J = async (r: Response) => ({ status: r.status, body: await r.json(), headers: r.headers });
 
+await t('tajemství: base64 i dlouhé heslo, krátké odmítnuto', async () => {
+  const { importSecret, encryptKey, decryptKey } = await import('../supabase/functions/_shared/crypto.ts');
+  for (const sec of [SECRET, 'Xk9#mQ2!vL7$pR4&wT8*zN1@bH6^cJ3%dF5']) { const k = await importSecret(sec); const e = await encryptKey(k, 'tajny-klic', A); assert.equal(await decryptKey(k, e.cipher, e.iv, A), 'tajny-klic'); }
+  await assert.rejects(importSecret('kratke-heslo'));
+  const k1 = await importSecret('Xk9#mQ2!vL7$pR4&wT8*zN1@bH6^cJ3%dF5'), k2 = await importSecret('Xk9#mQ2!vL7$pR4&wT8*zN1@bH6^cJ3%dF6');
+  const e = await encryptKey(k1, 'tajny-klic', A); await assert.rejects(decryptKey(k2, e.cipher, e.iv, A));
+});
 await t('bez přihlášení 401', async () => { const { d } = mkDeps(); assert.equal((await handleSaveKey(req(null, {}), d)).status, 401); });
 await t('neplatný token 401', async () => { const { d } = mkDeps(); assert.equal((await handleAiComplete(req('bad', { prompt: 'x' }), d)).status, 401); });
 await t('CORS jen pro povolenou doménu', async () => {
