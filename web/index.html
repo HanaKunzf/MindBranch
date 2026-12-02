@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MindBranch</title>
+<meta name="referrer" content="no-referrer">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: professional desktop mapping tool in the spirit of MindManager 2023 — calm, dense, precise.
+   IDEA: an office ribbon above a clean map canvas: central topic box, tinted main-topic boxes, underlined subtopics.
+   PICTURE: the live map itself, curved branch connectors, topic markers (priority, progress, notes, due date).
+   COLOUR and TYPE: white / night #12161c, deep blue central topic #1d4f91, 8 branch colours; Segoe UI → Figtree.
+   LAYOUT: app bar + ribbon (tabs, grouped buttons) on top, full canvas, properties pane right, AI prompt docked bottom. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#12161c);--ink:light-dark(#1b1f24,#e9edf2);--muted:light-dark(#5f6874,#98a2ae);
+  --card:light-dark(#ffffff,#1a1f27);--rib:light-dark(#f6f7f9,#171c23);--line:light-dark(#dfe3e8,#2a313b);
+  --chip:light-dark(#eceff3,#232a33);--hov:light-dark(#e3ebf7,#22324a);--accent:#2f6fd0;--root:#1d4f91;
+  --shadow:light-dark(0 8px 28px rgba(20,30,45,.14),0 8px 28px rgba(0,0,0,.55));
+  --font:"Segoe UI",Figtree,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{position:fixed;inset:0 0 auto 0;z-index:5;background:var(--rib);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.app{display:flex;align-items:center;gap:4px;padding:4px max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));height:48px}
+.logo{width:28px;height:28px;flex:none;margin:0 4px}
+#title{flex:1;height:40px;border:1px solid transparent;background:transparent;font-weight:700;font-size:17px;padding:0 8px;border-radius:6px;text-overflow:ellipsis}
+#title:hover,#title:focus{border-color:var(--line);background:var(--card);outline:none}
+#save{font-size:12px;color:var(--muted);white-space:nowrap;padding:0 6px}
+.ib{height:44px;min-width:44px;padding:0 10px;border:0;border-radius:6px;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ib:hover:not(:disabled){background:var(--hov)}.ib:disabled{opacity:.35;cursor:default}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:2px;padding:0 max(8px,env(safe-area-inset-left));overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar,.ribbon::-webkit-scrollbar{display:none}
+.tab{height:36px;padding:0 14px;border:0;background:transparent;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap;color:var(--muted)}
+.tab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.ribbon{display:flex;align-items:stretch;gap:0;padding:4px max(8px,env(safe-area-inset-left)) 2px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none;min-height:86px}
+.grp{display:flex;flex-direction:column;padding:0 6px;border-right:1px solid var(--line);flex:none}
+.grp:last-child{border-right:0}
+.grp>div{display:flex;gap:2px;flex:1;align-items:flex-start}
+.grp>span{font-size:11px;color:var(--muted);text-align:center;padding:2px 0 3px;white-space:nowrap}
+.rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:54px;min-height:60px;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:12px;white-space:nowrap}
+.rb svg.i{width:24px;height:24px}
+.rb:hover:not(:disabled){background:var(--hov);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.rb:disabled{opacity:.35;cursor:default}
+.rb.on{background:var(--hov);border-color:var(--accent)}
+.rb .mk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.panel-r{display:none}
+#cv{position:fixed;inset:0;touch-action:none;background:var(--bg);cursor:default}
+#cv.panning{cursor:grabbing}
+svg#svg{width:100%;height:100%;display:block}
+.n{cursor:pointer}
+.n text{font-family:var(--font);pointer-events:none;user-select:none}
+.n.drag{opacity:.7;pointer-events:none}
+.n.drop .b{stroke:var(--accent)!important;stroke-width:3!important}
+.e{fill:none;stroke-linecap:round}
+.tog path,.xp path,.xp rect{pointer-events:none}.xp{cursor:pointer}
+.sel{fill:none;stroke:var(--accent);stroke-width:2}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:5;width:min(720px,calc(100% - 20px));display:grid;gap:6px}
+#msg{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;text-align:center;box-shadow:var(--shadow);justify-self:center;max-width:100%}
+#msg:empty{display:none}#msg.err{color:#d9433b}
+.ai{display:flex;gap:6px;align-items:center;padding:5px 5px 5px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.ai svg{color:var(--accent);width:22px;height:22px}
+.ai.busy svg{animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#prompt{flex:1;height:44px;border:0;background:transparent;font-size:16px;outline:none}
+#send{height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:600}
+#send:disabled{opacity:.4}
+#ed{position:fixed;z-index:6;border:2px solid var(--accent);border-radius:6px;padding:4px 10px;background:var(--card);text-align:center;outline:none;box-shadow:var(--shadow)}
+#ed[hidden]{display:none}
+.pop{position:fixed;z-index:8;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:10px}
+.pop[hidden]{display:none}
+#colors{display:flex;gap:8px;flex-wrap:wrap;max-width:240px}
+.sw{width:44px;height:44px;border-radius:8px;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.sw.auto{background:linear-gradient(135deg,#2f6fd0 0 25%,#f08a24 0 50%,#3aa655 0 75%,#8b5cc7 0)}
+#props{position:fixed;z-index:4;right:10px;width:360px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:14px;display:grid;gap:10px;max-height:calc(100dvh - 200px);overflow:auto}
+#props[hidden]{display:none}
+#props h3{margin:0;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#props h3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#props label{font-size:12px;color:var(--muted);display:grid;gap:4px}
+#props textarea,#props input{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px;font-size:16px}
+#props textarea{min-height:140px;resize:vertical}
+#props select{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px}
+.sec{font-size:13px;font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:10px}
+.lr{display:grid;gap:6px}.lr[hidden]{display:none}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.files li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:4px 4px 4px 8px}
+.files img{width:40px;height:40px;object-fit:cover;border-radius:4px;flex:none}
+.files .fi{width:40px;height:40px;border-radius:4px;background:var(--chip);display:grid;place-items:center;flex:none;font-size:11px;font-weight:700;color:var(--muted)}
+.files a{flex:1;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.files small{color:var(--muted);font-size:12px;white-space:nowrap}
+.files:empty::before{content:"Zatím žádné přílohy";color:var(--muted);font-size:13px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.btn.off{opacity:.4;pointer-events:none}
+#props label.btn{display:inline-flex;align-items:center;cursor:pointer;font-size:15px;color:var(--ink)}
+.help details{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--card)}
+.help summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px;list-style-position:inside}
+.help details>div{padding:0 14px 12px;font-size:15px}
+.help kbd{display:inline-block;min-width:24px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font:600 12px/1.6 ui-monospace,Menlo,monospace;background:var(--rib);text-align:center}
+.help table{border-collapse:collapse;width:100%;font-size:14px}.help td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}.help td:first-child{white-space:nowrap;width:40%}
+.help ul{margin:6px 0;padding-left:20px}
+.ag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ag li button{width:100%;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);border-radius:8px;background:transparent;padding:10px 12px;min-height:44px}
+.ag .d{font-weight:700;white-space:nowrap}.ag .late .d{color:#d9433b}
+.ag small{display:block;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(10,14,20,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(60px,env(safe-area-inset-top)) 12px 12px}
+.sheet[hidden]{display:none}
+.panel{width:min(560px,100%);max-height:calc(100dvh - 80px);overflow:auto;background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:20px}
+.panel h2{margin:0 0 12px;font-size:20px;font-weight:700}
+.panel h4{margin:16px 0 6px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font-weight:600}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.maps{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.maps li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:2px 2px 2px 12px}
+.maps li.cur{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.maps .open{flex:1;text-align:left;border:0;background:transparent;min-height:44px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.maps small{color:var(--muted);font-weight:400;margin-left:6px}
+.panel textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+#vw{position:fixed;z-index:3;left:0;right:0;bottom:0;overflow:auto;background:var(--bg);padding:16px max(14px,env(safe-area-inset-right)) 130px max(14px,env(safe-area-inset-left))}
+#vw[hidden]{display:none}
+.vh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 auto 12px;max-width:1240px}
+.vh h2{margin:0;font-size:22px;font-weight:700;flex:1 1 auto}
+.vh select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;font-size:15px;max-width:240px}
+.vhint{max-width:1240px;margin:-4px auto 12px}
+.it{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;margin:0 0 6px;cursor:pointer;user-select:none}
+.it:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.it.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.it .dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:5px}
+.it .tx{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.it b{font-weight:600;overflow-wrap:anywhere}
+.it small{flex-basis:100%;color:var(--muted);font-size:12px}
+.it.late small{color:#d9433b;font-weight:600}
+.it.done b{text-decoration:line-through;color:var(--muted)}
+.pm{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;flex:none}
+.pg{width:18px;height:18px;flex:none}
+.ix{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:2;flex:none}
+.gr{width:30px;height:30px;display:grid;place-items:center;flex:none;margin:-5px -6px -5px 0;touch-action:none;color:var(--muted);cursor:grab}
+.gr svg{width:16px;height:16px;fill:currentColor}
+@media(pointer:fine){.gr{display:none}}
+.it.lift{opacity:.35}
+.ghost{position:fixed;z-index:20;pointer-events:none;box-shadow:var(--shadow);transform:rotate(1.5deg);margin:0}
+.over{outline:2px dashed var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 7%,var(--card))!important}
+.bd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1240px;margin:0 auto}
+.col{background:var(--rib);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:160px}
+.col h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:6px}.col h3 small{color:var(--muted);font-weight:400}
+.col>.hint{margin:0 0 8px}
+@media(max-width:760px){.bd{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.bd .col{flex:0 0 84%;scroll-snap-align:start}}
+.mx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1240px;margin:0 auto}
+.q1{background:color-mix(in srgb,#d9433b 7%,var(--rib))}.q2{background:color-mix(in srgb,#2f6fd0 7%,var(--rib))}.q3{background:color-mix(in srgb,#f08a24 8%,var(--rib))}
+@media(max-width:600px){.mx{grid-template-columns:minmax(0,1fr)}}
+.ol{max-width:900px;margin:0 auto}
+.olr{display:flex;align-items:flex-start;gap:2px}
+.olr.root{font-size:18px;font-weight:700;margin:0 0 10px 34px}
+.olt{width:32px;height:44px;border:0;background:transparent;flex:none;color:var(--muted);font-size:13px}
+.olr .it{margin-bottom:4px}
+.cn{display:flex;align-items:center;gap:4px}.cn b{min-width:9em;text-align:center;font-size:16px}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:1240px;margin:0 auto}
+.cw{font-size:12px;color:var(--muted);text-align:center;padding:4px 0}
+.cc{min-height:108px;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--card)}
+.cc.out{background:var(--rib)}.cc.out .cdn{opacity:.5}
+.cc.today,.cld.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cdn{font-size:12px;font-weight:700;color:var(--muted);display:block;margin:0 0 4px 2px}
+.today .cdn{color:var(--accent)}
+.cc .it{padding:4px 6px;min-height:0;font-size:12px;margin-bottom:3px;gap:5px}
+.cc .it .dot{width:8px;height:8px;margin-top:4px}.cc .it small{font-size:11px}
+.cc .pm,.cc .pg{width:15px;height:15px;font-size:10px}
+.cl{display:grid;gap:8px;max-width:700px;margin:0 auto}
+.cld{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card)}
+.cld .cdn{font-size:13px;text-transform:capitalize}
+.und{max-width:1240px;margin:16px auto 0}.und summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ut{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 8px;padding:6px;border-radius:8px;min-height:60px;border:1px dashed var(--line)}
+#auth{position:fixed;inset:0;z-index:30;background:var(--rib);display:grid;place-items:center;padding:20px;overflow:auto}
+#auth[hidden]{display:none}
+.abox{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:28px;display:grid;gap:12px}
+.abox h1{margin:0;font-size:26px;font-weight:800;display:flex;align-items:center;gap:10px}
+.abox p{margin:0;color:var(--muted)}
+.abox label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.abox input{height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+.abox .btn{width:100%;justify-content:center}
+.lnk{background:none;border:0;color:var(--accent);padding:8px 0;min-height:44px;text-align:left;font-size:14px}
+#aMsg{min-height:20px;font-size:14px}#aMsg.err{color:#d9433b}
+.form{display:grid;gap:10px}.form[hidden]{display:none}
+#acctMenu{position:fixed;z-index:9;right:10px;min-width:240px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;display:grid}
+#acctMenu[hidden]{display:none}
+#acctMenu .who{padding:8px 10px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis}
+#acctMenu button{height:44px;border:0;background:transparent;text-align:left;padding:0 10px;border-radius:6px}
+#acctMenu button:hover{background:var(--hov)}
+.panel .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.panel label.f{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.panel input:not([type=checkbox]):not([type=radio]),.panel select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+.panel .card{border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:10px;margin:0 0 12px}
+.panel .card h4{margin:0}
+.st{font-size:14px}.st.ok{color:#3aa655}.st.err{color:#d9433b}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}
+.chk input{width:20px;height:20px}
+.ut2{width:100%;border-collapse:collapse;font-size:14px}
+.ut2 td,.ut2 th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.ut2 th{font-size:12px;color:var(--muted);font-weight:600}
+.ut2 .ib{height:36px;font-size:13px;border:1px solid var(--line)}
+.est{width:100%;border-collapse:collapse;font-size:15px}
+.est td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.est td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.est tr.tot td{font-weight:800;border-bottom:0;font-size:17px}
+.warn{background:color-mix(in srgb,#f08a24 12%,var(--card));border:1px solid color-mix(in srgb,#f08a24 40%,var(--line));border-radius:8px;padding:10px;font-size:14px}
+.warn.bad{background:color-mix(in srgb,#d9433b 10%,var(--card));border-color:color-mix(in srgb,#d9433b 40%,var(--line))}
+.steps{display:grid;gap:4px;font-size:14px}.steps .on{font-weight:700}.steps .ok{color:#3aa655}
+@media(max-width:600px){.ut2 thead{display:none}.ut2 tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.ut2 td{border:0;padding:3px 0}.panel .grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){#save{display:none}.grp>span{display:none}.ribbon{min-height:68px}.rb{min-width:50px;min-height:56px;font-size:11px}
+  #props{left:10px;right:10px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom));top:auto!important;max-height:62dvh}}
+</style>
+</head>
+<body>
+<div id="auth" hidden><div class="abox">
+  <h1><svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><rect x="8" y="10" width="12" height="8" rx="3" fill="#1d4f91"/><path d="M20 14c3 0 3-7 6-7M20 14c3 0 3 7 6 7M8 14c-3 0-3-7-6-7M8 14c-3 0-3 7-6 7" stroke="#f08a24" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="appName">MindBranch</span></h1>
+  <p id="aSub">Přihlas se ke svým mapám.</p>
+  <form class="form" id="fLogin"><label>E-mail<input id="aEmail" type="email" autocomplete="email" required></label><label>Heslo<input id="aPw" type="password" autocomplete="current-password" required></label><button class="btn pri" type="submit">Přihlásit</button>
+    <button class="lnk" type="button" id="aMagic">Poslat přihlašovací odkaz e-mailem</button><button class="lnk" type="button" id="aForgot">Zapomenuté heslo</button></form>
+  <form class="form" id="fSetPw" hidden><label>Nové heslo (min. 10 znaků)<input id="aPw1" type="password" autocomplete="new-password" minlength="10" required></label><label>Heslo znovu<input id="aPw2" type="password" autocomplete="new-password" minlength="10" required></label><button class="btn pri" type="submit">Uložit heslo a pokračovat</button></form>
+  <div id="aMsg" role="status"></div>
+  <p class="hint">Registrace je jen na pozvánku. O přístup požádej správkyni aplikace.</p>
+</div></div>
+<div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amOut">Odhlásit</button></div>
+<section id="vw" hidden aria-live="polite"></section>
+<div id="cv"><svg id="svg" aria-label="MindBranch"><g id="world"><g id="edges"></g><g id="nodes"></g></g></svg></div>
+
+<header>
+  <div class="app">
+    <svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><rect x="8" y="10" width="12" height="8" rx="3" fill="#1d4f91"/><path d="M20 14c3 0 3-7 6-7M20 14c3 0 3 7 6 7M8 14c-3 0-3-7-6-7M8 14c-3 0-3 7-6 7" stroke="#f08a24" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <input id="title" aria-label="Název mapy" maxlength="80">
+    <span id="save"></span>
+    <button class="ib" id="bUndo" aria-label="Zpět (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ib" id="bRedo" aria-label="Znovu (Ctrl+Y)"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button class="ib" id="bHelp" aria-label="Nápověda (F1)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7M12 17v.5"/></svg></button>
+    <button class="ib" id="bAcct" aria-label="Účet a nastavení"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="ribbon" id="ribbon"></div>
+</header>
+
+<aside id="props" hidden aria-label="Karta tématu">
+  <h3><span id="pTitle">Karta tématu</span><button class="ib" id="pClose" aria-label="Zavřít kartu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h3>
+  <label>Název<input id="pName" maxlength="120"></label>
+  <label>Doplňující text<textarea id="pDesc" placeholder="Podrobnosti, souvislosti, odkazy… V mapě je text sbalený, rozbalíš ho šipkou u tématu."></textarea></label>
+  <div class="sec">Přílohy</div>
+  <ul class="files" id="pFiles"></ul>
+  <div class="row"><label class="btn" id="upLbl">Přidat soubor<input type="file" id="pUp" multiple hidden></label><button class="btn" id="pLinkB" type="button">Přidat odkaz</button></div>
+  <div id="pLinkRow" class="lr" hidden><input id="pLinkUrl" placeholder="https://… (OneDrive, Google Disk, web)" inputmode="url"><div class="row"><input id="pLinkName" placeholder="Název (nepovinné)" style="flex:1"><button class="btn pri" id="pLinkOk" type="button">Uložit</button></div></div>
+  <p class="hint" id="upHint"></p>
+  <div class="sec">Termín</div>
+  <div class="two"><label>Datum<input id="pDue" type="date"></label><label>Čas (nepovinný)<input id="pTime" type="time"></label></div>
+  <div class="two"><label>Délka<select id="pDur"><option value="15">15 min</option><option value="30">30 min</option><option value="60" selected>1 hodina</option><option value="90">1,5 hodiny</option><option value="120">2 hodiny</option><option value="240">4 hodiny</option></select></label>
+    <label>Připomenout<select id="pRem"><option value="">Bez připomínky</option><option value="10">10 min předem</option><option value="30">30 min předem</option><option value="60">1 hodinu předem</option><option value="1440">1 den předem</option><option value="10080">1 týden předem</option></select></label></div>
+  <label>Zodpovídá<input id="pWho" placeholder="Jméno" maxlength="40"></label>
+  <div class="row"><a class="btn" id="calG" target="_blank" rel="noopener">Google Kalendář</a><a class="btn" id="calO" target="_blank" rel="noopener">Outlook 365</a><button class="btn" id="calI" type="button">Stáhnout .ics</button></div>
+  <p class="hint" id="calHint"></p>
+</aside>
+
+<div class="dock">
+  <div id="msg" role="status"></div>
+  <form class="ai" id="aiForm">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+    <input id="prompt" autocomplete="off" aria-label="Pokyn pro AI">
+    <button id="send" type="submit">Pošli</button>
+  </form>
+</div>
+
+<input id="ed" hidden aria-label="Text tématu">
+<div class="pop" id="colPop" hidden><div id="colors"></div></div>
+
+<div class="sheet" id="mapsSheet" hidden><div class="panel">
+  <h2>Moje mapy</h2>
+  <ul class="maps" id="mapList"></ul>
+  <div class="row"><button class="btn pri" id="bNew">Nová prázdná mapa</button><button class="btn" id="bNewAi">Nová mapa z AI</button><button class="btn" data-close>Zavřít</button></div>
+</div></div>
+
+<div class="sheet" id="setSheet" hidden><div class="panel">
+  <h2>Nastavení AI</h2>
+  <p class="hint" style="margin:0 0 12px">Klíč se uloží šifrovaně na serveru a do prohlížeče se už nikdy nevrátí. Doporučení: vytvoř si u poskytovatele <b>samostatný klíč jen pro tuto aplikaci</b> a nastav <b>měsíční limit útraty</b>. Předplatné ChatGPT Plus nebo Claude Pro není API klíč.</p>
+  <div class="card"><h4>AI pro mapy</h4>
+    <div class="grid2"><label class="f">Poskytovatel<select id="sProv"><option value="anthropic">Anthropic (Claude)</option><option value="openai">OpenAI (ChatGPT)</option><option value="gemini">Google Gemini</option><option value="mistral">Mistral</option><option value="compatible">OpenAI-kompatibilní (OpenRouter, Groq…)</option></select></label>
+    <label class="f">Model<input id="sModel" autocomplete="off" spellcheck="false"></label></div>
+    <label class="f" id="sBaseL">Adresa API (https)<input id="sBase" placeholder="https://openrouter.ai/api/v1" autocomplete="off" spellcheck="false"></label>
+    <label class="f">API klíč<input id="sKey" type="password" autocomplete="off" spellcheck="false"></label>
+    <div class="row"><button class="btn pri" id="sSave" type="button">Uložit</button><button class="btn" id="sTest" type="button">Otestovat připojení</button><button class="btn" id="sDel" type="button">Smazat klíč</button></div>
+    <div class="st" id="sSt"></div>
+    <p class="hint" id="sHelp"></p></div>
+  <div class="card"><h4>Přepis audia a videa</h4>
+    <div class="grid2"><label class="f">Poskytovatel<select id="tProv"><option value="openai">OpenAI</option><option value="gemini">Google Gemini (i video)</option></select></label>
+    <label class="f">Model<input id="tModel" autocomplete="off" spellcheck="false"></label></div>
+    <label class="chk" id="tCopyL"><input type="checkbox" id="tCopy"> Použít stejný klíč jako pro mapy</label>
+    <label class="f" id="tKeyL">API klíč<input id="tKey" type="password" autocomplete="off" spellcheck="false"></label>
+    <div class="row"><button class="btn pri" id="tSave" type="button">Uložit</button><button class="btn" id="tDel" type="button">Smazat klíč</button></div>
+    <div class="st" id="tSt"></div>
+    <p class="hint">Limit souboru: OpenAI 25 MB, Gemini 18 MB. Delší nahrávku převeď do MP3/M4A nebo rozděl.</p></div>
+  <div class="card"><h4>Ceny pro odhad nákladů (USD)</h4>
+    <div class="grid2"><label class="f" id="pChatInL">AI pro mapy – vstup / 1M tokenů<input id="pChatIn" type="number" min="0" step="0.01" inputmode="decimal"></label><label class="f">AI pro mapy – výstup / 1M tokenů<input id="pChatOut" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+    <div class="grid2" id="pTrRow"></div>
+    <div class="row"><button class="btn" id="pSave" type="button">Uložit ceny</button><button class="btn" id="pReset" type="button">Výchozí ceny</button></div>
+    <p class="hint" id="pNote"></p></div>
+  <div class="card"><h4>Moje spotřeba za 30 dní</h4><div id="uSum" class="hint">Načítám…</div></div>
+  <div class="row"><button class="btn" data-close>Zavřít</button></div>
+</div></div>
+
+<div class="sheet" id="admSheet" hidden><div class="panel">
+  <h2>Uživatelé a pozvánky</h2>
+  <form class="row" id="invForm" style="margin-bottom:12px"><input id="invEmail" type="email" placeholder="e-mail@firma.cz" required style="flex:1;min-width:200px"><button class="btn pri" type="submit">Pozvat</button></form>
+  <div class="st" id="admSt"></div>
+  <table class="ut2"><thead><tr><th>Uživatel</th><th>Role</th><th>Stav</th><th>Poslední přihlášení</th><th></th></tr></thead><tbody id="admList"></tbody></table>
+  <p class="hint">Pozvaný dostane e-mail s odkazem, kde si nastaví heslo. Zablokovaný uživatel se nepřihlásí a nevidí svá data (zůstávají uložená).</p>
+  <div class="row" style="margin-top:12px"><button class="btn" data-close>Zavřít</button></div>
+</div></div>
+
+<div class="sheet" id="medSheet" hidden><div class="panel">
+  <h2>Mapa z nahrávky</h2>
+  <div id="medBody"></div>
+</div></div>
+<input type="file" id="restoreIn" accept=".zip" hidden>
+<input type="file" id="medIn" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.webm,.mp4,.mov" hidden>
+
+<div class="sheet" id="helpSheet" hidden><div class="panel help">
+  <h2>Nápověda</h2>
+  <details open><summary>Rychlý start</summary><div><ul>
+    <li>Klikni na téma a stiskni <kbd>Tab</kbd> pro podtéma, <kbd>Enter</kbd> pro téma vedle. Psaním rovnou přepíšeš název.</li>
+    <li>Mapa se po každé změně sama přeskupí a průběžně ukládá (vpravo nahoře „Uloženo“).</li>
+    <li>Pro AI si v <b>účtu → Nastavení AI</b> ulož vlastní API klíč. Pak napiš téma do spodního pole a AI vytvoří mapu.</li></ul></div></details>
+  <details><summary>Práce s mapou a klávesové zkratky</summary><div><table>
+    <tr><td><kbd>Tab</kbd> / <kbd>Insert</kbd></td><td>nové podtéma</td></tr><tr><td><kbd>Enter</kbd></td><td>nové téma na stejné úrovni</td></tr>
+    <tr><td><kbd>F2</kbd>, mezerník, dvojklik</td><td>přejmenovat</td></tr><tr><td><kbd>Delete</kbd></td><td>smazat téma i s větví</td></tr>
+    <tr><td>šipky</td><td>pohyb mezi tématy</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>zpět / znovu</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd>–<kbd>3</kbd></td><td>priorita 1–3</td></tr><tr><td><kbd>F1</kbd></td><td>tato nápověda</td></tr>
+    <tr><td>přetažení tématu na jiné</td><td>přesun pod něj</td></tr><tr><td>přetažení do prázdna</td><td>změna pořadí</td></tr>
+    <tr><td>kolečko myši / dva prsty</td><td>zoom; tažením plochy posun</td></tr></table>
+    <p>Rozvržení (mapa, vpravo, organigram) a barvy větví najdeš na kartě <b>Návrh</b>, úrovně a lupu na kartě <b>Zobrazení</b>.</p></div></details>
+  <details><summary>Karta tématu, přílohy a termíny</summary><div><ul>
+    <li><b>Domů → Karta</b> otevře podrobnosti: doplňující text, přílohy, termín, čas, délku, připomínku a kdo zodpovídá.</li>
+    <li>V mapě je karta sbalená. Šipkou u tématu ji rozbalíš i s celým textem.</li>
+    <li>Přílohy: libovolný soubor do 50 MB nebo odkaz (OneDrive, Google Disk). Soubory vidíš jen ty.</li>
+    <li>Termín přidáš do kalendáře tlačítky <b>Google Kalendář</b>, <b>Outlook 365</b> nebo <b>Stáhnout .ics</b> (Apple Kalendář a další, i s upozorněním).</li></ul></div></details>
+  <details><summary>Zobrazení: osnova, kalendář, nástěnky, matice</summary><div><ul>
+    <li><b>Osnova</b> – celá mapa jako seznam. <b>Kalendář</b> – témata s termínem, přetažením změníš datum, dole jsou témata bez termínu.</li>
+    <li><b>Priority</b> a <b>Stav úkolů</b> – nástěnky, přetažením změníš prioritu nebo stav. Na telefonu táhni za úchyt ⋮⋮.</li>
+    <li><b>Matice</b> (Eisenhower) – důležité = priorita 1–2, naléhavé = termín do 7 dnů.</li></ul></div></details>
+  <details><summary>AI s vlastním klíčem</summary><div><ul>
+    <li>Podporované služby: Claude (Anthropic), ChatGPT (OpenAI), Gemini, Mistral a OpenAI-kompatibilní (OpenRouter, Groq, DeepSeek…).</li>
+    <li>Předplatné ChatGPT Plus / Claude Pro <b>není</b> API klíč. Klíč vytvoříš v konzoli poskytovatele a platíš tam podle spotřeby.</li>
+    <li>Doporučení: samostatný klíč jen pro tuto aplikaci a měsíční limit útraty u poskytovatele.</li>
+    <li>Karta <b>AI</b>: nápady k tématu, rozdělení na kroky, rizika, uspořádání mapy. Do spodního pole můžeš psát vlastní pokyny.</li></ul></div></details>
+  <details><summary>Mapa z audia nebo videa</summary><div><ul>
+    <li><b>AI → Z audia / videa</b>. Nejdřív se ukáže <b>odhad nákladů</b>; nic se nezpracuje, dokud nepotvrdíš.</li>
+    <li>Přepis umí OpenAI (zvuk) nebo Gemini (zvuk i obraz). Limit souboru 25 MB (OpenAI) / 18 MB (Gemini). Delší nahrávku převeď do MP3/M4A.</li>
+    <li>Přepis se uloží do tématu „Zdroj“, nahrávka jako příloha (pokud chceš). Po zpracování uvidíš skutečnou spotřebu.</li>
+    <li>Ceny pro odhad uprav v Nastavení AI podle ceníku svého modelu.</li></ul></div></details>
+  <details><summary>Import a export</summary><div><ul>
+    <li><b>Soubor → Zálohovat vše (ZIP)</b> stáhne celý účet: všechny mapy (JSON i čitelné osnovy), přílohy, nastavení a přehled spotřeby AI. API klíče se z bezpečnostních důvodů nezálohují. <b>Obnovit ze zálohy</b> nahraje mapy zpět jako kopie.</li>
+    <li><b>Soubor → Import souboru</b>: MindManager (.mmap), XMind (.xmind), FreeMind (.mm), OPML, Markdown, JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy i plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.</li>
+    <li>Export: osnova v Markdownu (do Wordu, Notionu…) nebo JSON jako záloha.</li></ul></div></details>
+  <details><summary>Bezpečnost a soukromí</summary><div><ul>
+    <li>Do aplikace se dostanou jen pozvaní uživatelé. Každý vidí jen své mapy a soubory – hlídá to přímo databáze.</li>
+    <li>API klíč je na serveru zašifrovaný a do prohlížeče se nikdy nevrátí. Správkyně ho nevidí v aplikaci.</li>
+    <li>Obsah, který posíláš AI, zpracovává tvůj poskytovatel AI podle svých podmínek.</li>
+    <li>Na sdíleném počítači se vždy odhlas (účet → Odhlásit).</li></ul></div></details>
+  <div class="row"><button class="btn" data-close>Zavřít</button></div>
+</div></div>
+
+<div class="sheet" id="agSheet" hidden><div class="panel">
+  <h2>Termíny v mapě</h2>
+  <ul class="ag" id="agList"></ul>
+  <div class="row" style="margin-top:12px"><button class="btn" data-close>Zavřít</button></div>
+</div></div>
+
+<div class="sheet" id="expSheet" hidden><div class="panel">
+  <h2>Export a import</h2>
+  <h4>Osnova (Markdown)</h4>
+  <textarea id="mdOut" readonly></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn pri" id="cpMd">Kopírovat osnovu</button><button class="btn" id="cpJson">Kopírovat JSON</button></div>
+  <h4>Import</h4>
+  <div class="row" style="margin-bottom:8px"><label class="btn pri">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .json)<input type="file" id="impFile" accept=".mmap,.xmind,.mm,.opml,.md,.txt,.json" hidden></label></div>
+  <textarea id="imp" placeholder="Vlož osnovu s odrážkami (- bod, odsazení = podúroveň) nebo JSON z exportu"></textarea>
+  <p class="hint">Vytvoří novou mapu. Funguje i osnova z Notionu, Wordu nebo z chatu.</p>
+  <div class="row" style="margin-top:8px"><button class="btn pri" id="bImp">Importovat jako novou mapu</button><button class="btn" data-close>Zavřít</button></div>
+</div></div>
+
+<script>
+{
+const PAL=['#2f6fd0','#f08a24','#3aa655','#8b5cc7','#d9433b','#1f9bb5','#d6497f','#9a8f2a'];
+const PRI=['#d9433b','#f08a24','#2f6fd0'];
+const FONT='"Segoe UI", Figtree, system-ui, sans-serif';
+const $=s=>document.querySelector(s);
+const svg=$('#svg'),world=$('#world'),gE=$('#edges'),gN=$('#nodes'),cv=$('#cv');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8);
+const mid=()=>crypto.randomUUID();
+const mctx=document.createElement('canvas').getContext('2d');
+const I={ // ribbon icons (24px)
+ sub:'<rect x="2" y="9" width="9" height="6" rx="2"/><path d="M11 12h3c2 0 2-5 4-5h4M18 12h4"/>',top:'<rect x="3" y="4" width="10" height="6" rx="2"/><rect x="3" y="14" width="10" height="6" rx="2"/><path d="M17 17h5M19.5 14.5v5"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ fold:'<rect x="3" y="9" width="7" height="6" rx="2"/><path d="M10 12h4"/><circle cx="18" cy="12" r="3.5"/><path d="M16.5 12h3"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',clear:'<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',
+ map:'<rect x="9" y="10" width="6" height="4" rx="1.5"/><path d="M15 12c3 0 2-6 6-6M15 12c3 0 2 6 6 6M9 12c-3 0-2-6-6-6M9 12c-3 0-2 6-6 6"/>',
+ right:'<rect x="2" y="10" width="6" height="4" rx="1.5"/><path d="M8 12c4 0 3-7 8-7h5M8 12h13M8 12c4 0 3 7 8 7h5"/>',
+ org:'<rect x="9" y="3" width="6" height="4" rx="1.5"/><rect x="2" y="17" width="6" height="4" rx="1.5"/><rect x="16" y="17" width="6" height="4" rx="1.5"/><path d="M12 7v5M5 17v-5h14v5M12 12v5"/>',
+ color:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+ zin:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6M11 8v6"/>',zout:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6"/>',
+ l1:'<rect x="9" y="10" width="6" height="4" rx="1.5"/><path d="M15 12h5M4 12h5"/>',l2:'<rect x="9" y="10" width="6" height="4" rx="1.5"/><path d="M15 12c3 0 2-5 5-5M15 12c3 0 2 5 5 5M9 12c-3 0-2-5-5-5M9 12c-3 0-2 5-5 5"/>',
+ all:'<path d="M12 4v16M4 12h16M6.5 6.5l11 11M17.5 6.5l-11 11"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+ steps:'<path d="M4 6h4M4 12h8M4 18h12"/><circle cx="19" cy="6" r="1.5"/>',risk:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',group:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ card:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',expand:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 11l4 4 4-4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/>',
+ outline:'<path d="M4 6h2M9 6h11M7 12h2M12 12h8M7 18h2M12 18h8"/>',calv:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',prio:'<path d="M5 21V4h11l-2 4 2 4H5"/>',board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',matrix:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>',
+ media:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/><path d="M7 12h5"/>',imp:'<path d="M12 15V3M7 10l5 5 5-5M5 14v6h14v-6"/>',
+ backup:'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',restore:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+ newai:'<path d="M5 3h9l5 5v13H5z"/><path d="M12 11l.9 2.6 2.6.9-2.6.9L12 18l-.9-2.6-2.6-.9 2.6-.9z"/>',maps:'<path d="M3 6h7l2 2h9v11H3z"/>',newm:'<path d="M6 3h9l4 4v14H6z"/><path d="M12 10v6M9 13h6"/>',exp:'<path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+
+/* ---------- state ---------- */
+let M=null,sel=null,T={},cur={},view={x:0,y:0,k:1},undo=[],redo=[],sample=null,aiBusy=null;
+function newMap(rootText='Hlavní téma'){const r=uid();return{id:mid(),title:rootText,root:r,layout:'map',updated:Date.now(),nodes:{[r]:{id:r,text:rootText,parent:null,children:[]}}}}
+function addNode(p,text,idx){const id=uid(),P=M.nodes[p],n={id,text,parent:p,children:[]};if(p===M.root)n.side=sideFor();M.nodes[id]=n;
+  if(idx==null||idx<0)P.children.push(id);else P.children.splice(idx,0,id);if(P.collapsed)P.collapsed=false;return id}
+function sideFor(){let r=0,l=0;for(const c of M.nodes[M.root].children){const s=shOf(c);M.nodes[c].side==='l'?l+=s:r+=s}return l<r?'l':'r'}
+function sampleMap(){M=newMap('Spuštění nové služby');M.title='Ukázková mapa – spuštění služby';
+  const tree=[['Cíle',[['Prvních 5 klientů',{priority:1}],['Opakovatelný proces',{}]]],['Zákazníci',[['Kadeřnictví a salony',{}],['Řemeslníci',{}],['Malé e-shopy',{}]]],['Nabídka',[['Web na klíč',{progress:75}],['Online kalkulačka',{progress:50}],['Automatické e-maily',{progress:0}]]],['Marketing',[['Ukázky na sítích',{}],['Doporučení od klientů',{desc:'Požádat 3 spokojené klienty o krátkou referenci a souhlas s uvedením loga.\n\nNejlépe hned po předání projektu, kdy je spokojenost nejvyšší.',files:[{kind:'link',name:'Šablona e-mailu',url:'https://example.com/sablona'}]}]]],['Rizika',[['Málo času',{priority:2}],['Nízká ochota platit',{}]]]];
+  for(const [t,k] of tree){const id=addNode(M.root,t);for(const [s,o] of k)Object.assign(M.nodes[addNode(id,s)],o)}
+  M.nodes[M.nodes[M.root].children[2]].due='2027-01-31';M.nodes[M.nodes[M.root].children[2]].time='10:00';M.nodes[M.nodes[M.root].children[2]].remind=60;M.nodes[M.nodes[M.root].children[2]].who='Hana';return M}
+function depth(id){let d=0,n=M.nodes[id];while(n&&n.parent){d++;n=M.nodes[n.parent]}return d}
+function isDesc(a,b){let n=M.nodes[a];while(n){if(n.id===b)return true;n=M.nodes[n.parent]}return false}
+function colorOf(id){let n=M.nodes[id];if(!n.parent)return'var(--root)';while(n){if(n.color)return n.color;if(n.parent===M.root)break;n=M.nodes[n.parent]}
+  const i=M.nodes[M.root].children.indexOf(n.id);return PAL[(i<0?0:i)%PAL.length]}
+const org=()=>M.layout==='org';
+const shape=id=>{const d=depth(id);return d===0?'root':d===1||org()?'box':'line'};
+
+/* ---------- measure + layout ---------- */
+const ST={root:{s:20,w:700,lh:26,px:24,py:14,max:280},box:{s:15,w:600,lh:20,px:14,py:9,max:230},line:{s:14,w:400,lh:19,px:6,py:6,max:220}};
+const fmtDate=d=>{const [y,m,dd]=d.split('-');return`${+dd}. ${+m}.`};
+const todayStr=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const late=n=>n.due&&n.due<todayStr()&&n.progress!==100;
+function meta(n){return[n.due?fmtDate(n.due)+(n.time?' '+n.time:''):'',n.who||''].filter(Boolean).join(' · ')}
+function wrapText(t,font,max){mctx.font=font;const out=[];for(const para of String(t).split(/\n/)){if(!para.trim()){out.push('');continue}let line='';
+  for(let w of para.split(/\s+/)){while(mctx.measureText(w).width>max&&w.length>4){let k=w.length-1;while(k>1&&mctx.measureText(w.slice(0,k)).width>max)k--;if(line){out.push(line);line=''}out.push(w.slice(0,k));w=w.slice(k)}
+    const tt=line?line+' '+w:w;if(line&&mctx.measureText(tt).width>max){out.push(line);line=w}else line=tt}out.push(line)}return out}
+const CW=320;
+function measure(id){const n=M.nodes[id],sh=shape(id),s=ST[sh],files=n.files||[],hasX=!!(n.desc||files.length);
+  const mk=(n.priority?1:0)+(n.progress!=null?1:0),card=!!(n.open&&hasX);n._st=sh;n._sh=card&&sh==='line'?'box':sh;n._x=hasX;n._card=card;
+  n._mw=mk?mk*22+4:0;n._nw=hasX?28:0;n._m=meta(n);
+  const font=`${s.w} ${s.s}px ${FONT}`;n._l=wrapText(n.text||' ',font,card?CW-s.px*2-n._mw-n._nw:s.max);mctx.font=font;
+  let tw=Math.max(...n._l.map(l=>mctx.measureText(l).width),24),mh=0;
+  if(n._m){mctx.font=`400 12px ${FONT}`;tw=Math.max(tw,mctx.measureText(n._m).width);mh=17}
+  n._tw=tw;const head=Math.max(n._l.length*s.lh+mh,mk||hasX?20:0);n._head=head;
+  if(card){n._d=n.desc?wrapText(n.desc,`400 13px ${FONT}`,CW-s.px*2).slice(0,120):[];n._f=files.slice(0,12);
+    n.w=CW;n.h=s.py*2+head+(n._d.length?12+n._d.length*18:0)+(n._f.length?12+n._f.length*24:0)}
+  else{n.w=Math.ceil(tw+n._mw+n._nw+s.px*2);n.h=head+s.py*2}}
+function measureAll(){for(const id in M.nodes)measure(id)}
+function kids(id){const n=M.nodes[id];return n.collapsed?[]:n.children}
+function gap(id){return id===M.root?24:depth(id)===1?12:6}
+function shOf(id){const n=M.nodes[id];if(n.w==null)measure(id);const k=kids(id);if(!k.length)return n.h;return Math.max(n.h,k.reduce((a,c)=>a+shOf(c),0)+gap(id)*(k.length-1))}
+function swOf(id){const n=M.nodes[id],k=kids(id);if(!k.length)return n.w;return Math.max(n.w,k.reduce((a,c)=>a+swOf(c),0)+24*(k.length-1))}
+function layout(){T={};T[M.root]={x:0,y:0,dir:1};const ks=kids(M.root);
+  if(org()){orgPlace(M.root);return}
+  if(M.layout==='right'){stack(M.root,ks,1);return}
+  stack(M.root,ks.filter(c=>M.nodes[c].side!=='l'),1);stack(M.root,ks.filter(c=>M.nodes[c].side==='l'),-1)}
+function stack(pid,list,dir){if(!list.length)return;const P=M.nodes[pid],pt=T[pid],g=gap(pid),hg=pid===M.root?64:depth(pid)===1?40:30;
+  const tot=list.reduce((a,c)=>a+shOf(c),0)+g*(list.length-1);let y=pt.y-tot/2;
+  for(const c of list){const s=shOf(c),C=M.nodes[c];T[c]={x:pt.x+dir*(P.w/2+hg+C.w/2),y:y+s/2,dir};stack(c,kids(c),dir);y+=s+g}}
+function orgPlace(pid){const P=M.nodes[pid],pt=T[pid],ks=kids(pid);if(!ks.length)return;const tot=ks.reduce((a,c)=>a+swOf(c),0)+24*(ks.length-1);let x=pt.x-tot/2;
+  for(const c of ks){const w=swOf(c),C=M.nodes[c];T[c]={x:x+w/2,y:pt.y+P.h/2+48+C.h/2,dir:0};orgPlace(c);x+=w+24}}
+
+/* ---------- render ---------- */
+let elN={},elE={};
+function visible(){const out=[];const walk=id=>{out.push(id);for(const c of kids(id))walk(c)};walk(M.root);return out}
+function marker(n,x){let s='';
+  if(n.priority){s+=`<circle cx="${x+9}" cy="0" r="9" fill="${PRI[n.priority-1]}"/><text x="${x+9}" y="0" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#fff">${n.priority}</text>`;x+=22}
+  if(n.progress!=null){const p=n.progress,cx=x+9;s+=`<circle cx="${cx}" cy="0" r="8.5" fill="var(--card)" stroke="#3aa655" stroke-width="1.6"/>`;
+    if(p>=100)s+=`<circle cx="${cx}" cy="0" r="8.5" fill="#3aa655"/><path d="M${cx-4} 0l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    else if(p>0){const a=2*Math.PI*p/100,ex=cx+7*Math.sin(a),ey=-7*Math.cos(a);s+=`<path d="M${cx} 0V-7A7 7 0 ${p>50?1:0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}Z" fill="#3aa655"/>`}}
+  return s}
+function renderStructure(){const vis=visible();let eh='',nh='';
+  for(const id of vis){const n=M.nodes[id],sh=n._sh,c=colorOf(id),s=ST[n._st],dir=T[id].dir,w=n.w,h=n.h;
+    if(n.parent)eh+=`<path class="e" data-e="${id}" stroke="${c}" stroke-width="${depth(id)===1?3:2}"/>`;
+    let body='';const cs=n._sh;
+    if(cs==='root')body=`<rect class="b" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" fill="var(--root)"/>`;
+    else if(cs==='box')body=`<rect class="b" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="8" style="fill:color-mix(in srgb,${c} ${n._card&&n._st==='line'?6:15}%,var(--card))" stroke="${c}" stroke-width="1.5"/>`;
+    else body=`<rect class="b" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="transparent"/><line x1="${-w/2}" y1="${h/2}" x2="${w/2}" y2="${h/2}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+    const onRoot=cs==='root',tf=onRoot?'#fff':'var(--ink)',mc=onRoot?'#cfe0f7':late(n)?'#d9433b':'var(--muted)';
+    let x0,ty0;if(n._card){x0=-w/2+s.px;ty0=-h/2+s.py+(n._head-(n._l.length*s.lh+(n._m?17:0)))/2}else{x0=-(n._mw+n._tw+n._nw)/2;ty0=-(n._l.length*s.lh+(n._m?17:0))/2}
+    const tx=x0+n._mw;
+    let t=`<text font-size="${s.s}" font-weight="${s.w}" fill="${tf}">`;n._l.forEach((l,i)=>{t+=`<tspan x="${tx}" y="${ty0+s.lh*(i+.5)}" dominant-baseline="central">${esc(l)}</tspan>`});t+='</text>';
+    if(n._m)t+=`<text font-size="12" fill="${mc}"${late(n)?' font-weight="700"':''}><tspan x="${tx}" y="${ty0+n._l.length*s.lh+8.5}" dominant-baseline="central">${esc(n._m)}</tspan></text>`;
+    const mk=n._mw?`<g transform="translate(0,${n._l.length>1||n._m?ty0+s.lh/2:0})">${marker(n,x0)}</g>`:'';
+    let xp='';if(n._x){const cx=n._card?w/2-s.px-10:x0+n._mw+n._tw+16,cy=n._card?-h/2+s.py+10:(n._l.length>1||n._m?ty0+s.lh/2:0);
+      xp=`<g class="xp" data-x="${id}" transform="translate(${cx},${cy})"><circle r="16" fill="transparent"/><rect x="-11" y="-10" width="22" height="20" rx="5" fill="${onRoot?'rgba(255,255,255,.15)':'var(--card)'}" stroke="${onRoot?'#cfe0f7':c}" stroke-width="1.2"/><path d="${n._card?'M-4 2l4-4 4 4':'M-4 -2l4 4 4-4'}" stroke="${tf}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+    let cb='';if(n._card){let y=-h/2+s.py+n._head+6;const L=-w/2+s.px,R=w/2-s.px,lc=onRoot?'rgba(255,255,255,.3)':'var(--line)';
+      cb+=`<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${lc}"/>`;y+=6;
+      if(n._d.length){cb+=`<text font-size="13" fill="${tf}">`;n._d.forEach((l,i)=>{cb+=`<tspan x="${L}" y="${y+18*(i+.5)}" dominant-baseline="central">${esc(l)}</tspan>`});cb+='</text>';y+=n._d.length*18+12}
+      n._f.forEach((f,i)=>{const yy=y+24*i+12,nm=f.name.length>38?f.name.slice(0,36)+'…':f.name;
+        cb+=`<g transform="translate(${L},${yy})" stroke="${onRoot?'#cfe0f7':c}" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="${f.kind==='link'?'M2 4l4-4M1 1.5 0 2.5a2.5 2.5 0 0 0 3.5 3.5l1-1M7 2.5l1-1A2.5 2.5 0 0 0 4.5-2L3.5-1':'M7 -3v7a3 3 0 0 1-6 0v-8a2 2 0 0 1 4 0v7a1 1 0 0 1-2 0v-6'}"/></g><text font-size="13" fill="${onRoot?'#cfe0f7':'var(--accent)'}"><tspan x="${L+16}" y="${yy}" dominant-baseline="central">${esc(nm)}</tspan></text>`})}
+    const nt='';
+    let tog='';if(n.parent&&n.children.length){const [gx,gy]=dir===0?[0,h/2+11]:[dir*(w/2+11),sh==='line'?h/2:0];
+      tog=`<g class="tog" data-t="${id}" transform="translate(${gx},${gy})"><circle r="9" fill="var(--card)" stroke="${c}" stroke-width="1.5"/><path d="M-4 0h8${n.collapsed?'M0 -4v8':''}" stroke="var(--ink)" stroke-width="1.6"/></g>`}
+    const sl=sel===id?`<rect class="sel" x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="${sh==='root'?17:sh==='box'?11:7}"/>`:'';
+    nh+=`<g class="n" data-id="${id}">${sl}${body}${mk}${t}${cb}${xp}${tog}</g>`}
+  gE.innerHTML=eh;gN.innerHTML=nh;elN={};elE={};
+  gN.querySelectorAll('.n').forEach(g=>elN[g.dataset.id]=g);gE.querySelectorAll('.e').forEach(p=>elE[p.dataset.e]=p);applyFrame()}
+function edgePath(pid,id){const P=M.nodes[pid],C=M.nodes[id],a=cur[pid],b=cur[id];if(!a||!b||!T[id])return'';const dir=T[id].dir;
+  if(dir===0){const y1=a.y+P.h/2,y2=b.y-C.h/2,m=(y1+y2)/2;return`M${a.x} ${y1}C${a.x} ${m} ${b.x} ${m} ${b.x} ${y2}`}
+  const x1=a.x+dir*P.w/2,y1=a.y+(P._sh==='line'?P.h/2:0),x2=b.x-dir*C.w/2,y2=b.y+(C._sh==='line'?C.h/2:0),k=(x2-x1)*.5;
+  return`M${x1} ${y1}C${x1+k} ${y1} ${x2-k} ${y2} ${x2} ${y2}`}
+function applyFrame(){for(const id in elN){const p=cur[id];if(p&&!(drag&&drag.id===id))elN[id].setAttribute('transform',`translate(${p.x},${p.y})`)}
+  for(const id in elE){if(M.nodes[id])elE[id].setAttribute('d',edgePath(M.nodes[id].parent,id))}}
+function setView(){world.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`)}
+let raf=0;
+function animate(instant){const vis=visible(),from={};
+  for(const id of vis){if(!cur[id]){const p=M.nodes[id].parent;cur[id]=p&&cur[p]?{...cur[p]}:{x:T[id].x,y:T[id].y}}from[id]={...cur[id]}}
+  for(const id in cur)if(!M.nodes[id])delete cur[id];
+  renderStructure();cancelAnimationFrame(raf);
+  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){for(const id of vis)cur[id]={x:T[id].x,y:T[id].y};applyFrame();return}
+  const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/320),e=1-Math.pow(1-k,3);
+    for(const id of vis){const f=from[id],t=T[id];cur[id]={x:f.x+(t.x-f.x)*e,y:f.y+(t.y-f.y)*e}}applyFrame();if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function refresh(instant){if(sel&&!M.nodes[sel])sel=null;measureAll();layout();animate(instant);syncUI();if(VIEW!=='map')renderView()}
+
+/* ---------- view ---------- */
+const topH=()=>$('header').getBoundingClientRect().bottom;
+function toWorld(cx,cy){const r=svg.getBoundingClientRect();return{x:(cx-r.left-view.x)/view.k,y:(cy-r.top-view.y)/view.k}}
+function toScreen(x,y){const r=svg.getBoundingClientRect();return{x:r.left+view.x+x*view.k,y:r.top+view.y+y*view.k}}
+function bounds(){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const id of visible()){const t=T[id],n=M.nodes[id];a=Math.min(a,t.x-n.w/2-22);c=Math.max(c,t.x+n.w/2+22);b=Math.min(b,t.y-n.h/2);d=Math.max(d,t.y+n.h/2+22)}return{a,b,c,d}}
+function fit(){const B=bounds(),W=innerWidth,top=topH()+10,bot=innerHeight-$('.dock').getBoundingClientRect().top+10,H=innerHeight-top-bot;
+  let k=Math.max(.25,Math.min(1.2,(W-30)/(B.c-B.a),H/(B.d-B.b)));const small=W<700&&k<.6;if(small)k=.6;const cx=small?0:(B.a+B.c)/2,cy=small?0:(B.b+B.d)/2;view.k=k;view.x=W/2-cx*k;view.y=top+H/2-cy*k;setView()}
+function zoom(f){const cx=innerWidth/2,cy=innerHeight/2,r=svg.getBoundingClientRect(),k=Math.max(.2,Math.min(3,view.k*f)),wx=(cx-r.left-view.x)/view.k,wy=(cy-r.top-view.y)/view.k;view.k=k;view.x=cx-r.left-wx*k;view.y=cy-r.top-wy*k;setView()}
+function ensureVisible(id){const t=T[id];if(!t)return;const n=M.nodes[id],p=toScreen(t.x,t.y),mx=n.w*view.k/2+20,top=topH()+30,bot=$('.dock').getBoundingClientRect().top-30;
+  let dx=0,dy=0;if(p.x-mx<0)dx=mx-p.x;if(p.x+mx>innerWidth)dx=innerWidth-mx-p.x;if(p.y<top)dy=top-p.y;if(p.y>bot)dy=bot-p.y;if(dx||dy){view.x+=dx;view.y+=dy;setView()}}
+
+/* ---------- history + mutations ---------- */
+const KEYS=['side','color','collapsed','priority','progress','desc','files','open','due','time','dur','remind','who','gcal'];
+function strip(nodes){const o={};for(const id in nodes){const n=nodes[id];if(n.note&&!n.desc)n.desc=n.note;o[id]={id:n.id,text:n.text,parent:n.parent,children:[...n.children]};for(const k of KEYS){const v=n[k];if(v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))o[id][k]=Array.isArray(v)?v.map(x=>({...x})):v}}return o}
+const snap=()=>JSON.stringify({title:M.title,root:M.root,layout:M.layout,nodes:strip(M.nodes)});
+function commit(fn){undo.push(snap());if(undo.length>100)undo.shift();redo=[];fn();changed()}
+function changed(){M.updated=Date.now();refresh();scheduleSave()}
+function restore(s){const o=JSON.parse(s);Object.assign(M,{title:o.title,root:o.root,layout:o.layout||'map',nodes:o.nodes});changed()}
+function doUndo(){if(!undo.length)return;redo.push(snap());restore(undo.pop())}
+function doRedo(){if(!redo.length)return;undo.push(snap());restore(redo.pop())}
+function removeNode(id){const n=M.nodes[id];if(!n||!n.parent)return;const P=M.nodes[n.parent];P.children=P.children.filter(c=>c!==id);const kill=x=>{for(const c of M.nodes[x].children)kill(c);delete M.nodes[x]};kill(id)}
+function moveNode(id,np,idx){const n=M.nodes[id];if(!n||!n.parent||isDesc(np,id))return false;const P=M.nodes[n.parent];P.children=P.children.filter(c=>c!==id);
+  const Q=M.nodes[np];n.parent=np;if(idx==null||idx<0||idx>Q.children.length)Q.children.push(id);else Q.children.splice(idx,0,id);if(np===M.root)n.side=sideFor();else delete n.side;Q.collapsed=false;return true}
+function select(id){sel=id;renderStructure();syncUI()}
+function addChild(id=sel){if(!id)return;let nid;commit(()=>{nid=addNode(id,'Nové téma')});sel=nid;renderStructure();ensureVisible(nid);startEdit(nid,true)}
+function addSib(id=sel){if(!id)return;const n=M.nodes[id];if(!n.parent)return addChild(id);const P=M.nodes[n.parent];let nid;
+  commit(()=>{nid=addNode(n.parent,'Nové téma',P.children.indexOf(id)+1);if(n.side)M.nodes[nid].side=n.side});sel=nid;renderStructure();ensureVisible(nid);startEdit(nid,true)}
+function delSel(){if(!sel||sel===M.root)return;const n=M.nodes[sel],P=M.nodes[n.parent],i=P.children.indexOf(sel);
+  commit(()=>removeNode(sel));sel=P.children[Math.min(i,P.children.length-1)]||P.id;renderStructure();syncUI()}
+function fold(id=sel){if(!id||id===M.root||!M.nodes[id]?.children.length)return;commit(()=>{M.nodes[id].collapsed=!M.nodes[id].collapsed})}
+function toggleOpen(id){const n=M.nodes[id];if(!n||!n._x)return;n.open=!n.open;sel=id;changed();ensureVisible(id)}
+function setProp(k,v){if(!sel)return;commit(()=>{if(v==null)delete M.nodes[sel][k];else M.nodes[sel][k]=v})}
+function showLevel(L){commit(()=>{for(const id in M.nodes){const n=M.nodes[id],d=depth(id);n.collapsed=L&&d===L&&n.children.length?true:false}});fit()}
+function setLayout(l){if(M.layout===l)return;commit(()=>{M.layout=l});fit()}
+
+/* ---------- inline edit ---------- */
+const ed=$('#ed');let editId=null;
+function startEdit(id,selectAll,initial){const n=M.nodes[id],t=T[id];if(!t)return;editId=id;const c=cur[id]||t,p=toScreen(c.x,c.y);
+  const w=Math.max(180,Math.min(innerWidth-20,n.w*view.k+40)),h=Math.max(46,Math.min(n.h,60)*view.k);
+  Object.assign(ed.style,{left:Math.max(10,Math.min(innerWidth-w-10,p.x-w/2))+'px',top:(p.y-h/2)+'px',width:w+'px',height:h+'px',fontSize:Math.max(16,ST[n._st].s*view.k)+'px',fontWeight:ST[n._st].w});
+  ed.value=initial!=null?initial:n.text;ed.hidden=false;ed.focus();if(selectAll&&initial==null)ed.select();else ed.setSelectionRange(ed.value.length,ed.value.length)}
+function endEdit(ok){if(editId==null)return;const id=editId;editId=null;ed.hidden=true;const v=ed.value.trim();
+  if(ok&&v&&M.nodes[id]&&v!==M.nodes[id].text){commit(()=>{M.nodes[id].text=v;if(id===M.root&&(M.title==='Hlavní téma'||!M.title))M.title=v})}}
+ed.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();endEdit(true)}
+  else if(e.key==='Escape'){e.preventDefault();endEdit(false)}else if(e.key==='Tab'){e.preventDefault();const id=editId;endEdit(true);addChild(id)}});
+ed.addEventListener('blur',()=>endEdit(true));
+
+/* ---------- pointer ---------- */
+const ptrs=new Map();let mode=null,start=null,drag=null,lastTap={id:null,t:0},pinch=null;
+cv.addEventListener('pointerdown',e=>{if(editId)ed.blur();hidePop();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,vx:view.x,vy:view.y};mode='pinch';if(drag)cancelDrag();return}
+  const tog=e.target.closest('.tog'),xp=e.target.closest('.xp'),g=e.target.closest('.n');start={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
+  if(tog){mode='tog';start.id=tog.dataset.t}else if(xp){mode='xp';start.id=xp.dataset.x}else if(g){mode='node';start.id=g.dataset.id}else{mode='pan';cv.classList.add('panning')}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(mode==='pinch'){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),k=Math.max(.2,Math.min(3,pinch.k*d/pinch.d)),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    const r=svg.getBoundingClientRect(),wx=(pinch.mx-r.left-pinch.vx)/pinch.k,wy=(pinch.my-r.top-pinch.vy)/pinch.k;view.k=k;view.x=mx-r.left-wx*k;view.y=my-r.top-wy*k;setView();return}
+  if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;
+  if(mode==='pan'){view.x=start.vx+dx;view.y=start.vy+dy;setView()}
+  else if(mode==='node'&&Math.hypot(dx,dy)>7){if(start.id===M.root){mode='pan';cv.classList.add('panning')}else{drag={id:start.id,target:null};elN[start.id]?.classList.add('drag');mode='drag'}}
+  if(mode==='drag'){const w=toWorld(e.clientX,e.clientY);elN[drag.id]?.setAttribute('transform',`translate(${w.x},${w.y})`);
+    const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.n'),tid=hit&&!isDesc(hit.dataset.id,drag.id)?hit.dataset.id:null;
+    if(tid!==drag.target){drag.target&&elN[drag.target]?.classList.remove('drop');drag.target=tid;tid&&elN[tid]?.classList.add('drop')}}});
+function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.classList.remove('panning');
+  if(mode==='pinch'){mode=ptrs.size?'none':null;return}
+  const moved=start?Math.hypot(e.clientX-start.x,e.clientY-start.y):0;
+  if(mode==='tog'&&moved<8)fold(start.id);
+  else if(mode==='xp'&&moved<8)toggleOpen(start.id);
+  else if(mode==='node'){const id=start.id,now=Date.now();if(lastTap.id===id&&now-lastTap.t<380){startEdit(id,true);lastTap={id:null,t:0}}else{select(id);lastTap={id,t:now}}}
+  else if(mode==='drag')drop(e);
+  else if(mode==='pan'&&moved<5&&sel){sel=null;renderStructure();syncUI()}
+  mode=null;start=null}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{cancelDrag();endPtr(e)});
+function cancelDrag(){if(!drag)return;elN[drag.id]?.classList.remove('drag');drag.target&&elN[drag.target]?.classList.remove('drop');drag=null;applyFrame()}
+function drop(e){const d=drag;drag=null;elN[d.id]?.classList.remove('drag');d.target&&elN[d.target]?.classList.remove('drop');const id=d.id,n=M.nodes[id];
+  if(d.target&&d.target!==n.parent){commit(()=>moveNode(id,d.target));sel=id;renderStructure();return}
+  const w=toWorld(e.clientX,e.clientY),pid=n.parent,P=M.nodes[pid];let side=n.side;const free=pid===M.root&&M.layout==='map';
+  if(free)side=w.x<0?'l':'r';
+  const axis=org()?'x':'y',v=w[axis];
+  const sibs=P.children.filter(c=>c!==id&&T[c]&&(!free||(M.nodes[c].side==='l'?'l':'r')===side));
+  const before=sibs.filter(c=>T[c][axis]<v).length;
+  commit(()=>{P.children.splice(P.children.indexOf(id),1);let idx=!sibs.length?P.children.length:before===sibs.length?P.children.indexOf(sibs[sibs.length-1])+1:P.children.indexOf(sibs[before]);P.children.splice(idx,0,id);if(free)n.side=side});
+  sel=id;renderStructure()}
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),f=Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),k=Math.max(.2,Math.min(3,view.k*f));
+  const wx=(e.clientX-r.left-view.x)/view.k,wy=(e.clientY-r.top-view.y)/view.k;view.k=k;view.x=e.clientX-r.left-wx*k;view.y=e.clientY-r.top-wy*k;setView()},{passive:false});
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',e=>{const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const mod=e.ctrlKey||e.metaKey;
+  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
+  if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();doRedo();return}
+  if(VIEW!=='map')return;
+  if(!sel||!M.nodes[sel])return;
+  if(mod&&['1','2','3'].includes(e.key)){e.preventDefault();setProp('priority',M.nodes[sel].priority==+e.key?null:+e.key);return}
+  if(e.key==='Tab'||e.key==='Insert'){e.preventDefault();addChild()}else if(e.key==='Enter'){e.preventDefault();addSib()}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel()}
+  else if(e.key==='F2'||e.key===' '){e.preventDefault();startEdit(sel,true)}
+  else if(e.key==='F11'||(e.key==='Escape')){if(e.key==='Escape')select(null)}
+  else if(e.key.startsWith('Arrow')){e.preventDefault();nav(e.key)}
+  else if(e.key.length===1&&!mod&&!e.altKey){e.preventDefault();startEdit(sel,false,e.key)}});
+function nav(k){const n=M.nodes[sel],dir=T[sel].dir,P=n.parent&&M.nodes[n.parent];let to=null;
+  const sibs=ax=>kids(P.id).filter(c=>org()||T[c].dir===dir).sort((a,b)=>T[a][ax]-T[b][ax]);
+  if(org()){if(k==='ArrowUp')to=n.parent;else if(k==='ArrowDown')to=kids(sel)[0];else if(P){const s=sibs('x'),i=s.indexOf(sel);to=s[i+(k==='ArrowRight'?1:-1)]}}
+  else if(k==='ArrowRight'||k==='ArrowLeft'){const want=k==='ArrowRight'?1:-1;if(sel===M.root)to=kids(sel).find(c=>T[c].dir===want);else if(dir===want)to=kids(sel)[0];else to=n.parent}
+  else if(P){const s=sibs('y'),i=s.indexOf(sel);to=s[i+(k==='ArrowDown'?1:-1)]}
+  if(to){select(to);ensureVisible(to)}}
+
+/* ---------- ribbon ---------- */
+const RIB={
+ 'Domů':[['Vložit',[['sub','Podtéma',()=>addChild(),1],['top','Téma',()=>addSib(),1]]],['Úpravy',[['edit','Přejmenovat',()=>startEdit(sel,true),1],['del','Odstranit',delSel,1],['fold','Sbalit větev',()=>fold(),1]]],['Karta',[['card','Karta',()=>toggleProps(true),1],['expand','Rozbalit',()=>toggleOpen(sel),1]]],['Mapa',[['fit','Vycentrovat',fit]]]],
+ 'Značky':[['Priorita',[['p1','Priorita 1',()=>togglePri(1),1],['p2','Priorita 2',()=>togglePri(2),1],['p3','Priorita 3',()=>togglePri(3),1]]],['Průběh úkolu',[['g0','0 %',()=>toggleProg(0),1],['g50','50 %',()=>toggleProg(50),1],['g100','Hotovo',()=>toggleProg(100),1]]],['',[['clear','Bez značek',()=>commit(()=>{delete M.nodes[sel].priority;delete M.nodes[sel].progress}),1],['cal','Termín',()=>{toggleProps(true);$('#pDue').focus()},1]]]],
+ 'Návrh':[['Rozvržení',[['map','Mapa',()=>setLayout('map'),0,'map',1],['right','Vpravo',()=>setLayout('right'),0,'right',1],['org','Organigram',()=>setLayout('org'),0,'org',1]]],['Formát',[['color','Barva větve',b=>showPop(b),1]]]],
+ 'Zobrazení':[['Zobrazení',[['map','Mapa',()=>showView('map'),0,'v:map'],['outline','Osnova',()=>showView('outline'),0,'v:outline'],['calv','Kalendář',()=>showView('cal'),0,'v:cal'],['prio','Priority',()=>showView('prio'),0,'v:prio'],['board','Stav úkolů',()=>showView('board'),0,'v:board'],['matrix','Matice',()=>showView('matrix'),0,'v:matrix']]],['Úrovně mapy',[['l1','Úroveň 1',()=>showLevel(1),0,null,1],['l2','Úroveň 2',()=>showLevel(2),0,null,1],['all','Vše',()=>showLevel(0),0,null,1]]],['Lupa',[['zin','Přiblížit',()=>zoom(1.2),0,null,1],['zout','Oddálit',()=>zoom(1/1.2),0,null,1],['fit','Celá mapa',fit,0,null,1]]]],
+ 'AI':[['Témata',[['spark','Nápady',()=>aiExpand(sel),1],['steps','Rozdělit na kroky',()=>aiOps('Rozděl vybrané téma na konkrétní kroky (podtémata) v logickém pořadí.'),1]]],['Mapa',[['risk','Najít rizika',()=>aiOps('Přidej hlavní větev Rizika s nejdůležitějšími riziky této mapy, každé s krátkým opatřením jako podtématem.')],['group','Uspořádat',()=>aiOps('Uspořádej mapu logičtěji: seskup podobná témata, sjednoť názvy, nic důležitého nemaž.')],['newai','Nová mapa z AI',newAiMap]]],['Nahrávka',[['media','Z audia / videa',startMedia]]]],
+ 'Soubor':[['Mapy',[['maps','Moje mapy',openMaps],['newm','Nová mapa',newBlank]]],['Sdílení',[['imp','Import souboru',()=>$('#impFile').click()],['exp','Export / import',openExp]]],['Záloha účtu',[['backup','Zálohovat vše (ZIP)',backupAccount],['restore','Obnovit ze zálohy',()=>$('#restoreIn').click()]]]]};
+let tab='Domů';
+$('#tabs').innerHTML=Object.keys(RIB).map(t=>`<button class="tab" role="tab" data-tab="${t}" aria-selected="${t===tab}">${t}</button>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));renderRibbon()});
+function btnIcon(k){if(/^p\d$/.test(k))return`<span class="mk" style="background:${PRI[k[1]-1]}">${k[1]}</span>`;
+  if(/^g\d+$/.test(k))return`<svg class="i" viewBox="-12 -12 24 24" style="stroke:none">${marker({progress:+k.slice(1)},-9)}</svg>`;return ic(k)}
+function isOn(k){if(!k||!M)return false;return k.startsWith('v:')?VIEW===k.slice(2):(M.layout||'map')===k}
+function renderRibbon(){let h='';RIB[tab].forEach((g,gi)=>{h+=`<div class="grp"><div>`;g[1].forEach((b,bi)=>{const on=isOn(b[4]);h+=`<button class="rb${on?' on':''}" data-g="${gi}" data-b="${bi}" data-need="${b[3]?1:0}">${btnIcon(b[0])}<span>${b[1]}</span></button>`});h+=`</div><span>${g[0]}</span></div>`});
+  $('#ribbon').innerHTML=h;syncUI()}
+$('#ribbon').addEventListener('click',e=>{const b=e.target.closest('.rb');if(!b||b.disabled)return;RIB[tab][b.dataset.g][1][b.dataset.b][2](b)});
+function togglePri(p){setProp('priority',M.nodes[sel].priority===p?null:p)}
+function toggleProg(p){setProp('progress',M.nodes[sel].progress===p?null:p)}
+$('#colors').innerHTML=`<button class="sw auto" data-c="" aria-label="Automatická barva"></button>`+PAL.map(p=>`<button class="sw" data-c="${p}" style="background:${p}" aria-label="Barva"></button>`).join('');
+$('#colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!sel)return;const c=b.dataset.c;setProp('color',c||null);hidePop()});
+function showPop(btn){const p=$('#colPop'),r=btn.getBoundingClientRect();p.hidden=false;const pr=p.getBoundingClientRect();p.style.left=Math.max(10,Math.min(innerWidth-pr.width-10,r.left))+'px';p.style.top=(r.bottom+6)+'px'}
+function hidePop(){$('#colPop').hidden=true}
+$('#bUndo').onclick=doUndo;$('#bRedo').onclick=doRedo;
+$('#title').addEventListener('change',e=>{const v=e.target.value.trim()||'Bez názvu';commit(()=>{M.title=v})});
+$('#title').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+
+/* ---------- topic card pane ---------- */
+let propsOpen=false,linkOpen=false;
+const ALLOWED={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',mp4:'video/mp4',webm:'video/webm',pdf:'application/pdf',txt:'text/plain',csv:'text/csv',md:'text/markdown',json:'application/json'};
+function toggleProps(v){propsOpen=v;syncProps();if(v&&innerWidth>700&&sel)$('#pDesc').focus()}
+$('#pClose').onclick=()=>toggleProps(false);
+const fileUrl=f=>f.kind==='link'?f.url:null;
+const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u);
+const fmtSize=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' kB';
+function syncProps(){const p=$('#props');p.hidden=!propsOpen||!sel||!M.nodes[sel];if(p.hidden)return;p.style.top=(topH()+10)+'px';const n=M.nodes[sel];
+  $('#pTitle').textContent=n.text;const set=(s,v)=>{if(document.activeElement!==$(s))$(s).value=v};
+  set('#pName',n.text);set('#pDesc',n.desc||'');set('#pDue',n.due||'');set('#pTime',n.time||'');set('#pWho',n.who||'');set('#pDur',String(n.dur||60));set('#pRem',n.remind!=null?String(n.remind):'');
+  $('#pDur').disabled=!n.time;
+  const ul=$('#pFiles');ul.innerHTML='';(n.files||[]).forEach((f,i)=>{const li=document.createElement('li'),u=fileUrl(f);
+    if(f.type&&f.type.startsWith('image/')&&safeUrl(u)){const im=document.createElement('img');im.src=u;im.alt='';li.append(im)}else{const d=document.createElement('span');d.className='fi';d.textContent=f.kind==='link'?'URL':(f.name.split('.').pop()||'').slice(0,4).toUpperCase();li.append(d)}
+    const a=document.createElement('a');a.textContent=f.name;if(safeUrl(u)){a.href=u;a.target='_blank';a.rel='noopener noreferrer'}li.append(a);
+    if(f.path&&BE&&ME){BE.signedUrl(f.path).then(su=>{if(!safeUrl(su))return;a.href=su;a.target='_blank';a.rel='noopener noreferrer';if(f.type&&f.type.startsWith('image/')){const im=document.createElement('img');im.src=su;im.alt='';li.firstChild.replaceWith(im)}}).catch(()=>{a.title='Soubor není dostupný'})}
+    if(f.size){const sm=document.createElement('small');sm.textContent=fmtSize(f.size);li.append(sm)}
+    const x=document.createElement('button');x.className='ib';x.type='button';x.setAttribute('aria-label','Odebrat přílohu');x.innerHTML=ic('del');x.onclick=()=>commit(()=>{n.files.splice(i,1)});li.append(x);ul.append(li)});
+  $('#pLinkRow').hidden=!linkOpen;
+  if(!$('#upHint').dataset.busy)$('#upHint').textContent='Libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video…). Soubory jsou soukromé, vidíš je jen ty.';
+  syncCal(n)}
+const saveField=(s,k,fn)=>$(s).addEventListener('change',e=>{if(!sel)return;let v=e.target.value.trim();v=fn?fn(v):(v||null);const cur=M.nodes[sel][k];if((cur??null)!==(v??null))setProp(k,v)});
+saveField('#pName','text',v=>v||M.nodes[sel].text);saveField('#pDesc','desc');saveField('#pDue','due');saveField('#pWho','who');
+saveField('#pTime','time');saveField('#pDur','dur',v=>+v||60);saveField('#pRem','remind',v=>v===''?null:+v);
+$('#pDesc').addEventListener('input',()=>{if(sel)syncCal({...M.nodes[sel],desc:$('#pDesc').value})});
+$('#pLinkB').onclick=()=>{linkOpen=!linkOpen;syncProps();if(linkOpen)$('#pLinkUrl').focus()};
+$('#pLinkOk').onclick=()=>{let u=$('#pLinkUrl').value.trim();if(!u||!sel)return;if(!/^https?:\/\//i.test(u))u='https://'+u;u=u.replace(/^http:/i,'https:');
+  let name=$('#pLinkName').value.trim();if(!name){try{name=new URL(u).hostname.replace(/^www\./,'')}catch(_){name=u}}
+  commit(()=>{const n=M.nodes[sel];n.files=[...(n.files||[]),{kind:'link',name,url:u}]});$('#pLinkUrl').value=$('#pLinkName').value='';linkOpen=false;syncProps()};
+$('#pUp').addEventListener('change',async e=>{const list=[...e.target.files];e.target.value='';if(!sel||!list.length)return;const id=sel,mapId=M.id,hint=$('#upHint');hint.dataset.busy='1';
+  for(const f of list){if(f.size>50*1048576){hint.textContent=`${f.name}: soubor je větší než 50 MB.`;continue}hint.textContent=`Nahrávám ${f.name}…`;
+    try{const {path}=await BE.upload(f,mapId);if(M.id===mapId&&M.nodes[id])commit(()=>{const n=M.nodes[id];n.files=[...(n.files||[]),{kind:'file',path,name:f.name,type:f.type||'',size:f.size}]});hint.textContent=`${f.name} přidán.`}
+    catch(err){hint.textContent=`${f.name}: ${err?.message||'nahrání se nepovedlo'}.`}}setTimeout(()=>{delete hint.dataset.busy},4000)});
+
+/* ---------- calendar ---------- */
+const pad=x=>String(x).padStart(2,'0');
+function calTimes(n){if(!n.due)return null;const [y,m,d]=n.due.split('-').map(Number);const ymd=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
+  if(!n.time){const s=new Date(y,m-1,d),e=new Date(y,m-1,d+1);return{all:true,g:`${ymd(s).replace(/-/g,'')}/${ymd(e).replace(/-/g,'')}`,isoS:ymd(s),isoE:ymd(e),apiS:ymd(s)+'T00:00:00',apiE:ymd(e)+'T00:00:00'}}
+  const [hh,mm]=n.time.split(':').map(Number),s=new Date(y,m-1,d,hh,mm),e=new Date(s.getTime()+(n.dur||60)*60000);
+  const iso=x=>`${ymd(x)}T${pad(x.getHours())}:${pad(x.getMinutes())}:00`;return{all:false,g:`${iso(s).replace(/[-:]/g,'')}/${iso(e).replace(/[-:]/g,'')}`,isoS:iso(s),isoE:iso(e),apiS:iso(s),apiE:iso(e)}}
+function calDetails(n){let d=n.desc||'';const links=(n.files||[]).filter(f=>f.kind==='link'&&/^https:\/\//.test(f.url));
+  if(links.length)d+=(d?'\n\n':'')+'Odkazy:\n'+links.map(f=>`${f.name}: ${f.url}`).join('\n');d+=(d?'\n\n':'')+`Z mapy: ${M.title}`;if(n.who)d+=`\nZodpovídá: ${n.who}`;return d.slice(0,1500)}
+function calLinks(n){const t=calTimes(n);if(!t)return null;const q=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  return{g:'https://calendar.google.com/calendar/render?'+q({action:'TEMPLATE',text:n.text,dates:t.g,details:calDetails(n)}),
+    o:'https://outlook.office.com/calendar/0/deeplink/compose?'+q({path:'/calendar/action/compose',rru:'addevent',subject:n.text,body:calDetails(n),startdt:t.isoS,enddt:t.isoE,allday:String(t.all)})}}
+function syncCal(n){const L=calLinks(n);for(const [s,k] of [['#calG','g'],['#calO','o']]){const a=$(s);if(L){a.href=L[k];a.classList.remove('off');a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.classList.add('off');a.setAttribute('aria-disabled','true')}}
+  $('#calI').disabled=!L;
+  $('#calHint').textContent=!L?'Vyplň datum a pak termín přidáš jedním klikem do kalendáře.':`Google a Outlook otevřou předvyplněnou událost. Soubor .ics otevře Apple Kalendář i jiné kalendáře${n.remind!=null?' a obsahuje upozornění':''}.`}
+$('#calI').onclick=downloadIcs;
+/* ---------- agenda ---------- */
+function openAgenda(){const items=Object.values(M.nodes).filter(n=>n.due).sort((a,b)=>(a.due+(a.time||'')).localeCompare(b.due+(b.time||'')));const ul=$('#agList');ul.innerHTML='';
+  if(!items.length){ul.innerHTML='<li class="hint">V mapě zatím nejsou žádné termíny. Přidáš je v kartě tématu.</li>'}
+  for(const n of items){const li=document.createElement('li');if(late(n))li.className='late';const b=document.createElement('button');
+    const d=document.createElement('span');d.className='d';d.textContent=fmtDate(n.due)+(n.time?' '+n.time:'')+(late(n)?' !':'');
+    const tx=document.createElement('span');tx.textContent=n.text;const sm=document.createElement('small');const P=n.parent&&M.nodes[n.parent];sm.textContent=[P?P.text:'',n.who||'',n.progress===100?'hotovo':''].filter(Boolean).join(' · ');tx.append(sm);
+    b.append(d,tx);b.onclick=()=>{$('#agSheet').hidden=true;let p=M.nodes[n.parent];let need=false;while(p){if(p.collapsed){p.collapsed=false;need=true}p=M.nodes[p.parent]}if(need)changed();select(n.id);ensureVisible(n.id);toggleProps(true)};li.append(b);ul.append(li)}
+  $('#agSheet').hidden=false}
+
+function syncUI(){if(!M)return;const has=!!sel&&!!M.nodes[sel];
+  document.querySelectorAll('.rb').forEach(b=>{const spec=RIB[tab][b.dataset.g][1][b.dataset.b];let dis=b.dataset.need==='1'&&!has;
+    if(has&&spec[1]==='Odstranit')dis=sel===M.root;if(has&&spec[1]==='Téma')dis=false;if(has&&spec[0]==='fold'){dis=sel===M.root||!M.nodes[sel].children.length;b.lastChild.textContent=M.nodes[sel].collapsed?'Rozbalit větev':'Sbalit větev'}
+    if(spec[0]==='expand'){dis=!has||!M.nodes[sel]._x;b.lastChild.textContent=has&&M.nodes[sel].open?'Sbalit kartu':'Rozbalit kartu'}
+    if(tab==='AI'&&(aiBusy||(!sample&&spec[0]!=='media')))dis=true;if(spec[0]==='media'&&!ME)dis=true;if(spec[4])b.classList.toggle('on',isOn(spec[4]));if(spec[5]&&VIEW!=='map')dis=true;b.disabled=dis});
+  $('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;if(document.activeElement!==$('#title'))$('#title').value=M.title;
+  $('#prompt').placeholder=!sample?'Nejdřív si nastav vlastní AI klíč':isEmpty()?'Napiš téma a AI vytvoří celou mapu…':has?'Pokyn k vybranému tématu…':'Pokyn pro AI, např. přidej větev Rozpočet…';
+  $('#prompt').disabled=!sample||!!aiBusy;$('#send').disabled=!!aiBusy;$('#send').textContent=sample?'Pošli':'Nastavit AI';syncProps()}
+const isEmpty=()=>M.nodes[M.root].children.length===0;
+
+/* ---------- AI ---------- */
+function say(t,err){const m=$('#msg');m.textContent=t||'';m.classList.toggle('err',!!err);clearTimeout(say.t);if(t&&!aiBusy)say.t=setTimeout(()=>m.textContent='',8000)}
+function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('AI nevrátila platná data.');return JSON.parse(t.slice(a,b+1))}
+function outline(){let s='';const w=(id,d)=>{const n=M.nodes[id];s+='  '.repeat(d)+`- [${id}] ${n.text}${n.priority?` (P${n.priority})`:''}${n.progress!=null?` (${n.progress}%)`:''}${n.desc?` (text: ${n.desc.slice(0,80).replace(/\n/g,' ')})`:''}${n.due?` (due ${n.due}${n.time?' '+n.time:''})`:''}\n`;for(const c of n.children)w(c,d+1)};w(M.root,0);return s}
+async function ask(prompt,label){if(!sample||aiBusy)return null;const ctl=new AbortController();aiBusy=ctl;$('#aiForm').classList.add('busy');say(label||'AI přemýšlí…');syncUI();
+  try{const r=await sample(prompt,{signal:ctl.signal,modelTier:'default'});return parseJSON(r.text)}
+  catch(e){if(e?.code==='not_granted'){sample=null;say('AI nebyla povolena.',true)}else if(e?.code==='rate_limited')say('AI je teď vytížená, zkus to za chvíli.',true);else say((e&&e.message)||'AI se nepodařilo zavolat.',true);return null}
+  finally{aiBusy=null;$('#aiForm').classList.remove('busy');syncUI()}}
+const RULES='Labels: short (max 6 words), no numbering, no emoji, no trailing punctuation. Write in the same language as the map or the request (Czech if unsure). Reply with JSON only.';
+async function aiGenerate(topic){const j=await ask(`Create a mind map about: "${topic}".\nReturn JSON: {"root":"central title","children":[{"text":"main topic","children":[{"text":"subtopic","children":[]}]}]}\n4–7 main topics, each with 2–5 subtopics; add a third level only where it really helps. ${RULES}`,'AI skládá mapu…');
+  if(!j||!Array.isArray(j.children))return;commit(()=>{const r=M.nodes[M.root];r.text=String(j.root||topic).slice(0,120);M.title=r.text;
+    const build=(p,list,d)=>{for(const it of list.slice(0,8)){const t=typeof it==='string'?it:it&&it.text;if(!t)continue;const id=addNode(p,String(t).slice(0,120));measure(id);if(d<3&&Array.isArray(it.children))build(id,it.children,d+1)}};build(M.root,j.children,1)});
+  sel=null;refresh(true);fit();say('Mapa je hotová. Vyber téma a rozvíjej dál.')}
+async function aiExpand(id){if(!id||!M.nodes[id])return;const path=[];let n=M.nodes[id];while(n){path.unshift(n.text);n=M.nodes[n.parent]}const ex=M.nodes[id].children.map(c=>M.nodes[c].text);
+  const j=await ask(`Mind map. Path from the central topic to the selected topic: ${path.join(' > ')}.\nExisting subtopics of "${M.nodes[id].text}": ${JSON.stringify(ex)}.\nSuggest 4–6 new, distinct, practical subtopics for "${M.nodes[id].text}" that do not repeat existing ones. Return JSON: {"items":["..."]}. ${RULES}`,'AI hledá nápady…');
+  if(!j||!Array.isArray(j.items)||!M.nodes[id])return;const added=[];commit(()=>{for(const t of j.items.slice(0,8))if(t)added.push(addNode(id,String(t).slice(0,120)))});
+  if(added.length){ensureVisible(added[added.length-1]);say(`Přidáno ${added.length} nápadů.`)}}
+async function aiOps(instr){const j=await ask(`You are editing a mind map (MindManager-style: topics can have priority 1–3, task progress 0–100 %, a longer supplementary text, a date YYYY-MM-DD with optional time HH:MM and a person responsible). Current map as an outline, ids in brackets:\n${outline()}\n${sel?`Selected topic: [${sel}] ${M.nodes[sel].text}\n`:''}Request: "${instr}"\n\nReturn JSON: {"message":"one short sentence to the user","ops":[...]}\nAllowed ops:\n{"op":"add","ref":"a1","parent":"<id or earlier ref>","text":"..."}\n{"op":"rename","id":"<id>","text":"..."}\n{"op":"delete","id":"<id>"}\n{"op":"move","id":"<id or ref>","parent":"<id or ref>"}\n{"op":"mark","id":"<id or ref>","priority":1,"progress":50,"text_more":"longer supplementary text","due":"2027-01-31","time":"09:00","who":"..."} (any subset; priority 0 or progress -1 removes)\nUse only ids that exist. Never delete the central topic. If the request is a question, answer in "message" and return no ops. ${RULES}`);
+  if(!j)return;const ops=Array.isArray(j.ops)?j.ops:[];let cnt=0,first=null;
+  if(ops.length)commit(()=>{const refs={},rid=x=>refs[x]||x;
+    for(const o of ops.slice(0,100)){try{const id=rid(o.id);
+      if(o.op==='add'){const p=rid(o.parent);if(M.nodes[p]&&o.text){const nid=addNode(p,String(o.text).slice(0,120));if(o.ref)refs[o.ref]=nid;first=first||nid;cnt++}}
+      else if(o.op==='rename'&&M.nodes[id]&&o.text){M.nodes[id].text=String(o.text).slice(0,120);cnt++}
+      else if(o.op==='delete'&&M.nodes[id]&&id!==M.root){removeNode(id);cnt++}
+      else if(o.op==='move'&&M.nodes[id]&&M.nodes[rid(o.parent)]){if(moveNode(id,rid(o.parent)))cnt++}
+      else if(o.op==='mark'&&M.nodes[id]){const n=M.nodes[id];
+        if(o.priority!=null){const p=+o.priority;if(p>=1&&p<=3)n.priority=p;else delete n.priority}
+        if(o.progress!=null){const p=+o.progress;if(p>=0&&p<=100)n.progress=Math.round(p/25)*25;else delete n.progress}
+        const more=typeof o.text_more==='string'?o.text_more:typeof o.note==='string'?o.note:null;if(more!=null)n.desc=more.slice(0,4000);if(typeof o.time==='string'&&/^\d{2}:\d{2}$/.test(o.time))n.time=o.time;if(typeof o.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.due))n.due=o.due;if(typeof o.who==='string')n.who=o.who.slice(0,40);cnt++}}catch(_){}}});
+  if(first)ensureVisible(first);say((j.message?String(j.message):'Hotovo.')+(cnt?` (${cnt} změn)`:''))}
+$('#aiForm').addEventListener('submit',e=>{e.preventDefault();if(!sample){if(ME)openSettings();return}const v=$('#prompt').value.trim();if(!v)return;$('#prompt').value='';$('#prompt').blur();isEmpty()?aiGenerate(v):aiOps(v)});
+
+/* ---------- sheets ---------- */
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.hidden=true}));
+function openMaps(){$('#mapsSheet').hidden=false;renderMaps()}
+async function renderMaps(){const l=await listMaps(),ul=$('#mapList');
+  ul.innerHTML=l.map(m=>`<li class="${m.id===M.id?'cur':''}"><button class="open" data-o="${esc(m.id)}">${esc(m.title||'Bez názvu')}<small>${m.updated_at?new Date(m.updated_at).toLocaleDateString('cs-CZ'):''}</small></button><button class="ib" data-d="${esc(m.id)}" style="color:#d9433b">Smazat</button></li>`).join('')||'<li>Zatím žádné mapy.</li>';
+  ul.onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');
+    if(o){const id=o.dataset.o;$('#mapsSheet').hidden=true;if(id!==M.id)openMapById(id)}
+    if(d){if(d.dataset.sure)delMap(d.dataset.d);else{d.dataset.sure=1;d.textContent='Opravdu?'}}}}
+function newBlank(){openMap(newMap(),true);$('#mapsSheet').hidden=true;select(M.root);startEdit(M.root,true)}
+function newAiMap(){openMap(newMap(),true);$('#mapsSheet').hidden=true;syncUI();$('#prompt').focus();say(sample?'Napiš téma a AI vytvoří celou mapu.':'Nejdřív si v Nastavení AI ulož svůj klíč.',!sample);if(!sample)openSettings()}
+$('#bNew').onclick=newBlank;$('#bNewAi').onclick=newAiMap;
+function toMd(){return mdOf(M)}
+function mdOf(M){let s=`# ${M.title}\n\n`;const w=(id,d)=>{const n=M.nodes[id],tags=[n.priority?'P'+n.priority:'',n.progress!=null?n.progress+' %':'',n.due?'do '+n.due+(n.time?' '+n.time:''):'',n.who||''].filter(Boolean);
+  s+='  '.repeat(d)+'- '+n.text+(tags.length?` (${tags.join(', ')})`:'')+'\n';if(n.desc)s+='  '.repeat(d+1)+'> '+n.desc.replace(/\n+/g,' ')+'\n';for(const f of n.files||[])if(f.kind==='link')s+='  '.repeat(d+1)+`> [${f.name}](${f.url})\n`;for(const c of n.children)w(c,d+1)};w(M.root,0);return s}
+function openExp(){$('#mdOut').value=toMd();$('#expSheet').hidden=false}
+async function copy(t,btn){const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Zkopírováno'}catch(_){$('#mdOut').value=t;$('#mdOut').select();btn.textContent='Označeno – zkopíruj Ctrl+C'}setTimeout(()=>btn.textContent=old,1800)}
+$('#cpMd').onclick=e=>copy(toMd(),e.target);$('#cpJson').onclick=e=>copy(JSON.stringify(pack(M),null,1),e.target);
+function fromMd(txt){let title='';const items=[];
+  for(const raw of txt.split(/\r?\n/)){if(!raw.trim())continue;const h=raw.match(/^\s*#+\s+(.*)/);if(h){if(!title)title=h[1].trim();continue}
+    const m=raw.match(/^(\s*)(?:[-*+•]|\d+[.)])\s+(.*)$/);if(m)items.push({ind:m[1].replace(/\t/g,'  ').length,text:m[2].trim()})}
+  if(!items.length)throw new Error('Nenašla jsem žádné odrážky.');
+  const minInd=Math.min(...items.map(i=>i.ind)),tops=items.filter(i=>i.ind===minInd),one=tops.length===1;
+  const m=newMap(one?tops[0].text:(title||'Importovaná mapa'));M=m;const st=[{ind:-1,id:m.root}];
+  for(const it of items){if(one&&it===tops[0]){st[0].ind=it.ind;continue}while(st.length>1&&st[st.length-1].ind>=it.ind)st.pop();const id=addNode(st[st.length-1].id,it.text);st.push({ind:it.ind,id})}
+  m.title=title||m.nodes[m.root].text;return m}
+$('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const prev=M;say('Importuji '+f.name+'…');
+  try{const m=await importFile(f);openMap(m,true);$('#expSheet').hidden=true;say(`Importováno: ${Object.keys(m.nodes).length} témat.`)}catch(err){M=prev;say('Import se nepodařil: '+(err?.message||''),true)}});
+$('#bImp').onclick=()=>{const t=$('#imp').value.trim();if(!t)return;const prev=M;try{let m;
+    if(t.startsWith('{')){const o=JSON.parse(t);if(!o.root||!o.nodes||!o.nodes[o.root])throw new Error('JSON neobsahuje mapu.');m={...o,id:mid(),updated:Date.now()}}else m=fromMd(t);
+    openMap(m,true);$('#expSheet').hidden=true;$('#imp').value='';say('Mapa byla importována.')}catch(e){M=prev;say('Import se nepodařil: '+e.message,true)}};
+
+/* ---------- views ---------- */
+let VIEW='map',calMonth=null,vFilter='',vd=null,justDragged=false;
+const VNAMES={outline:'Osnova',cal:'Kalendář',prio:'Podle priority',board:'Stav úkolů',matrix:'Matice priorit'};
+function showView(v){VIEW=VNAMES[v]?v:'map';$('#vw').hidden=VIEW==='map';$('#vw').style.top=topH()+'px';if(VIEW!=='map')renderView();renderRibbon();try{localStorage.setItem('mm.view',VIEW)}catch(_){}}
+function order(){const out=[];const w=id=>{for(const c of M.nodes[id].children){out.push(M.nodes[c]);w(c)}};w(M.root);return out}
+function branchOf(n){while(n.parent&&n.parent!==M.root)n=M.nodes[n.parent];return n}
+const ymd=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
+const pass=n=>!vFilter||!M.nodes[vFilter]||isDesc(n.id,vFilter);
+const GRIP='<span class="gr" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>';
+function itemHTML(n,o={}){const b=branchOf(n),bits=[];if(!o.noBranch&&b.id!==n.id)bits.push(b.text);
+  if(n.due)bits.push(o.noDate?(n.time||''):fmtDate(n.due)+(n.time?' '+n.time:''));if(n.who)bits.push(n.who);const bt=bits.filter(Boolean);
+  const mk=(n.priority?`<span class="pm" style="background:${PRI[n.priority-1]}">${n.priority}</span>`:'')+(n.progress!=null?`<svg class="pg" viewBox="-12 -12 24 24">${marker({progress:n.progress},-9)}</svg>`:'');
+  const ex=(n.desc||(n.files&&n.files.length))?`<svg class="ix" viewBox="0 0 24 24" aria-label="Má kartu">${I.card}</svg>`:'';
+  return`<button type="button" class="it${late(n)?' late':''}${n.progress===100?' done':''}${sel===n.id?' cur':''}" data-id="${n.id}"><span class="dot" style="background:${colorOf(n.id)}"></span><span class="tx">${mk}<b>${esc(n.text)}</b>${ex}${bt.length?`<small>${esc(bt.join(' · '))}</small>`:''}</span>${o.drag?GRIP:''}</button>`}
+function vHead(extra=''){const br=M.nodes[M.root].children.map(id=>`<option value="${id}"${vFilter===id?' selected':''}>${esc(M.nodes[id].text)}</option>`).join('');
+  return`<div class="vh"><h2>${VNAMES[VIEW]}</h2>${extra}${VIEW!=='outline'?`<select id="vF" aria-label="Filtr větve"><option value="">Všechny větve</option>${br}</select>`:''}</div>`}
+function vOutline(){let h=vHead()+`<div class="ol"><div class="olr root">${esc(M.nodes[M.root].text)}</div>`;
+  const w=(id,d)=>{for(const c of M.nodes[id].children){const n=M.nodes[c];h+=`<div class="olr" style="padding-left:${d*24}px">${n.children.length?`<button type="button" class="olt" data-fold="${c}" aria-label="${n.collapsed?'Rozbalit':'Sbalit'}">${n.collapsed?'▶':'▼'}</button>`:'<span class="olt"></span>'}${itemHTML(n,{noBranch:1})}</div>`;if(!n.collapsed)w(c,d+1)}};
+  w(M.root,0);return h+'</div>'}
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function vCal(){if(!calMonth){const d=new Date();calMonth=new Date(d.getFullYear(),d.getMonth(),1)}
+  const items=order().filter(pass),dated={},und=[];for(const n of items){if(n.due)(dated[n.due]=dated[n.due]||[]).push(n);else und.push(n)}
+  for(const k in dated)dated[k].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+  const nav=`<div class="cn"><button type="button" class="ib" data-cal="-1" aria-label="Předchozí měsíc">‹</button><b>${cap(new Intl.DateTimeFormat('cs-CZ',{month:'long',year:'numeric'}).format(calMonth))}</b><button type="button" class="ib" data-cal="1" aria-label="Další měsíc">›</button><button type="button" class="btn" data-cal="0">Dnes</button></div>`;
+  let h=vHead(nav);const y=calMonth.getFullYear(),m=calMonth.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),today=todayStr();
+  if(innerWidth<640){h+='<div class="cl">';let any=false;for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=ymd(dt),its=dated[k]||[];if(!its.length&&k!==today)continue;any=true;
+      h+=`<div class="cld${k===today?' today':''}" data-drop="day:${k}"><span class="cdn">${new Intl.DateTimeFormat('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'}).format(dt)}</span>${its.map(n=>itemHTML(n,{noDate:1,drag:1})).join('')||'<span class="hint">Nic naplánováno</span>'}</div>`}
+    if(!any)h+='<p class="hint">Tento měsíc nejsou žádné termíny.</p>';h+='</div>'}
+  else{h+='<div class="cg">'+['Po','Út','St','Čt','Pá','So','Ne'].map(x=>`<div class="cw">${x}</div>`).join('');const cells=Math.ceil((off+days)/7)*7;
+    for(let i=0;i<cells;i++){const dt=new Date(y,m,1-off+i),k=ymd(dt),its=dated[k]||[];h+=`<div class="cc${dt.getMonth()!==m?' out':''}${k===today?' today':''}" data-drop="day:${k}"><span class="cdn">${dt.getDate()}</span>${its.map(n=>itemHTML(n,{noDate:1,drag:1})).join('')}</div>`}h+='</div>'}
+  h+=`<details class="und"${calOpenUnd?' open':''}><summary>Bez termínu (${und.length}) – přetáhni téma do dne</summary><div class="ut" data-drop="undated">${und.map(n=>itemHTML(n,{drag:1})).join('')}</div></details>`;return h}
+let calOpenUnd=false;
+const PRIO_COLS=[['Priorita 1',1,n=>n.priority===1,PRI[0]],['Priorita 2',2,n=>n.priority===2,PRI[1]],['Priorita 3',3,n=>n.priority===3,PRI[2]],['Bez priority',0,n=>!n.priority]];
+const PROG_COLS=[['Bez stavu','none',n=>n.progress==null],['K udělání',0,n=>n.progress===0],['Rozpracováno',50,n=>n.progress>0&&n.progress<100],['Hotovo',100,n=>n.progress===100]];
+function vBoard(cols,key){const items=order().filter(pass);let h=vHead()+'<div class="bd">';
+  for(const [label,val,test,color] of cols){const its=items.filter(test);h+=`<section class="col" data-drop="${key}:${val}"><h3>${color?`<span class="pm" style="background:${color}">${val}</span>`:''}${label} <small>${its.length}</small></h3>${its.map(n=>itemHTML(n,{drag:1})).join('')||'<p class="hint">Přetáhni sem téma</p>'}</section>`}return h+'</div>'}
+function vMatrix(){const lim=ymd(new Date(Date.now()+7*864e5)),items=order().filter(pass).filter(n=>(n.priority||n.due)&&n.progress!==100);
+  const imp=n=>n.priority===1||n.priority===2,urg=n=>!!n.due&&n.due<=lim;
+  const Q=[['Udělat hned','Důležité a naléhavé',n=>imp(n)&&urg(n),'q1'],['Naplánovat','Důležité, ale ne naléhavé',n=>imp(n)&&!urg(n),'q2'],['Delegovat','Naléhavé, méně důležité',n=>!imp(n)&&urg(n),'q3'],['Později','Ani naléhavé, ani důležité',n=>!imp(n)&&!urg(n),'q4']];
+  let h=vHead()+'<p class="hint vhint">Důležité = priorita 1–2. Naléhavé = termín do 7 dnů nebo po termínu. Zobrazují se nedokončená témata s prioritou nebo termínem.</p><div class="mx">';
+  for(const [t,sub,f,c] of Q){const its=items.filter(f);h+=`<section class="col ${c}"><h3>${t} <small>${its.length}</small></h3><p class="hint">${sub}</p>${its.map(n=>itemHTML(n)).join('')}</section>`}return h+'</div>'}
+function renderView(){const v=$('#vw');if(VIEW==='map'||!M)return;const st=v.scrollTop,bx=v.querySelector('.bd')?.scrollLeft||0;v.style.top=topH()+'px';
+  v.innerHTML=({outline:vOutline,cal:vCal,prio:()=>vBoard(PRIO_COLS,'prio'),board:()=>vBoard(PROG_COLS,'prog'),matrix:vMatrix})[VIEW]();v.scrollTop=st;const b=v.querySelector('.bd');if(b)b.scrollLeft=bx}
+function vDrop(spec,id){const i=spec.indexOf(':'),k=spec.slice(0,i),v=spec.slice(i+1),n=M.nodes[id];if(!n)return;const had=!!n.gcal;let msg='';
+  if(k==='day'){if(n.due===v)return;commit(()=>{n.due=v;delete n.gcal});msg=`Termín přesunut na ${fmtDate(v)}`+(had?' – v Google Kalendáři ho uprav ručně.':'.')}
+  else if(k==='undated'){if(!n.due)return;commit(()=>{delete n.due;delete n.time;delete n.gcal});msg='Termín odebrán.'}
+  else if(k==='prio'){const p=+v;if((n.priority||0)===p)return;commit(()=>{if(p)n.priority=p;else delete n.priority});msg=p?`Priorita ${p}.`:'Priorita odebrána.'}
+  else if(k==='prog'){const p=v==='none'?null:+v;if((n.progress??null)===p||(p===50&&n.progress>0&&n.progress<100))return;commit(()=>{if(p==null)delete n.progress;else n.progress=p});msg=p==null?'Stav odebrán.':p===100?'Hotovo.':'Stav změněn.'}
+  say(msg)}
+{const V=$('#vw');
+V.addEventListener('change',e=>{if(e.target.id==='vF'){vFilter=e.target.value;renderView()}});
+V.addEventListener('toggle',e=>{if(e.target.classList?.contains('und'))calOpenUnd=e.target.open},true);
+V.addEventListener('click',e=>{if(justDragged){justDragged=false;return}const f=e.target.closest('[data-fold]');if(f){fold(f.dataset.fold);return}
+  const c=e.target.closest('[data-cal]');if(c){const d=+c.dataset.cal;calMonth=d?new Date(calMonth.getFullYear(),calMonth.getMonth()+d,1):null;renderView();return}
+  const it=e.target.closest('.it');if(it){sel=it.dataset.id;propsOpen=true;syncUI();renderView()}});
+V.addEventListener('pointerdown',e=>{const it=e.target.closest('.it');if(!it||e.button>0||!['cal','prio','board'].includes(VIEW))return;if(e.pointerType!=='mouse'&&!e.target.closest('.gr'))return;
+  vd={id:it.dataset.id,el:it,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId}});
+V.addEventListener('pointermove',e=>{if(!vd||e.pointerId!==vd.pid)return;
+  if(!vd.on){if(Math.hypot(e.clientX-vd.x,e.clientY-vd.y)<7)return;vd.on=true;try{vd.el.setPointerCapture(vd.pid)}catch(_){}const r=vd.el.getBoundingClientRect(),g=vd.el.cloneNode(true);g.classList.add('ghost');g.classList.remove('lift');
+    Object.assign(g.style,{width:r.width+'px',left:r.left+'px',top:r.top+'px'});document.body.append(g);vd.g=g;vd.ox=e.clientX-r.left;vd.oy=e.clientY-r.top;vd.el.classList.add('lift')}
+  e.preventDefault();vd.ex=e.clientX;vd.ey=e.clientY;vd.g.style.left=(e.clientX-vd.ox)+'px';vd.g.style.top=(e.clientY-vd.oy)+'px';vTarget();if(!vd.loop){vd.loop=1;requestAnimationFrame(vAuto)}});
+function vTarget(){const t=document.elementFromPoint(vd.ex,vd.ey)?.closest('#vw [data-drop]')||null;if(t!==vd.t){vd.t?.classList.remove('over');vd.t=t;t?.classList.add('over')}}
+function vAuto(){if(!vd||!vd.on)return;const top=V.getBoundingClientRect().top,bd=V.querySelector('.bd');let dy=0,dx=0;
+  if(vd.ey<top+56)dy=-16;else if(vd.ey>innerHeight-120)dy=16;if(bd&&getComputedStyle(bd).display==='flex'){if(vd.ex<40)dx=-16;else if(vd.ex>innerWidth-40)dx=16}
+  if(dy)V.scrollTop+=dy;if(dx)bd.scrollLeft+=dx;if(dy||dx)vTarget();requestAnimationFrame(vAuto)}
+const endV=(e,ok)=>{if(!vd||e.pointerId!==vd.pid)return;const d=vd;vd=null;if(!d.on)return;justDragged=true;setTimeout(()=>justDragged=false,50);d.g.remove();d.el.classList.remove('lift');d.t?.classList.remove('over');if(ok&&d.t)vDrop(d.t.dataset.drop,d.id)};
+V.addEventListener('pointerup',e=>endV(e,true));V.addEventListener('pointercancel',e=>endV(e,false));
+addEventListener('resize',()=>{if(VIEW==='cal')renderView()})}
+
+/* ---------- backend (Supabase) ---------- */
+function makeSupabaseBE(cfg){
+  let sb=null,session=null;const fnUrl=n=>`${cfg.supabaseUrl.replace(/\/+$/,'')}/functions/v1/${n}`;
+  const loadLib=()=>new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js';sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=()=>ko(new Error('Nepodařilo se načíst knihovnu Supabase.'));document.head.append(sc)});
+  const E=(r,msg)=>{if(r.error)throw{code:r.error.code||r.status,message:msg||r.error.message};return r.data};
+  async function fn(name,body,signal){const {data:{session:s}}=await sb.auth.getSession();if(!s)throw{code:401,message:'Přihlášení vypršelo.'};
+    let res;try{res=await fetch(fnUrl(name),{method:'POST',signal,headers:{authorization:'Bearer '+s.access_token,apikey:cfg.supabaseAnonKey,'content-type':'application/json'},body:JSON.stringify(body||{})})}
+    catch(e){if(e.name==='AbortError')throw e;throw{code:0,message:'Server není dostupný. Zkontroluj připojení.'}}
+    let j=null;try{j=await res.json()}catch(_){}if(!res.ok)throw{code:res.status===429?'rate_limited':res.status,message:j?.error||`Chyba serveru (${res.status}).`};return j}
+  const signedCache=new Map();
+  return{
+    async init(onChange){await loadLib();sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      sb.auth.onAuthStateChange((ev,s)=>{session=s;onChange&&onChange(ev,s)});const {data}=await sb.auth.getSession();session=data.session;return session?{id:session.user.id,email:session.user.email}:null},
+    async signIn(email,password){E(await sb.auth.signInWithPassword({email,password}),'Nesprávný e-mail nebo heslo.')},
+    async magic(email){E(await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}}))},
+    async reset(email){E(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}))},
+    async setPassword(password){E(await sb.auth.updateUser({password}))},
+    async signOut(){await sb.auth.signOut();signedCache.clear()},
+    async getProfile(){const u=session.user;const p=E(await sb.from('profiles').select('id,email,display_name,role,disabled,prefs').eq('id',u.id).maybeSingle());return p||{id:u.id,email:u.email,role:'member',disabled:false,prefs:{}}},
+    async savePrefs(prefs){E(await sb.from('profiles').update({prefs}).eq('id',session.user.id))},
+    async listMaps(){return E(await sb.from('maps').select('id,title,updated_at').order('updated_at',{ascending:false}).limit(500))},
+    async loadMap(id){const r=E(await sb.from('maps').select('id,title,layout,data,updated_at').eq('id',id).maybeSingle());if(!r)return null;return{id:r.id,title:r.title,layout:r.layout,root:r.data.root,nodes:r.data.nodes||{},updated:Date.parse(r.updated_at)}},
+    async saveMap(m){E(await sb.from('maps').upsert({id:m.id,owner_id:session.user.id,title:(m.title||'Bez názvu').slice(0,200),layout:m.layout||'map',data:{root:m.root,nodes:m.nodes}}))},
+    async deleteMap(id){const pre=`${session.user.id}/${id}`;try{const l=E(await sb.storage.from('attachments').list(pre,{limit:1000}));if(l?.length)await sb.storage.from('attachments').remove(l.map(f=>`${pre}/${f.name}`))}catch(_){}E(await sb.from('maps').delete().eq('id',id))},
+    async upload(file,mapId){const safe=file.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.\-]+/g,'_').slice(-80)||'soubor';
+      const path=`${session.user.id}/${mapId}/${crypto.randomUUID().slice(0,8)}-${safe}`;E(await sb.storage.from('attachments').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false}));return{path}},
+    async downloadFile(path){return E(await sb.storage.from('attachments').download(path))},
+    async removeFile(path){E(await sb.storage.from('attachments').remove([path]))},
+    async signedUrl(path){const c=signedCache.get(path);if(c&&c.exp>Date.now())return c.url;const r=E(await sb.storage.from('attachments').createSignedUrl(path,3600));signedCache.set(path,{url:r.signedUrl,exp:Date.now()+3300000});return r.signedUrl},
+    async aiSettings(){const rows=E(await sb.rpc('get_my_ai_settings'))||[];const o={};for(const r of rows)o[r.purpose]=r;return o},
+    saveKey:(b)=>fn('save-ai-key',b),
+    ai:(prompt,o={})=>fn('ai-complete',{prompt,max_tokens:o.max_tokens,test:o.test},o.signal),
+    transcribe:(b,signal)=>fn('transcribe',b,signal),
+    admin:(b)=>fn('admin-users',b),
+    async usage(days=30){return E(await sb.from('ai_usage').select('kind,provider,model,input_tokens,output_tokens,seconds,ok,created_at').gte('created_at',new Date(Date.now()-days*864e5).toISOString()).limit(5000))},
+  }}
+const CFG=window.MINDMAPA_CONFIG||{};
+const BE=window.__MM_BACKEND||(CFG.supabaseUrl&&CFG.supabaseAnonKey?makeSupabaseBE(CFG):null);
+let ME=null,PROFILE=null,AIS={};
+
+/* ---------- saving ---------- */
+let saveT=0,saving=false,dirty=false;
+const pack=m=>({id:m.id,title:m.title,root:m.root,layout:m.layout||'map',updated:m.updated,nodes:strip(m.nodes)});
+const status=t=>$('#save').textContent=t;
+function scheduleSave(){if(!M||!ME)return;clearTimeout(saveT);status('Ukládám…');saveT=setTimeout(flush,900)}
+async function flush(){saveT=0;if(!ME||!M)return;if(saving){dirty=true;return}saving=true;
+  try{await BE.saveMap(pack(M));status('Uloženo')}catch(e){status('Neuloženo!');say('Mapu se nepodařilo uložit: '+(e?.message||'chyba')+'. Zkusím to znovu.',true);setTimeout(scheduleSave,5000)}
+  saving=false;if(dirty){dirty=false;flush()}}
+addEventListener('beforeunload',e=>{if(saving||saveT){e.preventDefault();e.returnValue=''}});
+async function listMaps(){try{return await BE.listMaps()}catch(e){say('Mapy se nepodařilo načíst: '+(e?.message||''),true);return[]}}
+function saveNow(){if(!ME||!M||!saveT)return;clearTimeout(saveT);saveT=0;const snapM=pack(M);BE.saveMap(snapM).catch(e=>say(`Mapu „${snapM.title}“ se nepodařilo uložit: ${e?.message||''}`,true))}
+function openMap(m,isNew){saveNow();M={...m,layout:m.layout||'map',nodes:JSON.parse(JSON.stringify(m.nodes))};sel=null;undo=[];redo=[];cur={};propsOpen=false;refresh(true);fit();renderRibbon();if(isNew){M.updated=Date.now();clearTimeout(saveT);flush()}try{localStorage.setItem('mm.last',M.id)}catch(_){}}
+async function openMapById(id){if(saveT){clearTimeout(saveT);await flush()}const m=await BE.loadMap(id);if(m)openMap(m);else say('Mapa nebyla nalezena.',true)}
+async function delMap(id){try{await BE.deleteMap(id)}catch(e){say('Smazání se nepovedlo: '+(e?.message||''),true);return}
+  if(id===M.id){const l=await listMaps();if(l.length)await openMapById(l[0].id);else openMap(newMap(),true)}renderMaps()}
+
+/* ---------- auth ---------- */
+const aMsg=(t,err)=>{const m=$('#aMsg');m.textContent=t||'';m.classList.toggle('err',!!err)};
+function showAuth(mode){$('#auth').hidden=false;$('#fLogin').hidden=mode!=='login';$('#fSetPw').hidden=mode!=='setpw';
+  $('#aSub').textContent=mode==='setpw'?'Nastav si heslo ke svému účtu.':mode==='config'?'Aplikace není nastavená: chybí config.js s adresou Supabase.':'Přihlas se ke svým mapám.';if(mode==='config')$('#fLogin').hidden=true}
+const URLFLAG=(()=>{const h=location.hash+location.search;return /type=(invite|recovery)/.test(h)?'setpw':/type=magiclink|type=signup/.test(h)?'magic':''})();
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();aMsg('Přihlašuji…');try{await BE.signIn($('#aEmail').value.trim(),$('#aPw').value);aMsg('');await startApp()}catch(err){aMsg(err?.message||'Přihlášení se nepovedlo.',true)}});
+$('#aMagic').onclick=async()=>{const em=$('#aEmail').value.trim();if(!em){aMsg('Vyplň e-mail.',true);return}try{await BE.magic(em);aMsg('Pokud je e-mail pozvaný, přišel ti přihlašovací odkaz.')}catch(err){aMsg(err?.message||'Odeslání se nepovedlo.',true)}};
+$('#aForgot').onclick=async()=>{const em=$('#aEmail').value.trim();if(!em){aMsg('Vyplň e-mail.',true);return}try{await BE.reset(em);aMsg('Odkaz pro nastavení hesla je na cestě do e-mailu.')}catch(err){aMsg(err?.message||'Odeslání se nepovedlo.',true)}};
+$('#fSetPw').addEventListener('submit',async e=>{e.preventDefault();const a=$('#aPw1').value,b=$('#aPw2').value;if(a.length<10){aMsg('Heslo musí mít aspoň 10 znaků.',true);return}if(a!==b){aMsg('Hesla se neshodují.',true);return}
+  try{await BE.setPassword(a);history.replaceState(null,'',location.pathname);aMsg('');await startApp()}catch(err){aMsg(err?.message||'Heslo se nepodařilo uložit.',true)}});
+async function startApp(){PROFILE=await BE.getProfile();if(PROFILE.disabled){await BE.signOut();showAuth('login');aMsg('Účet je zablokovaný.',true);return}
+  ME={id:PROFILE.id,email:PROFILE.email};$('#auth').hidden=true;$('#amWho').textContent=PROFILE.email||'';$('#amAdm').hidden=PROFILE.role!=='admin';
+  await loadAiSettings();const l=await listMaps();let last=null;try{last=localStorage.getItem('mm.last')}catch(_){}
+  const pick=l.find(m=>m.id===last)||l[0];if(pick)await openMapById(pick.id);else{sampleMap();openMap(M,true)}
+  try{const v=localStorage.getItem('mm.view');if(v&&v!=='map')showView(v)}catch(_){}status('Uloženo')}
+async function loadAiSettings(){try{AIS=await BE.aiSettings()}catch(_){AIS={}}sample=AIS.chat?(p,o)=>BE.ai(p,o):null;syncUI()}
+$('#bHelp').onclick=()=>{$('#helpSheet').hidden=false};
+addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();$('#helpSheet').hidden=false}});
+if(CFG.appName){document.title=CFG.appName;$('#appName').textContent=CFG.appName}
+$('#bAcct').onclick=e=>{const m=$('#acctMenu');m.hidden=!m.hidden;m.style.top=($('#bAcct').getBoundingClientRect().bottom+6)+'px';e.stopPropagation()};
+document.addEventListener('click',e=>{if(!e.target.closest('#acctMenu'))$('#acctMenu').hidden=true});
+$('#amOut').onclick=async()=>{if(saveT){clearTimeout(saveT);await flush()}await BE.signOut();ME=null;M=newMap();try{localStorage.removeItem('mm.last')}catch(_){}location.reload()};
+$('#amSet').onclick=()=>{$('#acctMenu').hidden=true;openSettings()};
+$('#amAdm').onclick=()=>{$('#acctMenu').hidden=true;openAdmin()};
+
+/* ---------- AI settings ---------- */
+const DEF_MODEL={anthropic:'claude-sonnet-5-5',openai:'',gemini:'gemini-3.5-flash',mistral:'mistral-medium-latest',compatible:''};
+const DEF_TR={openai:'gpt-4o-mini-transcribe',gemini:'gemini-3.5-flash'};
+const KEY_HELP={anthropic:'Klíč vytvoříš na console.anthropic.com → API Keys.',openai:'Klíč na platform.openai.com → API keys. Model zadej podle dokumentace OpenAI.',gemini:'Klíč v Google AI Studio (aistudio.google.com) → Get API key.',mistral:'Klíč na console.mistral.ai → API Keys.',compatible:'Např. OpenRouter: adresa https://openrouter.ai/api/v1, model podle jejich katalogu (jeden klíč na desítky modelů).'};
+const PRICE_DEF={asOf:'2. 12. 2026',chat:{anthropic:{in:2,out:10},gemini:{in:1.5,out:9},openai:{in:null,out:null},mistral:{in:null,out:null},compatible:{in:null,out:null}},tr:{openai:{perMin:0.003},gemini:{in:1.5,out:9}}};
+function prices(){const p=(PROFILE&&PROFILE.prefs&&PROFILE.prefs.prices)||{};const o=JSON.parse(JSON.stringify(PRICE_DEF));for(const k of ['chat','tr'])for(const pr in (p[k]||{}))o[k][pr]={...o[k][pr],...p[k][pr]};return o}
+const st=(s,t,cls)=>{const e=$(s);e.textContent=t||'';e.className='st'+(cls?' '+cls:'')};
+function openSettings(){$('#setSheet').hidden=false;const c=AIS.chat,t=AIS.transcribe;
+  $('#sProv').value=c?.provider||'anthropic';$('#sModel').value=c?.model||DEF_MODEL[$('#sProv').value];$('#sBase').value=c?.base_url||'';$('#sKey').value='';
+  $('#tProv').value=t?.provider||(c&&['openai','gemini'].includes(c.provider)?c.provider:'openai');$('#tModel').value=t?.model||DEF_TR[$('#tProv').value];$('#tKey').value='';$('#tCopy').checked=false;
+  syncSetForm();st('#sSt',c?`Uložený klíč ••••${c.last4} (${c.provider}, ${c.model})`:'Zatím žádný klíč.',c?'ok':'');st('#tSt',t?`Uložený klíč ••••${t.last4} (${t.provider}, ${t.model})`:'Zatím žádný klíč pro přepis.',t?'ok':'');
+  fillPrices();loadUsage()}
+function syncSetForm(){const p=$('#sProv').value,c=AIS.chat;$('#sBaseL').hidden=p!=='compatible';$('#sHelp').textContent=KEY_HELP[p];
+  $('#sModel').placeholder=DEF_MODEL[p]||'název modelu';$('#sKey').placeholder=c&&c.provider===p?`••••${c.last4} (nech prázdné = beze změny)`:'vlož API klíč';
+  const tp=$('#tProv').value,canCopy=c&&c.provider===tp;$('#tCopyL').hidden=!canCopy;if(!canCopy)$('#tCopy').checked=false;$('#tKeyL').hidden=$('#tCopy').checked;
+  $('#tKey').placeholder=AIS.transcribe&&AIS.transcribe.provider===tp?`••••${AIS.transcribe.last4} (nech prázdné = beze změny)`:'vlož API klíč';$('#tModel').placeholder=DEF_TR[tp]}
+$('#sProv').addEventListener('change',()=>{$('#sModel').value=DEF_MODEL[$('#sProv').value];syncSetForm();fillPrices()});
+$('#tProv').addEventListener('change',()=>{$('#tModel').value=DEF_TR[$('#tProv').value];syncSetForm();fillPrices()});$('#tCopy').addEventListener('change',syncSetForm);
+$('#sSave').onclick=async()=>{st('#sSt','Ukládám…');try{const r=await BE.saveKey({purpose:'chat',provider:$('#sProv').value,model:$('#sModel').value.trim(),base_url:$('#sBase').value.trim()||null,api_key:$('#sKey').value.trim()||undefined});
+  $('#sKey').value='';await loadAiSettings();st('#sSt',`Uloženo. Klíč ••••${r.last4}. Teď ho otestuj.`,'ok');syncSetForm()}catch(e){st('#sSt',e?.message||'Uložení se nepovedlo.','err')}};
+$('#sTest').onclick=async()=>{st('#sSt','Testuji připojení…');try{const r=await BE.ai('',{test:true});st('#sSt',`Funguje (${r.provider}, ${r.model}). Odpověď: „${String(r.text||'').trim().slice(0,40)}“`,'ok')}catch(e){st('#sSt',e?.message||'Test selhal.','err')}};
+$('#sDel').onclick=async()=>{if(!AIS.chat)return;if($('#sDel').dataset.sure!=='1'){$('#sDel').dataset.sure='1';$('#sDel').textContent='Opravdu smazat?';return}$('#sDel').dataset.sure='';$('#sDel').textContent='Smazat klíč';
+  try{await BE.saveKey({purpose:'chat',action:'delete'});await loadAiSettings();st('#sSt','Klíč smazán.');syncSetForm()}catch(e){st('#sSt',e?.message,'err')}};
+$('#tSave').onclick=async()=>{st('#tSt','Ukládám…');try{const r=await BE.saveKey({purpose:'transcribe',provider:$('#tProv').value,model:$('#tModel').value.trim(),copy_from_chat:$('#tCopy').checked||undefined,api_key:$('#tCopy').checked?undefined:($('#tKey').value.trim()||undefined)});
+  $('#tKey').value='';await loadAiSettings();st('#tSt',`Uloženo. Klíč ••••${r.last4}.`,'ok');syncSetForm()}catch(e){st('#tSt',e?.message||'Uložení se nepovedlo.','err')}};
+$('#tDel').onclick=async()=>{if(!AIS.transcribe)return;try{await BE.saveKey({purpose:'transcribe',action:'delete'});await loadAiSettings();st('#tSt','Klíč pro přepis smazán.');syncSetForm()}catch(e){st('#tSt',e?.message,'err')}};
+function fillPrices(){const P=prices(),cp=$('#sProv').value,tp=$('#tProv').value;$('#pChatIn').value=P.chat[cp].in??'';$('#pChatOut').value=P.chat[cp].out??'';
+  $('#pTrRow').innerHTML=tp==='openai'?'<label class="f">Přepis – cena za minutu<input id="pTrMin" type="number" min="0" step="0.001" inputmode="decimal"></label>':'<label class="f">Přepis Gemini – vstup / 1M<input id="pTrIn" type="number" min="0" step="0.01" inputmode="decimal"></label><label class="f">Přepis Gemini – výstup / 1M<input id="pTrOut" type="number" min="0" step="0.01" inputmode="decimal"></label>';
+  if(tp==='openai')$('#pTrMin').value=P.tr.openai.perMin??'';else{$('#pTrIn').value=P.tr.gemini.in??'';$('#pTrOut').value=P.tr.gemini.out??''}
+  $('#pNote').textContent=`Výchozí ceny k ${PRICE_DEF.asOf}: Claude Sonnet 5.5, Gemini 3.5 Flash, OpenAI gpt-4o-mini-transcribe. Pro jiný model zadej cenu z ceníku poskytovatele – odhad je jen orientační.`}
+$('#pSave').onclick=async()=>{const cp=$('#sProv').value,tp=$('#tProv').value,num=v=>v===''?null:Math.max(0,+v);const prefs={...(PROFILE.prefs||{})};const pr=JSON.parse(JSON.stringify(prefs.prices||{}));
+  pr.chat=pr.chat||{};pr.tr=pr.tr||{};pr.chat[cp]={in:num($('#pChatIn').value),out:num($('#pChatOut').value)};pr.tr[tp]=tp==='openai'?{perMin:num($('#pTrMin').value)}:{in:num($('#pTrIn').value),out:num($('#pTrOut').value)};prefs.prices=pr;
+  try{await BE.savePrefs(prefs);PROFILE.prefs=prefs;say('Ceny uloženy.')}catch(e){say('Ceny se nepodařilo uložit: '+(e?.message||''),true)}};
+$('#pReset').onclick=async()=>{const prefs={...(PROFILE.prefs||{})};delete prefs.prices;try{await BE.savePrefs(prefs);PROFILE.prefs=prefs;fillPrices();say('Výchozí ceny obnoveny.')}catch(_){}};
+const usd=v=>v==null||isNaN(v)?'?':'$'+(v<0.01?v.toFixed(4):v<1?v.toFixed(3):v.toFixed(2)).replace('.',',');
+function costChat(prov,i,o){const p=prices().chat[prov];if(!p||p.in==null||p.out==null)return null;return(i||0)/1e6*p.in+(o||0)/1e6*p.out}
+function costTr(prov,sec,i,o){const p=prices().tr[prov];if(!p)return null;if(prov==='openai')return p.perMin==null?null:(sec||0)/60*p.perMin;if(p.in==null||p.out==null)return null;return(i||0)/1e6*p.in+(o||0)/1e6*p.out}
+async function loadUsage(){const el=$('#uSum');el.textContent='Načítám…';try{const rows=await BE.usage(30);const ok=rows.filter(r=>r.ok);
+    const ch=ok.filter(r=>r.kind!=='transcribe'),tr=ok.filter(r=>r.kind==='transcribe');const ti=ch.reduce((a,r)=>a+(r.input_tokens||0),0),to=ch.reduce((a,r)=>a+(r.output_tokens||0),0),sec=tr.reduce((a,r)=>a+(+r.seconds||0),0);
+    let cost=0,unknown=false;for(const r of ch){const c=costChat(r.provider,r.input_tokens,r.output_tokens);c==null?unknown=true:cost+=c}for(const r of tr){const c=costTr(r.provider,+r.seconds,r.input_tokens,r.output_tokens);c==null?unknown=true:cost+=c}
+    el.textContent=`${ch.length} AI požadavků (${ti.toLocaleString('cs-CZ')} vstupních / ${to.toLocaleString('cs-CZ')} výstupních tokenů), přepis ${(sec/60).toFixed(1).replace('.',',')} min. Odhadem ${usd(cost)}${unknown?' + položky bez známé ceny':''}. Skutečnou útratu vidíš u poskytovatele.`}
+  catch(e){el.textContent='Spotřebu se nepodařilo načíst.'}}
+
+/* ---------- admin ---------- */
+async function openAdmin(){$('#admSheet').hidden=false;await renderAdmin()}
+async function renderAdmin(){const tb=$('#admList');tb.innerHTML='<tr><td colspan="5" class="hint">Načítám…</td></tr>';
+  try{const {users}=await BE.admin({action:'list'});tb.innerHTML='';const f=d=>d?new Date(d).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
+    for(const u of users){const tr=document.createElement('tr');const me=u.id===ME.id;const state=u.disabled?'Zablokován':!u.confirmed&&!u.last_sign_in_at?'Pozván':'Aktivní';
+      const cells=[u.email||'',u.role==='admin'?'Správce':'Člen',state,f(u.last_sign_in_at)];cells.forEach((c,i)=>{const td=document.createElement('td');td.textContent=c;td.dataset.l=['Uživatel','Role','Stav','Poslední přihlášení'][i];tr.append(td)});
+      const td=document.createElement('td');if(!me){const b1=document.createElement('button');b1.className='ib';b1.type='button';b1.textContent=u.disabled?'Odblokovat':'Zablokovat';b1.onclick=()=>admAct({action:u.disabled?'enable':'disable',id:u.id});
+        const b2=document.createElement('button');b2.className='ib';b2.type='button';b2.textContent=u.role==='admin'?'Odebrat správce':'Udělat správcem';b2.onclick=()=>admAct({action:'role',id:u.id,role:u.role==='admin'?'member':'admin'});td.append(b1,b2)}else td.textContent='(ty)';tr.append(td);tb.append(tr)}}
+  catch(e){tb.innerHTML='';st('#admSt',e?.message||'Seznam se nepodařilo načíst.','err')}}
+async function admAct(b){try{await BE.admin(b);st('#admSt','Hotovo.','ok');renderAdmin()}catch(e){st('#admSt',e?.message,'err')}}
+$('#invForm').addEventListener('submit',async e=>{e.preventDefault();const em=$('#invEmail').value.trim();st('#admSt','Posílám pozvánku…');try{await BE.admin({action:'invite',email:em});$('#invEmail').value='';st('#admSt',`Pozvánka odeslána na ${em}.`,'ok');renderAdmin()}catch(err){st('#admSt',err?.message||'Pozvánku se nepodařilo odeslat.','err')}});
+
+/* ---------- audio/video → mapa (odhad + potvrzení) ---------- */
+const TR_LIMIT={openai:25*1048576,gemini:18*1048576};
+function mediaDuration(file){return new Promise(ok=>{const v=document.createElement(file.type.startsWith('video')?'video':'audio');v.preload='metadata';const u=URL.createObjectURL(file);let done=false;
+  const fin=d=>{if(done)return;done=true;URL.revokeObjectURL(u);ok(isFinite(d)&&d>0?d:null)};v.onloadedmetadata=()=>fin(v.duration);v.onerror=()=>fin(null);setTimeout(()=>fin(null),8000);v.src=u})}
+function estimateMedia(file,dur){const tr=AIS.transcribe,ch=AIS.chat,isVid=/^video\//.test(file.type)||/\.(mp4|mov|webm|mkv)$/i.test(file.name);
+  const rough=!dur;const sec=dur||file.size/(isVid?250000:16000);const min=sec/60;const trTok=Math.round(min*240);
+  const r={sec,min,rough,isVid,warn:[],block:false,lines:[]};
+  if(!tr){r.block=true;r.warn.push(['bad','Nejdřív v Nastavení AI ulož klíč pro přepis (OpenAI nebo Gemini).']);return r}
+  if(!ch){r.block=true;r.warn.push(['bad','Nejdřív v Nastavení AI ulož klíč pro AI pro mapy.'])}
+  const lim=TR_LIMIT[tr.provider];if(file.size>lim){r.block=true;r.warn.push(['bad',`Soubor má ${fmtSize(file.size)}, limit pro ${tr.provider==='openai'?'OpenAI':'Gemini'} je ${fmtSize(lim)}. Zkrať nahrávku nebo ji převeď do MP3/M4A${isVid?' (stačí zvuková stopa)':''}.`])}
+  if(isVid&&tr.provider==='openai')r.warn.push(['', 'OpenAI přepíše jen zvuk z videa. Obraz umí popsat Gemini.']);
+  let trCost;if(tr.provider==='openai')trCost=costTr('openai',sec);else{const ti=Math.round(sec*(isVid?300:25))+200;trCost=costTr('gemini',sec,ti,trTok);r.trTokIn=ti}
+  const aiIn=Math.min(trTok,8500)+1800,aiOut=2000;const aiCost=costChat(ch?.provider,aiIn,aiOut);
+  if(min>35)r.warn.push(['',`Přepis delší než asi 35 minut AI zpracuje jen z prvních ~30 000 znaků. Celý přepis se uloží do karty.`]);
+  if(rough)r.warn.push(['','Délku nahrávky se nepodařilo zjistit, odhad je podle velikosti souboru.']);
+  r.lines=[[`Přepis ${tr.provider==='openai'?'OpenAI':'Gemini'} (${tr.model}) – ${min.toFixed(1).replace('.',',')} min`,trCost],[`Zpracování AI (${ch?.provider||'?'}, ${ch?.model||'?'}) – ~${aiIn.toLocaleString('cs-CZ')} / ${aiOut.toLocaleString('cs-CZ')} tokenů`,aiCost]];
+  r.total=r.lines.some(l=>l[1]==null)?null:r.lines.reduce((a,l)=>a+l[1],0);if(r.total==null)r.warn.push(['','U některé položky chybí cena – doplň ji v Nastavení AI → Ceny.']);return r}
+let MED=null;
+function startMedia(){if(!ME)return;$('#medIn').value='';$('#medIn').click()}
+$('#medIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(!/^(audio|video)\//.test(f.type)&&!/\.(mp3|m4a|wav|ogg|webm|mp4|mov|aac|flac)$/i.test(f.name)){say('Vyber audio nebo video soubor.',true);return}
+  $('#medSheet').hidden=false;$('#medBody').innerHTML='<p class="hint">Zjišťuji délku nahrávky…</p>';const dur=await mediaDuration(f);MED={file:f,dur,est:estimateMedia(f,dur)};renderMed()});
+function renderMed(){const {file,est}=MED,b=$('#medBody');b.innerHTML='';const p=document.createElement('p');p.textContent=`${file.name} · ${fmtSize(file.size)} · ${est.rough?'~':''}${Math.floor(est.sec/60)} min ${Math.round(est.sec%60)} s`;p.style.margin='0 0 10px';b.append(p);
+  for(const [cls,t] of est.warn){const w=document.createElement('div');w.className='warn'+(cls?' '+cls:'');w.textContent=t;w.style.marginBottom='8px';b.append(w)}
+  if(est.lines.length){const t=document.createElement('table');t.className='est';for(const [l,c] of est.lines){const tr=t.insertRow();tr.insertCell().textContent=l;tr.insertCell().textContent=c==null?'cena neznámá':usd(c)}
+    const tt=t.insertRow();tt.className='tot';tt.insertCell().textContent='Odhad celkem (orientační)';tt.insertCell().textContent=est.total==null?'?':usd(est.total);b.append(t);
+    const n=document.createElement('p');n.className='hint';n.textContent='Platíš přímo svému poskytovateli AI podle jeho ceníku. Skutečná cena se může lišit.';b.append(n)}
+  const opt=document.createElement('div');opt.className='form';opt.style.margin='10px 0';opt.innerHTML=`<label class="chk"><input type="radio" name="mm" value="new" ${isEmpty()?'checked':''}> Vytvořit novou mapu z nahrávky</label><label class="chk"><input type="radio" name="mm" value="add" ${isEmpty()?'':'checked'}> Doplnit do aktuální mapy</label><label class="chk"><input type="checkbox" id="mKeep" checked> Uložit nahrávku jako přílohu</label>`;b.append(opt);
+  const row=document.createElement('div');row.className='row';row.innerHTML=`<button class="btn pri" id="mGo" type="button"${est.block?' disabled':''}>Potvrdit a zpracovat${est.total!=null?' (~'+usd(est.total)+')':''}</button><button class="btn" type="button" data-close>Zrušit</button>`;b.append(row);
+  $('#mGo').onclick=runMedia}
+async function runMedia(){const {file,dur,est}=MED;const mode=document.querySelector('input[name=mm]:checked').value,keep=$('#mKeep').checked;const b=$('#medBody');
+  const steps=['Nahrávám soubor','Přepisuji řeč','AI skládá mapu'];const show=(i,extra)=>{b.innerHTML='<div class="steps">'+steps.map((s,k)=>`<div class="${k<i?'ok':k===i?'on':''}">${k<i?'✓ ':k===i?'… ':''}${s}</div>`).join('')+'</div>'+(extra||'')};
+  try{show(0);if(mode==='new'){openMap(newMap('Nahrávka: '+file.name.replace(/\.[^.]+$/,'')),true)}
+    const {path}=await BE.upload(file,M.id);show(1);
+    const t=await BE.transcribe({path,duration:dur,mime:file.type||(est.isVid?'video/mp4':'audio/mpeg')});const text=String(t.text||'').trim();if(!text)throw{message:'Přepis je prázdný – v nahrávce možná není řeč.'};
+    show(2);const short=text.length>30000?text.slice(0,28000)+'\n[…zkráceno…]':text;let aiUse={};
+    const prompt=mode==='new'?`Create a mind map from this transcript of an audio/video recording. Capture the main themes, decisions, tasks (with owner and date if mentioned) and open questions.\nReturn JSON: {"root":"short central title","children":[{"text":"...","children":[{"text":"..."}]}]}\n4–8 main branches. Labels: short (max 6 words), no numbering, no emoji. Write in the language of the transcript. JSON only.\n\nTRANSCRIPT:\n${short}`
+      :`You are editing a mind map. Current map as an outline, ids in brackets:\n${outline()}\nAdd the important content of the following transcript into this map: put it under the best existing topics or create new branches. Return JSON {"message":"one short sentence","ops":[{"op":"add","ref":"a1","parent":"<id or ref>","text":"..."},{"op":"mark","id":"<id or ref>","priority":1,"due":"YYYY-MM-DD","who":"..."}]}. Labels max 6 words, language of the transcript. JSON only.\n\nTRANSCRIPT:\n${short}`;
+    const r=await BE.ai(prompt,{max_tokens:4000});aiUse=r.usage||{};const j=parseJSON(r.text);let added=0;
+    commit(()=>{if(mode==='new'&&Array.isArray(j.children)){const R=M.nodes[M.root];R.text=String(j.root||M.title).slice(0,120);M.title=R.text;
+        const build=(p,list,d)=>{for(const it of list.slice(0,10)){const tx=typeof it==='string'?it:it&&it.text;if(!tx)continue;const id=addNode(p,String(tx).slice(0,120));added++;if(d<3&&Array.isArray(it.children))build(id,it.children,d+1)}};build(M.root,j.children,1)}
+      else if(Array.isArray(j.ops)){const refs={},rid=x=>refs[x]||x;for(const o of j.ops.slice(0,120)){if(o.op==='add'&&M.nodes[rid(o.parent)]&&o.text){const id=addNode(rid(o.parent),String(o.text).slice(0,120));if(o.ref)refs[o.ref]=id;added++}
+        else if(o.op==='mark'&&M.nodes[rid(o.id)]){const n=M.nodes[rid(o.id)];if(o.priority>=1&&o.priority<=3)n.priority=+o.priority;if(/^\d{4}-\d{2}-\d{2}$/.test(o.due||''))n.due=o.due;if(typeof o.who==='string')n.who=o.who.slice(0,40)}}}
+      const src=addNode(M.root,'Zdroj: '+file.name.slice(0,80));const S=M.nodes[src];S.desc=text.slice(0,20000)+(text.length>20000?'\n[…]':'');S.files=keep?[{kind:'file',path,name:file.name,type:file.type,size:file.size}]:[]});
+    if(mode==='new'){refresh(true);fit()}
+    const trC=costTr(t.provider,t.usage?.seconds||dur,t.usage?.input_tokens,t.usage?.output_tokens),aiC=costChat(r.provider,aiUse.input_tokens,aiUse.output_tokens);
+    const real=trC==null||aiC==null?null:trC+aiC;
+    show(3,`<p style="margin:12px 0 4px"><b>Hotovo.</b> Přidáno ${added} témat, přepis je v tématu „Zdroj“.</p><p class="hint">Skutečná spotřeba: přepis ${((t.usage?.seconds||dur||0)/60).toFixed(1).replace('.',',')} min, AI ${aiUse.input_tokens??'?'} / ${aiUse.output_tokens??'?'} tokenů. Odhadem ${real==null?'? (chybí cena)':usd(real)} (předem ${est.total==null?'?':usd(est.total)}).</p><div class="row"><button class="btn pri" type="button" data-close>Zavřít</button></div>`);
+    if(!keep)BE.removeFile(path).catch(()=>{});
+  }catch(e){show(-1,`<div class="warn bad" style="margin-top:10px">${esc(e?.message||'Zpracování se nepovedlo.')}</div><div class="row" style="margin-top:10px"><button class="btn" type="button" data-close>Zavřít</button></div>`)}}
+
+/* ---------- záloha a obnova účtu ---------- */
+const slugify=t=>(String(t||'mapa').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'mapa');
+const csv=v=>{const t=v==null?'':String(v);return /[",;\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+let backupBusy=false;
+async function backupAccount(){if(!ME||backupBusy)return;backupBusy=true;try{if(saveT){clearTimeout(saveT);await flush()}
+  say('Připravuji zálohu…');const JSZip=await loadJSZip();const zip=new JSZip();const list=await BE.listMaps();const used=new Set();let files=0;const failed=[];
+  for(let i=0;i<list.length;i++){say(`Zálohuji mapu ${i+1} z ${list.length}…`);const m=await BE.loadMap(list[i].id);if(!m)continue;
+    let sl=slugify(m.title),k=2;while(used.has(sl))sl=slugify(m.title)+'-'+k++;used.add(sl);
+    zip.file(`mapy/${sl}.json`,JSON.stringify(pack(m),null,1));zip.file(`mapy/${sl}.md`,mdOf(m));
+    for(const n of Object.values(m.nodes))for(const f of n.files||[])if(f.path){try{const b=await BE.downloadFile(f.path);zip.file(`prilohy/${m.id}/${f.path.split('/').pop()}`,b);files++}catch(_){failed.push(f.name)}}}
+  zip.file('profil.json',JSON.stringify({email:PROFILE.email,display_name:PROFILE.display_name||null,role:PROFILE.role,prefs:PROFILE.prefs||{}},null,1));
+  const ai={};for(const k of ['chat','transcribe'])if(AIS[k])ai[k]={provider:AIS[k].provider,model:AIS[k].model,base_url:AIS[k].base_url||null};
+  zip.file('nastaveni-ai.json',JSON.stringify({...ai,poznamka:'API klíče se z bezpečnostních důvodů do zálohy neukládají. Po obnově je vlož znovu.'},null,1));
+  try{const u=await BE.usage(365);zip.file('spotreba-ai.csv','datum;typ;poskytovatel;model;vstup_tokeny;vystup_tokeny;sekundy;uspech\n'+u.map(r=>[r.created_at,r.kind,r.provider,r.model,r.input_tokens,r.output_tokens,r.seconds,r.ok?'ano':'ne'].map(csv).join(';')).join('\n'))}catch(_){}
+  zip.file('manifest.json',JSON.stringify({format:'mindbranch-backup',version:1,exported_at:new Date().toISOString(),email:PROFILE.email,maps:list.length,attachments:files,missing_attachments:failed},null,1));
+  zip.file('CTI-ME.txt',`Záloha účtu ${PROFILE.email} – ${new Date().toLocaleString('cs-CZ')}\n\nmapy/*.json  – kompletní mapy (lze obnovit v aplikaci: Soubor → Obnovit ze zálohy)\nmapy/*.md    – osnovy map pro čtení, Word nebo Notion\nprilohy/     – nahrané soubory podle map\nprofil.json, nastaveni-ai.json – nastavení (bez API klíčů)\nspotreba-ai.csv – přehled AI požadavků za poslední rok\n\nZálohu uchovávej bezpečně: obsahuje všechna tvá data.`);
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}},meta=>say(`Balím zálohu… ${Math.round(meta.percent)} %`));
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${slugify(CFG.appName||'mindbranch').toLowerCase()}-zaloha-${new Date().toISOString().slice(0,10)}.zip`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  say(`Záloha hotová: ${list.length} map, ${files} příloh (${fmtSize(blob.size)}).`+(failed.length?` Nepodařilo se stáhnout ${failed.length} příloh.`:''),!!failed.length)}
+  catch(e){say('Zálohu se nepodařilo vytvořit: '+(e?.message||''),true)}finally{backupBusy=false}}
+async function restoreBackup(file){const JSZip=await loadJSZip();const zip=await JSZip.loadAsync(file);const mf=zip.file('manifest.json');
+  if(!mf)throw new Error('Tohle není záloha z této aplikace (chybí manifest.json).');const man=JSON.parse(await mf.async('string'));if(!['mindbranch-backup','mindmapa-backup'].includes(man.format))throw new Error('Neznámý formát zálohy.');
+  const keys=Object.keys(zip.files).filter(k=>/^mapy\/[^/]+\.json$/.test(k));let maps=0,files=0,lastId=null;
+  for(let i=0;i<keys.length;i++){say(`Obnovuji mapu ${i+1} z ${keys.length}…`);let o;try{o=JSON.parse(await zip.file(keys[i]).async('string'))}catch(_){continue}
+    if(!o||!o.root||!o.nodes||!o.nodes[o.root])continue;const id=crypto.randomUUID();
+    for(const n of Object.values(o.nodes)){if(!Array.isArray(n.files))continue;const out=[];for(const f of n.files){if(f.kind!=='file'||!f.path){out.push(f);continue}
+        const zf=zip.file(`prilohy/${o.id}/${f.path.split('/').pop()}`);if(!zf)continue;const blob=await zf.async('blob');
+        const {path}=await BE.upload(new File([blob],f.name,{type:f.type||''}),id);out.push({...f,path});files++}n.files=out}
+    await BE.saveMap({...o,id,title:String(o.title||'Obnovená mapa').slice(0,200)});maps++;lastId=id}
+  return{maps,files,lastId}}
+$('#restoreIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ME)return;
+  try{const r=await restoreBackup(f);say(`Obnoveno ${r.maps} map a ${r.files} příloh (jako kopie, nic se nepřepsalo).`);if(r.lastId)await openMapById(r.lastId)}catch(err){say('Obnova se nepodařila: '+(err?.message||''),true)}});
+$('#amBak').onclick=()=>{$('#acctMenu').hidden=true;backupAccount()};
+
+/* ---------- .ics ---------- */
+function icsFor(n){const t=calTimes(n);if(!t)return null;const e=s=>String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);const d=x=>x.replace(/[-:]/g,'');
+  const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MindBranch//CS','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${n.id}-${Date.now()}@mindbranch`,`DTSTAMP:${now}`,
+    t.all?`DTSTART;VALUE=DATE:${d(t.isoS)}`:`DTSTART:${d(t.isoS)}`,t.all?`DTEND;VALUE=DATE:${d(t.isoE)}`:`DTEND:${d(t.isoE)}`,`SUMMARY:${e(n.text)}`,`DESCRIPTION:${e(calDetails(n))}`];
+  if(n.remind!=null)L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(n.text)}`,`TRIGGER:-PT${t.all&&n.remind<1440?900:n.remind}M`,'END:VALARM');L.push('END:VEVENT','END:VCALENDAR');
+  const fold=l=>{let out='',cur=l;while(cur.length>73){out+=cur.slice(0,73)+'\r\n ';cur=cur.slice(73)}return out+cur};return L.map(fold).join('\r\n')+'\r\n'}
+function downloadIcs(){if(!sel)return;const n=M.nodes[sel],txt=icsFor(n);if(!txt)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar;charset=utf-8'}));
+  a.download=(n.text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').slice(0,40)||'termin')+'.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+/* ---------- import: MindManager, XMind, FreeMind, OPML ---------- */
+const loadJSZip=()=>new Promise((ok,ko)=>{if(window.JSZip)return ok(window.JSZip);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=()=>ok(window.JSZip);sc.onerror=()=>ko(new Error('Nepodařilo se načíst nástroj pro rozbalení souboru.'));document.head.append(sc)});
+const kidsBy=(el,name)=>[...el.children].filter(c=>c.localName===name);
+function parseMMAP(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw new Error('Soubor MindManageru se nepodařilo přečíst.');
+  const conv=t=>{const o={text:'',children:[]};const tx=kidsBy(t,'Text')[0];o.text=(tx&&tx.getAttribute('PlainText'))||'';
+    const ng=kidsBy(t,'NotesGroup')[0];if(ng){const nx=[...ng.getElementsByTagNameNS('*','NotesXhtmlData')][0];const raw=nx?(nx.getAttribute('PreviewPlainText')||nx.textContent||''):'';o.desc=raw.replace(/\s+\n/g,'\n').replace(/[ \t]+/g,' ').trim()}
+    const tk=kidsBy(t,'Task')[0];if(tk){const pr=(tk.getAttribute('TaskPriority')||'').match(/Prio(\d)/);if(pr)o.priority=Math.min(3,+pr[1]);const pc=tk.getAttribute('TaskPercentage');if(pc!=null&&pc!=='')o.progress=Math.round(Math.min(100,Math.max(0,+pc))/25)*25;
+      const due=(tk.getAttribute('DueDate')||'').match(/^(\d{4}-\d{2}-\d{2})/);if(due)o.due=due[1];const res=tk.getAttribute('Resources');if(res)o.who=res.split(/[;,]/)[0].trim()}
+    const hl=kidsBy(t,'Hyperlink')[0];const url=hl&&(hl.getAttribute('Url')||'');if(/^https?:\/\//i.test(url))o.url=url.replace(/^http:/i,'https:');
+    const st=kidsBy(t,'SubTopics')[0];if(st)for(const c of kidsBy(st,'Topic'))o.children.push(conv(c));return o};
+  const one=[...doc.getElementsByTagNameNS('*','OneTopic')][0];const rootEl=one?kidsBy(one,'Topic')[0]:[...doc.getElementsByTagNameNS('*','Topic')][0];if(!rootEl)throw new Error('V souboru jsem nenašla žádná témata.');
+  const root=conv(rootEl);const topAnc=t=>{let p=t.parentElement;while(p){if(p.localName==='Topic')return p;p=p.parentElement}return null};
+  for(const t of doc.getElementsByTagNameNS('*','Topic'))if(t!==rootEl&&!rootEl.contains(t)&&!topAnc(t)){const c=conv(t);c.text=c.text||'Plovoucí téma';root.children.push(c)}return root}
+function parseXMind(json){const sheets=Array.isArray(json)?json:[json];const r=sheets[0]?.rootTopic;if(!r)throw new Error('Soubor XMind neobsahuje mapu.');
+  const conv=t=>({text:t.title||'',desc:t.notes?.plain?.content||'',url:/^https:\/\//.test(t.href||'')?t.href:undefined,children:[...(t.children?.attached||[]),...(t.children?.detached||[])].map(conv)});return conv(r)}
+function parseXMindXml(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');const top=[...doc.getElementsByTagName('topic')][0];if(!top)throw new Error('Soubor XMind neobsahuje mapu.');
+  const conv=t=>{const ti=kidsBy(t,'title')[0];const ch=kidsBy(t,'children')[0];const kids=ch?kidsBy(ch,'topics').flatMap(ts=>kidsBy(ts,'topic')):[];return{text:ti?ti.textContent:'',children:kids.map(conv)}};return conv(top)}
+function parseFreeMind(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');const top=doc.querySelector('map > node');if(!top)throw new Error('Soubor FreeMind neobsahuje mapu.');
+  const conv=n=>{const rc=kidsBy(n,'richcontent').find(r=>r.getAttribute('TYPE')==='NOTE');const lk=n.getAttribute('LINK')||'';return{text:n.getAttribute('TEXT')||(kidsBy(n,'richcontent').find(r=>r.getAttribute('TYPE')==='NODE')?.textContent.trim())||'',desc:rc?rc.textContent.trim():'',url:/^https:\/\//.test(lk)?lk:undefined,children:kidsBy(n,'node').map(conv)}};return conv(top)}
+function parseOPML(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');const body=doc.querySelector('body');if(!body)throw new Error('Soubor OPML neobsahuje osnovu.');
+  const conv=o=>({text:o.getAttribute('text')||o.getAttribute('title')||'',desc:o.getAttribute('_note')||'',children:kidsBy(o,'outline').map(conv)});const tops=kidsBy(body,'outline').map(conv);
+  const title=doc.querySelector('head > title')?.textContent||'Importovaná mapa';return tops.length===1?tops[0]:{text:title,children:tops}}
+function mapFromTree(tree,title){const m=newMap(String(tree.text||title||'Importovaná mapa').slice(0,120));M=m;let count=0;
+  const apply=(id,t)=>{const n=M.nodes[id];if(t.desc)n.desc=String(t.desc).slice(0,20000);if(t.priority)n.priority=t.priority;if(t.progress!=null&&!isNaN(t.progress))n.progress=t.progress;if(t.due)n.due=t.due;if(t.who)n.who=t.who.slice(0,40);if(t.url)n.files=[{kind:'link',name:t.url.replace(/^https:\/\/(www\.)?/,'').slice(0,60),url:t.url}]};
+  apply(m.root,tree);const walk=(pid,list)=>{for(const c of list){if(++count>3000)return;const id=addNode(pid,String(c.text||'(bez názvu)').slice(0,120));apply(id,c);walk(id,c.children||[])}};walk(m.root,tree.children||[]);
+  m.title=String(title||tree.text||'Importovaná mapa').slice(0,120);return m}
+async function importFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();const base=file.name.replace(/\.[^.]+$/,'');let tree;
+  if(file.size>60*1048576)throw new Error('Soubor je příliš velký.');
+  if(ext==='mmap'||ext==='xmind'){const JSZip=await loadJSZip();const zip=await JSZip.loadAsync(file);const find=re=>Object.keys(zip.files).find(k=>re.test(k));
+    if(ext==='mmap'){const f=find(/(^|\/)document\.xml$/i);if(!f)throw new Error('Soubor .mmap neobsahuje Document.xml – je to opravdu mapa z MindManageru?');tree=parseMMAP(await zip.file(f).async('string'))}
+    else{const fj=find(/(^|\/)content\.json$/i);if(fj)tree=parseXMind(JSON.parse(await zip.file(fj).async('string')));else{const fx=find(/(^|\/)content\.xml$/i);if(!fx)throw new Error('Soubor XMind nemá obsah.');tree=parseXMindXml(await zip.file(fx).async('string'))}}}
+  else if(ext==='mm')tree=parseFreeMind(await file.text());
+  else if(ext==='opml')tree=parseOPML(await file.text());
+  else if(ext==='json'){const o=JSON.parse(await file.text());if(!o.root||!o.nodes||!o.nodes[o.root])throw new Error('JSON neobsahuje mapu.');return{...o,id:crypto.randomUUID(),updated:Date.now()}}
+  else if(['md','txt','markdown'].includes(ext))return fromMd(await file.text());
+  else throw new Error('Tento formát neumím. Podporuji .mmap (MindManager), .xmind, .mm (FreeMind), .opml, .md a .json.');
+  return mapFromTree(tree,tree.text||base)}
+
+/* ---------- boot ---------- */
+renderRibbon();M=newMap();refresh(true);
+document.fonts&&document.fonts.ready.then(()=>refresh(true));
+(async()=>{if(!BE){showAuth('config');return}
+  try{const u=await BE.init((ev)=>{if(ev==='PASSWORD_RECOVERY')showAuth('setpw');if(ev==='SIGNED_OUT'&&ME){ME=null;showAuth('login')}});
+    if(u&&URLFLAG==='setpw'){showAuth('setpw');return}if(u)await startApp();else showAuth('login')}
+  catch(e){showAuth('login');aMsg(e?.message||'Aplikaci se nepodařilo spustit.',true)}})();
+syncUI();
+window.__mm={get M(){return M},get T(){return T},get sel(){return sel},get AIS(){return AIS}};
+}
+</script>
+</body>
+</html>

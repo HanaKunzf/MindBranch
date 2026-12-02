@@ -1,0 +1,180 @@
+// Testy serverových funkcí s falešným fetch a databází (bez sítě).
+import assert from 'node:assert/strict';
+import { handleSaveKey, handleAiComplete, handleTranscribe, handleAdmin, type Deps, type KeyRow } from '../supabase/functions/_shared/handlers.ts';
+import { checkBaseUrl } from '../supabase/functions/_shared/providers.ts';
+
+let pass = 0, fail = 0;
+async function t(name: string, fn: () => Promise<void>) { try { await fn(); pass++; console.log('PASS', name); } catch (e) { fail++; console.log('FAIL', name, '->', (e as Error).message); } }
+const SECRET = Buffer.from(new Uint8Array(32).map((_, i) => i * 7 + 1)).toString('base64');
+const A = '11111111-1111-1111-1111-111111111111', B = '22222222-2222-2222-2222-222222222222';
+const KEY = 'sk-ant-TESTKEY-1234567890abcd';
+
+function mkDeps() {
+  const keys = new Map<string, KeyRow>(); const usage: any[] = []; const calls: any[] = []; const files = new Map<string, any>();
+  const profiles: Record<string, any> = { [A]: { id: A, role: 'admin', disabled: false }, [B]: { id: B, role: 'member', disabled: false } };
+  let reply: (url: string, init: any) => any = () => ({ status: 200, body: {} });
+  const d: Deps & any = {
+    env: { KEY_ENCRYPTION_SECRET: SECRET, APP_ORIGIN: 'https://mapa.example.cz', APP_URL: 'https://mapa.example.cz' },
+    fetch: async (url: string, init: any) => { calls.push({ url, init }); const r = reply(url, init); return new Response(typeof r.body === 'string' ? r.body : JSON.stringify(r.body), { status: r.status }); },
+    getUser: async (jwt: string) => jwt === 'jwtA' ? { id: A } : jwt === 'jwtB' ? { id: B } : null,
+    getProfile: async (uid: string) => profiles[uid] || null,
+    getKey: async (uid: string, p: string) => keys.get(uid + p) || null,
+    upsertKey: async (row: KeyRow) => { keys.set(row.user_id + row.purpose, row); },
+    deleteKey: async (uid: string, p: string) => { keys.delete(uid + p); },
+    countUsageSince: async (uid: string) => usage.filter((u) => u.user_id === uid).length,
+    logUsage: async (row: any) => { usage.push(row); },
+    download: async (path: string) => files.get(path) || null,
+    listUsers: async () => [{ id: A }, { id: B }],
+    invites: [] as string[], inviteUser: async (e: string) => { d.invites.push(e); },
+    setDisabled: async (uid: string, v: boolean) => { profiles[uid].disabled = v; },
+    setRole: async (uid: string, r: string) => { profiles[uid].role = r; },
+  };
+  return { d, keys, usage, calls, files, profiles, setReply: (f: typeof reply) => { reply = f; } };
+}
+const req = (jwt: string | null, body: unknown, origin = 'https://mapa.example.cz') => new Request('https://x/fn', { method: 'POST', headers: { ...(jwt ? { authorization: 'Bearer ' + jwt } : {}), origin, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+const J = async (r: Response) => ({ status: r.status, body: await r.json(), headers: r.headers });
+
+await t('bez přihlášení 401', async () => { const { d } = mkDeps(); assert.equal((await handleSaveKey(req(null, {}), d)).status, 401); });
+await t('neplatný token 401', async () => { const { d } = mkDeps(); assert.equal((await handleAiComplete(req('bad', { prompt: 'x' }), d)).status, 401); });
+await t('CORS jen pro povolenou doménu', async () => {
+  const { d } = mkDeps(); const r = await handleSaveKey(new Request('https://x', { method: 'OPTIONS', headers: { origin: 'https://evil.com' } }), d);
+  assert.equal(r.headers.get('access-control-allow-origin'), 'https://mapa.example.cz');
+});
+
+await t('uložení klíče: šifrovaně, vrací jen last4', async () => {
+  const { d, keys } = mkDeps();
+  const r = await J(await handleSaveKey(req('jwtA', { provider: 'anthropic', api_key: KEY }), d));
+  assert.equal(r.status, 200); assert.equal(r.body.last4, 'abcd'); assert.ok(!JSON.stringify(r.body).includes(KEY));
+  const row = keys.get(A + 'chat')!; assert.ok(row.cipher && !row.cipher.includes('TESTKEY')); assert.equal(row.model, 'claude-sonnet-5-5');
+});
+await t('změna modelu bez nového klíče zachová klíč', async () => {
+  const { d, keys } = mkDeps(); await handleSaveKey(req('jwtA', { provider: 'anthropic', api_key: KEY }), d);
+  const c1 = keys.get(A + 'chat')!.cipher; const r = await handleSaveKey(req('jwtA', { provider: 'anthropic', model: 'claude-haiku-5-5' }), d);
+  assert.equal(r.status, 200); assert.equal(keys.get(A + 'chat')!.cipher, c1); assert.equal(keys.get(A + 'chat')!.model, 'claude-haiku-5-5');
+});
+await t('změna poskytovatele vyžaduje nový klíč', async () => {
+  const { d } = mkDeps(); await handleSaveKey(req('jwtA', { provider: 'anthropic', api_key: KEY }), d);
+  assert.equal((await handleSaveKey(req('jwtA', { provider: 'openai' }), d)).status, 400);
+});
+await t('neplatný klíč / model odmítnut', async () => {
+  const { d } = mkDeps();
+  assert.equal((await handleSaveKey(req('jwtA', { provider: 'openai', api_key: 'short' }), d)).status, 400);
+  assert.equal((await handleSaveKey(req('jwtA', { provider: 'openai', api_key: KEY, model: 'a b<script>' }), d)).status, 400);
+});
+await t('kompatibilní: jen veřejné https', async () => {
+  const { d } = mkDeps();
+  for (const u of ['http://api.x.com', 'https://localhost/v1', 'https://169.254.169.254/v1', 'https://10.0.0.1', 'https://[::1]/v1', 'https://metadata.google.internal'])
+    assert.equal((await handleSaveKey(req('jwtA', { provider: 'compatible', model: 'm', base_url: u, api_key: KEY }), d)).status, 400, u);
+  assert.equal(checkBaseUrl('https://openrouter.ai/api/v1/'), 'https://openrouter.ai/api/v1');
+});
+await t('OpenAI bez modelu odmítnut', async () => {
+  const { d } = mkDeps(); const r = await J(await handleSaveKey(req('jwtA', { provider: 'openai', api_key: KEY }), d)); assert.equal(r.status, 400); assert.match(r.body.error, /modelu/);
+});
+await t('přepis: převzetí klíče z AI pro mapy (stejný poskytovatel)', async () => {
+  const { d, keys } = mkDeps(); await handleSaveKey(req('jwtA', { provider: 'gemini', api_key: KEY }), d);
+  const r = await J(await handleSaveKey(req('jwtA', { purpose: 'transcribe', provider: 'gemini', copy_from_chat: true }), d));
+  assert.equal(r.status, 200); assert.equal(keys.get(A + 'transcribe')!.cipher, keys.get(A + 'chat')!.cipher); assert.equal(keys.get(A + 'transcribe')!.model, 'gemini-3.5-flash');
+  assert.equal((await handleSaveKey(req('jwtA', { purpose: 'transcribe', provider: 'openai', copy_from_chat: true }), d)).status, 400);
+});
+await t('přepis: jen OpenAI nebo Gemini', async () => {
+  const { d } = mkDeps(); assert.equal((await handleSaveKey(req('jwtA', { purpose: 'transcribe', provider: 'anthropic', api_key: KEY }), d)).status, 400);
+});
+
+await t('AI: Anthropic požadavek a odpověď', async () => {
+  const { d, calls, usage, setReply } = mkDeps(); await handleSaveKey(req('jwtA', { provider: 'anthropic', api_key: KEY }), d);
+  setReply(() => ({ status: 200, body: { content: [{ type: 'text', text: 'Ahoj' }], usage: { input_tokens: 12, output_tokens: 3 } } }));
+  const r = await J(await handleAiComplete(req('jwtA', { prompt: 'Řekni ahoj' }), d));
+  assert.equal(r.body.text, 'Ahoj'); assert.equal(r.body.usage.input_tokens, 12);
+  assert.equal(calls[0].url, 'https://api.anthropic.com/v1/messages'); assert.equal(calls[0].init.headers['x-api-key'], KEY);
+  assert.equal(calls[0].init.headers['anthropic-version'], '2023-06-01'); assert.equal(usage[0].input_tokens, 12);
+});
+await t('AI: OpenAI, Mistral, kompatibilní a Gemini formát', async () => {
+  for (const [prov, extra, urlPart, reply, getMax] of [
+    ['openai', { model: 'gpt-test' }, 'api.openai.com/v1/chat/completions', { choices: [{ message: { content: 'OK' } }], usage: { prompt_tokens: 5, completion_tokens: 1 } }, (b: any) => b.max_completion_tokens],
+    ['mistral', {}, 'api.mistral.ai/v1/chat/completions', { choices: [{ message: { content: 'OK' } }], usage: { prompt_tokens: 5, completion_tokens: 1 } }, (b: any) => b.max_tokens],
+    ['compatible', { base_url: 'https://openrouter.ai/api/v1', model: 'meta/llama' }, 'openrouter.ai/api/v1/chat/completions', { choices: [{ message: { content: 'OK' } }] }, (b: any) => b.max_tokens],
+    ['gemini', {}, 'generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent', { candidates: [{ content: { parts: [{ text: 'O' }, { text: 'K' }] } }], usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 1 } }, (b: any) => b.generationConfig.maxOutputTokens],
+  ] as any[]) {
+    const { d, calls, setReply } = mkDeps(); await handleSaveKey(req('jwtB', { provider: prov, api_key: KEY, ...extra }), d);
+    setReply(() => ({ status: 200, body: reply }));
+    const r = await J(await handleAiComplete(req('jwtB', { prompt: 'x', max_tokens: 500 }), d));
+    assert.equal(r.body.text, 'OK', prov); assert.ok(calls[0].url.includes(urlPart), prov + ' ' + calls[0].url);
+    assert.equal(getMax(JSON.parse(calls[0].init.body)), 500, prov);
+    if (prov === 'gemini') { assert.ok(!calls[0].url.includes('key='), 'klíč nesmí být v URL'); assert.equal(calls[0].init.headers['x-goog-api-key'], KEY); }
+  }
+});
+await t('AI: chyba poskytovatele neprozradí klíč', async () => {
+  const { d, setReply } = mkDeps(); await handleSaveKey(req('jwtA', { provider: 'openai', model: 'gpt-test', api_key: KEY }), d);
+  setReply(() => ({ status: 401, body: { error: { message: `Incorrect API key provided: ${KEY}` } } }));
+  const r = await J(await handleAiComplete(req('jwtA', { prompt: 'x' }), d));
+  assert.equal(r.status, 400); assert.ok(r.body.error.startsWith('Klíč byl odmítnut')); assert.ok(!r.body.error.includes(KEY));
+});
+await t('AI: bez uloženého klíče srozumitelná chyba', async () => {
+  const { d } = mkDeps(); const r = await J(await handleAiComplete(req('jwtA', { prompt: 'x' }), d)); assert.equal(r.status, 400); assert.match(r.body.error, /Nastavení AI/);
+});
+await t('AI: B nepoužije klíč A', async () => {
+  const { d } = mkDeps(); await handleSaveKey(req('jwtA', { provider: 'openai', model: 'gpt-test', api_key: KEY }), d);
+  assert.equal((await handleAiComplete(req('jwtB', { prompt: 'x' }), d)).status, 400);
+});
+await t('AI: podvržená šifra jiného uživatele nejde dešifrovat', async () => {
+  const { d, keys } = mkDeps(); await handleSaveKey(req('jwtA', { provider: 'openai', model: 'gpt-test', api_key: KEY }), d);
+  keys.set(B + 'chat', { ...keys.get(A + 'chat')!, user_id: B });
+  const r = await J(await handleAiComplete(req('jwtB', { prompt: 'x' }), d)); assert.equal(r.status, 400); assert.match(r.body.error, /dešifrovat/);
+});
+await t('AI: limit délky a počtu požadavků', async () => {
+  const { d, usage, setReply } = mkDeps(); await handleSaveKey(req('jwtA', { provider: 'openai', model: 'gpt-test', api_key: KEY }), d);
+  assert.equal((await handleAiComplete(req('jwtA', { prompt: 'x'.repeat(30001) }), d)).status, 413);
+  setReply(() => ({ status: 200, body: { choices: [{ message: { content: 'OK' } }] } }));
+  for (let i = 0; i < 30; i++) usage.push({ user_id: A });
+  assert.equal((await handleAiComplete(req('jwtA', { prompt: 'x' }), d)).status, 429);
+});
+await t('zablokovaný uživatel 403', async () => {
+  const { d, profiles } = mkDeps(); profiles[B].disabled = true; assert.equal((await handleAiComplete(req('jwtB', { prompt: 'x' }), d)).status, 403);
+});
+
+await t('přepis: cizí soubor zakázán', async () => {
+  const { d } = mkDeps(); assert.equal((await handleTranscribe(req('jwtB', { path: `${A}/m/a.mp3` }), d)).status, 403);
+  assert.equal((await handleTranscribe(req('jwtB', { path: `${B}/../${A}/a.mp3` }), d)).status, 403);
+});
+await t('přepis: OpenAI multipart a záznam délky', async () => {
+  const { d, calls, files, usage, setReply } = mkDeps(); await handleSaveKey(req('jwtB', { purpose: 'transcribe', provider: 'openai', api_key: KEY }), d);
+  files.set(`${B}/m/porada.mp3`, { bytes: new Uint8Array(1000), mime: 'audio/mpeg' });
+  setReply(() => ({ status: 200, body: { text: 'Dobrý den, začínáme poradu.' } }));
+  const r = await J(await handleTranscribe(req('jwtB', { path: `${B}/m/porada.mp3`, duration: 61.5, mime: 'audio/mpeg' }), d));
+  assert.equal(r.status, 200); assert.match(r.body.text, /poradu/); assert.equal(calls[0].url, 'https://api.openai.com/v1/audio/transcriptions');
+  assert.ok(calls[0].init.body instanceof FormData); assert.equal(calls[0].init.body.get('model'), 'gpt-4o-mini-transcribe'); assert.equal(usage[0].seconds, 61.5);
+});
+await t('přepis: Gemini inline video', async () => {
+  const { d, calls, files, setReply } = mkDeps(); await handleSaveKey(req('jwtB', { purpose: 'transcribe', provider: 'gemini', api_key: KEY }), d);
+  files.set(`${B}/m/v.mp4`, { bytes: new Uint8Array([1, 2, 3]), mime: 'video/mp4' });
+  setReply(() => ({ status: 200, body: { candidates: [{ content: { parts: [{ text: 'Přepis' }] } }] } }));
+  const r = await J(await handleTranscribe(req('jwtB', { path: `${B}/m/v.mp4`, mime: 'video/mp4' }), d));
+  assert.equal(r.body.text, 'Přepis'); const b = JSON.parse(calls[0].init.body); assert.equal(b.contents[0].parts[0].inline_data.mime_type, 'video/mp4'); assert.equal(b.contents[0].parts[0].inline_data.data, 'AQID');
+});
+await t('přepis: příliš velký soubor odmítnut před voláním', async () => {
+  const { d, calls, files } = mkDeps(); await handleSaveKey(req('jwtB', { purpose: 'transcribe', provider: 'openai', api_key: KEY }), d);
+  files.set(`${B}/m/big.mp4`, { bytes: new Uint8Array(26 * 1024 * 1024), mime: 'video/mp4' });
+  assert.equal((await handleTranscribe(req('jwtB', { path: `${B}/m/big.mp4` }), d)).status, 400); assert.equal(calls.length, 0);
+});
+await t('přepis: ne-audio soubor odmítnut', async () => {
+  const { d, files } = mkDeps(); await handleSaveKey(req('jwtB', { purpose: 'transcribe', provider: 'openai', api_key: KEY }), d);
+  files.set(`${B}/m/x.pdf`, { bytes: new Uint8Array(3), mime: 'application/pdf' });
+  assert.equal((await handleTranscribe(req('jwtB', { path: `${B}/m/x.pdf`, mime: 'text/html' }), d)).status, 400);
+});
+
+await t('admin: člen nemá přístup', async () => { const { d } = mkDeps(); assert.equal((await handleAdmin(req('jwtB', { action: 'list' }), d)).status, 403); });
+await t('admin: pozvánka a blokace', async () => {
+  const { d, profiles } = mkDeps();
+  assert.equal((await handleAdmin(req('jwtA', { action: 'invite', email: 'Novak@Firma.cz' }), d)).status, 200); assert.deepEqual(d.invites, ['novak@firma.cz']);
+  assert.equal((await handleAdmin(req('jwtA', { action: 'invite', email: 'nope' }), d)).status, 400);
+  assert.equal((await handleAdmin(req('jwtA', { action: 'disable', id: B }), d)).status, 200); assert.equal(profiles[B].disabled, true);
+  assert.equal((await handleAdmin(req('jwtA', { action: 'disable', id: A }), d)).status, 400);
+});
+await t('neplatné JSON / metoda', async () => {
+  const { d } = mkDeps();
+  assert.equal((await handleAiComplete(new Request('https://x', { method: 'POST', headers: { authorization: 'Bearer jwtA' }, body: '{oops' }), d)).status, 400);
+  assert.equal((await handleAiComplete(new Request('https://x', { method: 'GET', headers: { authorization: 'Bearer jwtA' } }), d)).status, 405);
+});
+
+console.log(`\nFunkce: ${pass}/${pass + fail} passed`);
+process.exit(fail ? 1 : 0);

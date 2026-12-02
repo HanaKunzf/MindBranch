@@ -1,0 +1,103 @@
+// Test pravidel přístupu (RLS) na skutečném Postgresu (PGlite) s napodobeným prostředím Supabase.
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const STUB = `
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+create schema auth; create schema storage;
+grant usage on schema public, auth, storage to anon, authenticated, service_role;
+create table auth.users (id uuid primary key, email text);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+grant execute on function auth.uid() to anon, authenticated, service_role;
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
+alter table storage.objects enable row level security;
+create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+grant execute on function storage.foldername(text) to anon, authenticated, service_role;
+grant all on storage.objects to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+`;
+const A = '11111111-1111-1111-1111-111111111111', B = '22222222-2222-2222-2222-222222222222';
+const db = new PGlite();
+let pass = 0, fail = 0;
+async function t(name, fn) { try { await fn(); pass++; console.log('PASS', name); } catch (e) { fail++; console.log('FAIL', name, '->', e.message); } }
+async function as(uid, fn) {
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${uid || ''}', false);`);
+  await db.exec(uid ? 'set role authenticated' : 'set role anon');
+  try { return await fn(); } finally { await db.exec('reset role'); }
+}
+const denied = async (p) => { let ok = false; try { await p; } catch (e) { ok = /permission denied|row-level security|violates/.test(e.message); if (!ok) throw e; } assert.ok(ok, 'mělo být zamítnuto'); };
+
+await db.exec(STUB);
+await db.exec(readFileSync(new URL('../supabase/migrations/20261202000000_init.sql', import.meta.url), 'utf8'));
+await db.exec(`insert into auth.users values ('${A}','a@x.cz'),('${B}','b@x.cz');`);
+
+await t('profily vznikly triggerem', async () => {
+  const r = await db.query('select count(*)::int c from public.profiles'); assert.equal(r.rows[0].c, 2);
+});
+let mapA;
+await t('A vytvoří mapu (owner doplněn automaticky)', async () => {
+  const r = await as(A, () => db.query(`insert into public.maps (title, data) values ('Mapa A', '{"root":"r"}') returning id, owner_id`));
+  mapA = r.rows[0].id; assert.equal(r.rows[0].owner_id, A);
+});
+await t('A vidí svou mapu', async () => { const r = await as(A, () => db.query('select * from public.maps')); assert.equal(r.rows.length, 1); });
+await t('B nevidí mapu A', async () => { const r = await as(B, () => db.query('select * from public.maps')); assert.equal(r.rows.length, 0); });
+await t('B nezmění mapu A', async () => {
+  const r = await as(B, () => db.query(`update public.maps set title='hack' where id='${mapA}' returning id`)); assert.equal(r.rows.length, 0);
+  const c = await db.query(`select title from public.maps where id='${mapA}'`); assert.equal(c.rows[0].title, 'Mapa A');
+});
+await t('B nesmaže mapu A', async () => {
+  await as(B, () => db.query(`delete from public.maps where id='${mapA}'`));
+  const c = await db.query(`select count(*)::int c from public.maps`); assert.equal(c.rows[0].c, 1);
+});
+await t('B nevloží mapu za A', async () => { await denied(as(B, () => db.query(`insert into public.maps (owner_id, title) values ('${A}', 'podvrh')`))); });
+await t('B nepřevede svou mapu na A', async () => {
+  const r = await as(B, () => db.query(`insert into public.maps (title) values ('Mapa B') returning id`));
+  await denied(as(B, () => db.query(`update public.maps set owner_id='${A}' where id='${r.rows[0].id}'`)));
+});
+await t('anonym nevidí nic', async () => { await denied(as(null, () => db.query('select * from public.maps'))); });
+
+// klíče: server (service_role) zapíše, klient nesmí číst
+await db.exec(`insert into public.ai_keys (user_id, purpose, provider, model, cipher, iv, last4) values
+  ('${A}','chat','anthropic','claude-sonnet-5-5','CIPHER-A','IV','abcd'), ('${B}','chat','openai','gpt-x','CIPHER-B','IV','wxyz');`);
+await t('klient nečte tabulku klíčů ani vlastní', async () => { await denied(as(A, () => db.query('select cipher from public.ai_keys'))); });
+await t('klient nezapíše do tabulky klíčů', async () => { await denied(as(A, () => db.query(`update public.ai_keys set provider='openai'`))); });
+await t('get_my_ai_settings vrací jen vlastní metadata bez klíče', async () => {
+  const r = await as(A, () => db.query('select * from public.get_my_ai_settings()'));
+  assert.equal(r.rows.length, 1); assert.equal(r.rows[0].last4, 'abcd'); assert.ok(!('cipher' in r.rows[0]));
+});
+await t('anonym nevolá get_my_ai_settings', async () => { await denied(as(null, () => db.query('select * from public.get_my_ai_settings()'))); });
+await t('nelze uložit http base_url', async () => {
+  await assert.rejects(db.query(`insert into public.ai_keys (user_id,purpose,provider,model,base_url,cipher,iv) values ('${A}','transcribe','compatible','m','http://x','c','i')`));
+});
+
+// profily: žádné povýšení role
+await t('uživatel nezmění svou roli na admin', async () => { await denied(as(B, () => db.query(`update public.profiles set role='admin' where id='${B}'`))); });
+await t('uživatel nezruší svou blokaci', async () => { await denied(as(B, () => db.query(`update public.profiles set disabled=false where id='${B}'`))); });
+await t('uživatel změní své jméno', async () => {
+  await as(B, () => db.query(`update public.profiles set display_name='Bára' where id='${B}'`));
+  const r = await db.query(`select display_name from public.profiles where id='${B}'`); assert.equal(r.rows[0].display_name, 'Bára');
+});
+await t('uživatel nevidí cizí profil', async () => { const r = await as(B, () => db.query('select * from public.profiles')); assert.equal(r.rows.length, 1); });
+
+// využití AI: jen čtení vlastního
+await db.exec(`insert into public.ai_usage (user_id, kind) values ('${A}','chat'),('${B}','chat')`);
+await t('využití: vidím jen svoje', async () => { const r = await as(A, () => db.query('select * from public.ai_usage')); assert.equal(r.rows.length, 1); });
+await t('využití: klient nezapisuje', async () => { await denied(as(A, () => db.query(`insert into public.ai_usage (user_id, kind) values ('${A}','chat')`))); });
+
+// úložiště
+await t('A nahraje do své složky', async () => { await as(A, () => db.query(`insert into storage.objects (bucket_id, name) values ('attachments', '${A}/m1/foto.png')`)); });
+await t('A nenahraje do složky B', async () => { await denied(as(A, () => db.query(`insert into storage.objects (bucket_id, name) values ('attachments', '${B}/m1/x.png')`))); });
+await t('B nevidí soubory A', async () => { const r = await as(B, () => db.query(`select * from storage.objects`)); assert.equal(r.rows.length, 0); });
+await t('bucket je soukromý', async () => { const r = await db.query(`select public from storage.buckets where id='attachments'`); assert.equal(r.rows[0].public, false); });
+
+// zablokovaný uživatel
+await db.exec(`update public.profiles set disabled=true where id='${A}'`);
+await t('zablokovaný uživatel nevidí ani své mapy', async () => { const r = await as(A, () => db.query('select * from public.maps')); assert.equal(r.rows.length, 0); });
+await t('zablokovaný uživatel nevidí své soubory', async () => { const r = await as(A, () => db.query('select * from storage.objects')); assert.equal(r.rows.length, 0); });
+
+console.log(`\nRLS: ${pass}/${pass + fail} passed`);
+process.exit(fail ? 1 : 0);

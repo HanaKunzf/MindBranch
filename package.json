@@ -1,0 +1,16 @@
+{
+  "name": "mindbranch",
+  "version": "1.0.0",
+  "description": "Myšlenkové mapy s AI (vlastní klíč), Supabase",
+  "scripts": {
+    "test:rls": "node test/rls.test.mjs",
+    "test:functions": "node --experimental-strip-types --no-warnings test/functions.test.ts",
+    "test:e2e": "python3 test/e2e_prod.py",
+    "csp": "node tools/csp.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "jszip": "^3.10.1"
+  },
+  "private": true
+}

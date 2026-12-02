@@ -1,0 +1,131 @@
+# Správa a nasazení
+
+Návod pro správce: jak aplikaci spustit na vlastním projektu Supabase, pozvat uživatele a starat se o provoz. Počítá se s tím, že máš účet na supabase.com a kam nahrát statické soubory (Netlify, Cloudflare Pages, Vercel nebo běžný webhosting).
+
+Odhad času: 45–60 minut poprvé.
+
+---
+
+## 1. Co budeš potřebovat
+
+- Účet Supabase (stačí bezplatný tarif pro pár lidí).
+- Node.js 20+ na počítači (kvůli příkazu `npx supabase`).
+- Hosting pro složku `web/` a doménu s HTTPS (např. `mapa.webdesignlab.cz`).
+- Volitelně SMTP pro odesílání e-mailů (MailerLite / Brevo / SMTP od hostingu). Vestavěný e-mail Supabase má nízké limity a je jen na testování.
+
+---
+
+## 2. Projekt Supabase
+
+1. Na supabase.com vytvoř nový projekt. **Region: EU (Frankfurt)**, silné heslo k databázi si ulož do správce hesel.
+2. Poznamenej si z **Project Settings → API**: `Project URL`, `anon public` klíč a `Project ref` (část adresy před `.supabase.co`).
+
+## 3. Databáze, úložiště a serverové funkce
+
+V terminálu ve složce s aplikací:
+
+```bash
+npx supabase login
+npx supabase link --project-ref TVUJ_PROJECT_REF
+npx supabase db push                      # vytvoří tabulky, pravidla RLS a bucket na přílohy
+```
+
+Nastav tajné hodnoty pro serverové funkce:
+
+```bash
+npx supabase secrets set \
+  KEY_ENCRYPTION_SECRET="$(openssl rand -base64 32)" \
+  APP_ORIGIN="https://mapa.tvoje-domena.cz" \
+  APP_URL="https://mapa.tvoje-domena.cz"
+```
+
+- `KEY_ENCRYPTION_SECRET` šifruje API klíče uživatelů. **Ulož si ho bezpečně (správce hesel).** Když ho změníš nebo ztratíš, uživatelé musí své klíče uložit znovu.
+- `APP_ORIGIN` jsou domény, ze kterých smí aplikace volat funkce (víc oddělíš čárkou, např. i adresa pro testování).
+- `APP_URL` je adresa, kam vedou odkazy z pozvánek.
+- `SUPABASE_URL` a `SUPABASE_SERVICE_ROLE_KEY` dodá Supabase funkcím automaticky.
+
+Nasaď funkce:
+
+```bash
+npx supabase functions deploy save-ai-key ai-complete transcribe admin-users
+```
+
+## 4. Nastavení přihlašování (Supabase → Authentication)
+
+1. **Vypni registraci nových uživatelů** (volba typu „Allow new users to sign up“). Pozvánky fungují dál.
+2. **URL Configuration:** Site URL = adresa aplikace. Do povolených přesměrování přidej tutéž adresu.
+3. **Heslo:** minimální délka 10 znaků. Pokud to tarif umožňuje, zapni kontrolu uniklých hesel.
+4. **SMTP:** nastav vlastní odesílání e-mailů (Authentication → Emails → SMTP).
+5. **E-mailové šablony:** přelož do češtiny pozvánku („Invite user“), přihlašovací odkaz („Magic link“) a obnovu hesla („Reset password“). Odkaz v šabloně ponech beze změny.
+
+## 5. Frontend
+
+1. Ve složce `web/` zkopíruj `config.example.js` jako `config.js` a vyplň:
+   ```js
+   window.MINDMAPA_CONFIG = {
+     appName: 'MindBranch',
+     supabaseUrl: 'https://TVUJ_PROJECT_REF.supabase.co',
+     supabaseAnonKey: 'anon public klíč'
+   };
+   ```
+   Anon klíč je veřejný, to je v pořádku. **Service role klíč sem nikdy nedávej.**
+2. Vygeneruj bezpečnostní hlavičky pro svou doménu Supabase:
+   ```bash
+   node tools/csp.mjs https://TVUJ_PROJECT_REF.supabase.co
+   ```
+   Vzniknou `web/_headers` (Netlify, Cloudflare Pages) a `web/.htaccess` (Apache, běžný webhosting). Generátor spusť znovu po každé úpravě `index.html`, protože CSP obsahuje hash skriptu.
+3. Nahraj obsah složky `web/` na hosting:
+   - **Netlify / Cloudflare Pages:** přetáhni složku do jejich rozhraní nebo propoj s Gitem. Soubor `_headers` načtou automaticky.
+   - **Webhosting s Apache (i vedle WordPressu):** nahraj do podsložky nebo na subdoménu i se souborem `.htaccess`.
+   - **Vercel:** hlavičky z `_headers` přepiš do `vercel.json` (sekce `headers`).
+4. Otevři aplikaci. Měla by se ukázat přihlašovací obrazovka.
+
+## 6. První správce
+
+1. V Supabase: **Authentication → Users → Invite user** a pozvi sama sebe.
+2. Přijmi pozvánku z e-mailu a nastav si heslo.
+3. V **SQL Editoru** spusť:
+   ```sql
+   update public.profiles set role = 'admin' where email = 'tvuj@email.cz';
+   ```
+4. Po novém přihlášení uvidíš v menu účtu položku **Uživatelé a pozvánky**. Další lidi už zveš přímo z aplikace.
+
+## 7. Kontrola po nasazení (5 minut)
+
+- [ ] Přihlášení funguje, mapa se ukládá (vpravo nahoře „Uloženo“).
+- [ ] Nastavení AI: ulož klíč a klikni **Otestovat připojení**.
+- [ ] Pozvi testovací e-mail, přihlas se jím v anonymním okně a ověř, že nevidíš mapy správce.
+- [ ] Nahraj přílohu a otevři ji.
+- [ ] V prohlížeči (vývojářské nástroje → Console) nejsou chyby CSP.
+
+---
+
+## 8. Běžná správa
+
+| Úkol | Kde |
+|---|---|
+| Pozvat uživatele | aplikace → účet → Uživatelé a pozvánky |
+| Zablokovat nebo odblokovat | tamtéž (data zůstanou) |
+| Udělat dalšího správce | tamtéž |
+| Úplně smazat uživatele | Supabase → Authentication → Users → Delete. Soubory ve Storage → attachments → složka s ID uživatele |
+| Zálohy | Každý uživatel: Soubor → Zálohovat vše (ZIP). Celý projekt: Supabase → Database → Backups (u placených tarifů denní) nebo `npx supabase db dump` |
+| Přehled využití AI | tabulka `ai_usage` (počty a tokeny, bez obsahu) |
+| Aktualizace aplikace | nahraj nové `web/`, spusť `tools/csp.mjs`, případně `db push` a `functions deploy` |
+
+## 9. Náklady
+
+- **Supabase:** bezplatný tarif stačí pro pár uživatelů (limity databáze, úložiště a přenosů najdeš v ceníku Supabase). Bezplatný projekt se po týdnu nečinnosti uspí. Pro trvalý provoz zvaž placený tarif, který má i denní zálohy.
+- **AI:** platí každý uživatel sám svému poskytovateli podle spotřeby. Aplikace ukazuje orientační odhad a přehled spotřeby.
+- **Hosting frontendu:** Netlify a Cloudflare Pages mají pro statický web bezplatný tarif.
+
+## 10. Řešení potíží
+
+| Příznak | Příčina a řešení |
+|---|---|
+| „Aplikace není nastavená“ | Chybí nebo je prázdný `config.js`. |
+| Přihlášení OK, ale „Server není dostupný“ u AI | Funkce nejsou nasazené nebo `APP_ORIGIN` neodpovídá adrese aplikace. |
+| „Uložený klíč nejde dešifrovat“ | Změnil se `KEY_ENCRYPTION_SECRET`. Uživatel uloží klíč znovu. |
+| Pozvánka nepřišla | Nastav vlastní SMTP, zkontroluj spam a limity e-mailů v Supabase. |
+| Odkaz z pozvánky vede jinam | Zkontroluj `APP_URL`, Site URL a povolená přesměrování v Authentication. |
+| Prázdná stránka a v konzoli chyba CSP | Po úpravě `index.html` jsi nespustila `tools/csp.mjs`, nebo je v něm jiná adresa Supabase. |
+| Přepis selže „příliš velký soubor“ | Limit OpenAI 25 MB / Gemini 18 MB. Převeď na MP3/M4A (u videa jen zvuk) nebo rozděl. |
