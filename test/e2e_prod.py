@@ -2,7 +2,7 @@
 import sys, os, re
 from playwright.sync_api import sync_playwright
 
-ROOT = '/home/claude/prod'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = f'file://{ROOT}/web/index.html'
 FIX = f'{ROOT}/test/fixtures'
 OUT = f'{ROOT}/test/shots'; os.makedirs(OUT, exist_ok=True)

@@ -61,7 +61,7 @@ create index if not exists maps_owner_updated on public.maps (owner_id, updated_
 alter table public.maps enable row level security;
 
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
+returns trigger language plpgsql set search_path = public as $$ begin new.updated_at = now(); return new; end $$;
 drop trigger if exists maps_touch on public.maps;
 create trigger maps_touch before update on public.maps for each row execute function public.touch_updated_at();
 

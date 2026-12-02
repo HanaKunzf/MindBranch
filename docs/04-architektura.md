@@ -28,7 +28,7 @@ web/
 supabase/
   migrations/…init.sql  schéma, RLS, bucket
   functions/_shared/    handlers.ts (logika), providers.ts (AI), crypto.ts, deps.ts (napojení na Supabase)
-  functions/*/index.ts  vstupní body funkcí
+  functions/api/index.ts  jediná funkce s cestami /api/save-ai-key, /api/ai-complete, /api/transcribe, /api/admin-users
   config.toml           nastavení pro Supabase CLI (vypnutá registrace, JWT)
 tools/csp.mjs           generátor CSP s hashem skriptu
 test/                   testy RLS, funkcí a E2E + testovací soubory
@@ -52,7 +52,7 @@ Ploché uložení uzlů drží hloubku dokumentu malou a usnadňuje operace AI.
 
 ## 4. API serverových funkcí
 
-Všechny: `POST`, hlavička `Authorization: Bearer <JWT>`, JSON. Chyba vrací `{ "error": "česká hláška" }`.
+Všechny jsou cesty jedné funkce `api` (`/functions/v1/api/<název>`): `POST`, hlavička `Authorization: Bearer <JWT>`, JSON. Chyba vrací `{ "error": "česká hláška" }`.
 
 | Funkce | Vstup | Výstup |
 |---|---|---|
@@ -80,7 +80,7 @@ Odhad nahrávky: přepis ≈ 240 tokenů na minutu řeči, Gemini účtuje audio
 npm install                                   # PGlite, JSZip, deno (jen pro testy)
 node test/rls.test.mjs                        # pravidla RLS na skutečném Postgresu
 node --experimental-strip-types test/functions.test.ts   # serverové funkce (Node 22+)
-npx deno check supabase/functions/*/index.ts  # typová kontrola funkcí
+npx deno check supabase/functions/api/index.ts  # typová kontrola funkcí
 pip install playwright && python -m playwright install chromium
 python test/e2e_prod.py                       # aplikace v prohlížeči se simulovaným backendem
 ```

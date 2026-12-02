@@ -21,7 +21,7 @@ V aplikaci je nápověda pod tlačítkem **?** (klávesa F1).
 npx supabase link --project-ref TVUJ_PROJECT_REF
 npx supabase db push
 npx supabase secrets set KEY_ENCRYPTION_SECRET="$(openssl rand -base64 32)" APP_ORIGIN="https://mapa.domena.cz" APP_URL="https://mapa.domena.cz"
-npx supabase functions deploy save-ai-key ai-complete transcribe admin-users
+npx supabase functions deploy api
 cp web/config.example.js web/config.js   # doplň URL a anon klíč
 node tools/csp.mjs https://TVUJ_PROJECT_REF.supabase.co
 # nahraj složku web/ na hosting, vypni registraci v Supabase Auth, pozvi sebe a nastav roli admin
