@@ -28,7 +28,7 @@ Všechny body v sekcích 3–7 jsou pokryté automatickými testy (viz kapitola 
 
 | Hrozba | Opatření |
 |---|---|
-| Cizí člověk se zaregistruje | Registrace vypnutá v Supabase Auth, účet vznikne jen pozvánkou správce. |
+| Cizí člověk se zaregistruje | Registrace vypnutá v Supabase Auth a navíc databázový trigger `invite_only`, který odmítne každý nový účet bez pozvánky (platí, i kdyby někdo registraci v nastavení omylem zapnul). |
 | Přihlášený uživatel se pokusí číst cizí mapy (např. upraveným požadavkem z konzole prohlížeče) | RLS v databázi: dotaz vrátí prázdný výsledek, zápis selže. Nezáleží na tom, co pošle frontend. |
 | Uživatel si zkusí povýšit roli na správce | Uživatel smí v profilu měnit jen sloupce `display_name` a `prefs` (oprávnění na úrovni sloupců). Změna role nebo blokace je zakázaná. |
 | Krádež API klíčů z databáze (únik zálohy, chyba v RLS) | Klíče jsou v DB jen jako šifra. Bez tajného klíče `KEY_ENCRYPTION_SECRET`, který je jen v prostředí serverových funkcí, jsou nečitelné. |
@@ -117,7 +117,7 @@ Nepřihlášený návštěvník (role `anon`) nemá přístup k žádné tabulce
 4. Do tabulky `ai_keys` uloží jen šifru, IV, poskytovatele, model a poslední 4 znaky (pro rozpoznání v rozhraní).
 5. Prohlížeč dostane zpět jen `ok` a poslední 4 znaky. Pole s klíčem se vymaže.
 
-Tajný šifrovací klíč `KEY_ENCRYPTION_SECRET` (32 náhodných bajtů v base64, nebo náhodné heslo o délce aspoň 32 znaků, ze kterého se klíč odvodí přes SHA-256) je jen v proměnných prostředí serverových funkcí. Není v databázi, v kódu ani ve frontendu.
+Šifrovací klíč se ve výchozím nastavení vygeneruje přímo v databázi do **Supabase Vault** (32 náhodných bajtů, uložené šifrovaně klíčem spravovaným Supabase mimo databázi) a číst ho smí jen serverová funkce přes funkci `get_server_config()` povolenou výhradně roli `service_role`. Nikdo z lidí ho nikdy neviděl. Alternativně lze použít proměnnou prostředí: tajný šifrovací klíč `KEY_ENCRYPTION_SECRET` (32 náhodných bajtů v base64, nebo náhodné heslo o délce aspoň 32 znaků, ze kterého se klíč odvodí přes SHA-256) je jen v proměnných prostředí serverových funkcí. Není v databázi, v kódu ani ve frontendu.
 
 ### 5.2 Použití
 

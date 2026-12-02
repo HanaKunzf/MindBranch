@@ -2,7 +2,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import type { Deps } from './handlers.ts';
 
-const env = {
+const env: Record<string, string | undefined> = {
   SUPABASE_URL: Deno.env.get('SUPABASE_URL'),
   SUPABASE_SERVICE_ROLE_KEY: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
   KEY_ENCRYPTION_SECRET: Deno.env.get('KEY_ENCRYPTION_SECRET'),
@@ -10,6 +10,20 @@ const env = {
   APP_URL: Deno.env.get('APP_URL'),
 };
 const admin = createClient(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+
+// Konfigurace z databáze (Vault + private.app_config), pokud není v proměnných prostředí.
+// Proměnné prostředí mají vždy přednost. Obnova nejvýš jednou za minutu.
+let cfgAt = 0;
+export async function refreshConfig() {
+  if (Date.now() - cfgAt < 60000) return;
+  const { data, error } = await admin.rpc('get_server_config');
+  if (!error && data) {
+    if (!Deno.env.get('KEY_ENCRYPTION_SECRET') && data.kek) env.KEY_ENCRYPTION_SECRET = data.kek;
+    if (!Deno.env.get('APP_ORIGIN')) env.APP_ORIGIN = data.app_origin || undefined;
+    if (!Deno.env.get('APP_URL')) env.APP_URL = data.app_url || undefined;
+    cfgAt = Date.now();
+  }
+}
 // deno-lint-ignore no-explicit-any
 const must = (r: { data: any; error: any }): any => { if (r.error) throw r.error; return r.data; };
 

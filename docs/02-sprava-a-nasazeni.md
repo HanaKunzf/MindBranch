@@ -30,7 +30,14 @@ npx supabase link --project-ref TVUJ_PROJECT_REF
 npx supabase db push                      # vytvoří tabulky, pravidla RLS a bucket na přílohy
 ```
 
-Nastav tajné hodnoty pro serverové funkce:
+Šifrovací klíč pro API klíče uživatelů se při `db push` **vygeneruje sám** do Supabase Vault (nikdo ho nevidí). Adresu webu ulož do databáze (SQL Editor), jakmile ji znáš:
+
+```sql
+insert into private.app_config values ('app_origin','https://mapa.tvoje-domena.cz'),('app_url','https://mapa.tvoje-domena.cz')
+  on conflict (key) do update set value = excluded.value;
+```
+
+Alternativně (mají přednost před databází) můžeš nastavit tajné hodnoty pro serverové funkce:
 
 ```bash
 npx supabase secrets set \
