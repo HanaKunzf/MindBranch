@@ -1,0 +1,12 @@
+# Historie verzí
+
+## v1.0.0 – 2. 12. 2026
+První produkční verze MindBranch.
+- Editor map ve stylu MindManageru: automatické rozvržení, ribbon, priority, průběh, termíny, karty s textem a přílohami.
+- Zobrazení: Mapa, Osnova, Kalendář, Priority, Stav úkolů, Matice priorit.
+- Přihlášení na pozvánku, správa uživatelů, oddělení dat pravidly RLS.
+- AI přes vlastní klíč (Claude, ChatGPT, Gemini, Mistral, OpenAI-kompatibilní), klíče šifrované na serveru.
+- Mapa z audia/videa s odhadem nákladů a potvrzením.
+- Import MindManager/XMind/FreeMind/OPML, export Markdown/JSON, Google/Outlook/.ics.
+- Záloha a obnova celého účtu (ZIP).
+- Testy: RLS 26/26, funkce 27/27, E2E 66/66.

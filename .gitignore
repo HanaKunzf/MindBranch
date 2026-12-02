@@ -1,0 +1,5 @@
+node_modules/
+web/config.js
+test/shots/
+.env
+supabase/.temp/

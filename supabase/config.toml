@@ -1,0 +1,16 @@
+# Konfigurace pro Supabase CLI (supabase link / db push / functions deploy)
+[auth]
+enable_signup = false          # registrace jen na pozvánku
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = true
+
+[functions.save-ai-key]
+verify_jwt = true
+[functions.ai-complete]
+verify_jwt = true
+[functions.transcribe]
+verify_jwt = true
+[functions.admin-users]
+verify_jwt = true

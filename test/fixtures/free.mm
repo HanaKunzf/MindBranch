@@ -1,0 +1,1 @@
+<map version="1.0.1"><node TEXT="FreeMind kořen"><node TEXT="Uzel 1" LINK="https://example.org"><richcontent TYPE="NOTE"><html><body><p>Poznámka FM</p></body></html></richcontent></node><node TEXT="Uzel 2"/></node></map>

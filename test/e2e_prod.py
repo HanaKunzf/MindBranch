@@ -1,0 +1,259 @@
+"""E2E testy produkční verze se simulovaným backendem (stejné rozhraní jako Supabase BE)."""
+import sys, os, re
+from playwright.sync_api import sync_playwright
+
+ROOT = '/home/claude/prod'
+URL = f'file://{ROOT}/web/index.html'
+FIX = f'{ROOT}/test/fixtures'
+OUT = f'{ROOT}/test/shots'; os.makedirs(OUT, exist_ok=True)
+JSZIP = open(f'{ROOT}/node_modules/jszip/dist/jszip.min.js').read()
+results = []
+def check(name, cond, info=''):
+    results.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + (f'  -> {info}' if info and not cond else ''))
+
+MOCK = r"""
+(() => {
+const S = JSON.parse(sessionStorage.getItem('__mock') || 'null') || {logged: %LOGGED%, role: '%ROLE%', maps: {}, prefs: {}, keys: {}, users: [], files: {}};
+const save = () => sessionStorage.setItem('__mock', JSON.stringify(S));
+window.__calls = [];
+const log = (n, a) => { window.__calls.push([n, a]); };
+const err = (m, code) => { throw {code: code || 400, message: m}; };
+window.__MM_BACKEND = {
+  async init(cb) { window.__authcb = cb; return S.logged ? {id: 'u1', email: 'hana@example.cz'} : null; },
+  async signIn(e, p) { log('signIn', e); if (p !== 'spravneheslo1') err('Nesprávný e-mail nebo heslo.'); S.logged = true; save(); },
+  async magic(e) { log('magic', e); }, async reset(e) { log('reset', e); },
+  async setPassword(p) { log('setPassword', p.length); S.logged = true; save(); },
+  async signOut() { log('signOut'); S.logged = false; save(); },
+  async getProfile() { return {id: 'u1', email: 'hana@example.cz', role: S.role, disabled: false, prefs: S.prefs}; },
+  async savePrefs(p) { log('savePrefs', p); S.prefs = p; save(); },
+  async listMaps() { return Object.values(S.maps).sort((a, b) => b.t - a.t).map(m => ({id: m.id, title: m.title, updated_at: new Date(m.t).toISOString()})); },
+  async loadMap(id) { const m = S.maps[id]; return m ? {id: m.id, title: m.title, layout: m.layout, root: m.root, nodes: m.nodes, updated: m.t} : null; },
+  async saveMap(m) { log('saveMap', {id: m.id, title: m.title, n: Object.keys(m.nodes).length}); S.maps[m.id] = {...m, t: Date.now()}; save(); },
+  async deleteMap(id) { log('deleteMap', id); delete S.maps[id]; save(); },
+  async upload(f, mapId) { log('upload', {name: f.name, size: f.size, mapId}); const path = 'u1/' + mapId + '/x-' + f.name; S.files[path] = f.size; save(); return {path}; },
+  async removeFile(p) { log('removeFile', p); delete S.files[p]; save(); },
+  async downloadFile(p) { log('downloadFile', p); return new Blob(['OBSAH:' + p], {type: 'application/octet-stream'}); },
+  async signedUrl(p) { return 'https://storage.example.com/signed/' + encodeURIComponent(p) + '?token=abc'; },
+  async aiSettings() { return S.keys; },
+  async saveKey(b) { log('saveKey', b); if (b.action === 'delete') { delete S.keys[b.purpose]; save(); return {ok: true}; }
+    if (b.purpose === 'chat' && !b.api_key && !S.keys.chat) err('Vlož API klíč.');
+    const last4 = b.api_key ? b.api_key.slice(-4) : (b.copy_from_chat ? S.keys.chat.last4 : S.keys[b.purpose].last4);
+    S.keys[b.purpose] = {purpose: b.purpose, provider: b.provider, model: b.model, base_url: b.base_url || null, last4}; save(); return {ok: true, last4}; },
+  async ai(prompt, o) { o = o || {}; log('ai', {len: prompt.length, test: !!o.test, head: prompt.slice(0, 60)});
+    if (o.test) return {text: 'funguje', provider: S.keys.chat.provider, model: S.keys.chat.model, usage: {input_tokens: 10, output_tokens: 2}};
+    if (prompt.includes('TRANSCRIPT')) return {text: JSON.stringify({root: 'Porada týmu', children: [{text: 'Úkoly', children: [{text: 'Objednat ochranné brýle'}]}, {text: 'Rozhodnutí', children: [{text: 'Audit v březnu'}]}]}), provider: S.keys.chat.provider, model: S.keys.chat.model, usage: {input_tokens: 2100, output_tokens: 900}};
+    if (prompt.includes('Create a mind map')) return {text: '{"root":"Výlet","children":[{"text":"Doprava","children":[{"text":"Vlak"}]},{"text":"Jídlo"}]}', provider: 'anthropic', model: 'm', usage: {}};
+    return {text: '{"message":"Hotovo","ops":[]}', usage: {}}; },
+  async transcribe(b) { log('transcribe', b); return {text: 'Dobrý den, na poradě jsme se dohodli objednat ochranné brýle a audit bude v březnu.', provider: S.keys.transcribe.provider, model: S.keys.transcribe.model, usage: {seconds: b.duration}}; },
+  async admin(b) { log('admin', b); if (b.action === 'list') return {users: [{id: 'u1', email: 'hana@example.cz', role: 'admin', disabled: false, confirmed: true, last_sign_in_at: new Date().toISOString()}, {id: '22222222-2222-2222-2222-222222222222', email: 'petr@example.cz', role: 'member', disabled: b._dis || false, confirmed: false}]}; return {ok: true}; },
+  async usage() { return [{kind: 'chat', provider: 'anthropic', input_tokens: 1000000, output_tokens: 100000, ok: true}, {kind: 'transcribe', provider: 'openai', seconds: 600, ok: true}]; },
+};
+})();
+"""
+
+def page_with(b, logged=True, role='admin', url=URL, viewport=None, mobile=False, mock=True):
+    ctx = b.new_context(viewport=viewport or {'width': 1280, 'height': 800}, accept_downloads=True, has_touch=mobile, is_mobile=mobile)
+    if mock: ctx.add_init_script(MOCK.replace('%LOGGED%', 'true' if logged else 'false').replace('%ROLE%', role))
+    ctx.route('**/jszip.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=JSZIP))
+    pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(url); pg.wait_for_timeout(900)
+    return ctx, pg, errs
+
+calls = lambda pg, n: [c[1] for c in pg.evaluate('__calls') if c[0] == n]
+def tab(pg, name): pg.click(f'.tab[data-tab="{name}"]'); pg.wait_for_timeout(80)
+def rb(pg, label, t=None):
+    if t: tab(pg, t)
+    pg.locator('.rb', has_text=label).first.click(); pg.wait_for_timeout(350)
+node = lambda pg, t: pg.evaluate("t=>{const n=Object.values(__mm.M.nodes).find(n=>n.text===t);return n?JSON.parse(JSON.stringify(n)):null}", t)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+
+    # ---- konfigurace chybí ----
+    ctx, pg, errs = page_with(b, mock=False)
+    check('bez config.js: srozumitelná hláška', pg.locator('#auth').is_visible() and 'config.js' in pg.inner_text('#aSub'))
+    ctx.close()
+
+    # ---- přihlášení ----
+    ctx, pg, errs = page_with(b, logged=False)
+    check('nepřihlášený vidí přihlášení', pg.locator('#fLogin').is_visible())
+    pg.screenshot(path=f'{OUT}/p1_login.png')
+    pg.fill('#aEmail', 'hana@example.cz'); pg.fill('#aPw', 'spatne'); pg.click('#fLogin button[type=submit]'); pg.wait_for_timeout(300)
+    check('špatné heslo -> chyba', 'Nesprávný' in pg.inner_text('#aMsg'))
+    pg.fill('#aPw', 'spravneheslo1'); pg.click('#fLogin button[type=submit]'); pg.wait_for_timeout(900)
+    check('přihlášení -> aplikace s ukázkovou mapou', pg.locator('#auth').is_hidden() and pg.locator('.n').count() > 10)
+    check('první mapa se uloží', len(calls(pg, 'saveMap')) >= 1)
+    check('správce vidí menu Uživatelé', pg.evaluate("!document.getElementById('amAdm').hidden"))
+    # autosave
+    n0 = len(calls(pg, 'saveMap'))
+    pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='Cíle').id")
+    cid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='Cíle').id")
+    box = pg.locator(f'.n[data-id="{cid}"] rect.b').bounding_box(); pg.mouse.click(box['x'] + 20, box['y'] + 10); pg.wait_for_timeout(300)
+    pg.keyboard.press('Tab'); pg.keyboard.press('Control+a'); pg.keyboard.type('Nový cíl'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1400)
+    check('automatické ukládání po změně', len(calls(pg, 'saveMap')) > n0 and pg.inner_text('#save') == 'Uloženo')
+    # bez klíče
+    check('bez AI klíče tlačítko „Nastavit AI“', pg.inner_text('#send') == 'Nastavit AI')
+    pg.click('#send'); pg.wait_for_timeout(300)
+    check('klik otevře Nastavení AI', pg.locator('#setSheet').is_visible())
+    check('nápověda ke klíči', 'console.anthropic.com' in pg.inner_text('#sHelp'))
+    pg.fill('#sKey', 'sk-ant-test-1234567890wxyz'); pg.click('#sSave'); pg.wait_for_timeout(400)
+    sk = calls(pg, 'saveKey')[-1]
+    check('uložení klíče pošle poskytovatele, model a klíč', sk['provider'] == 'anthropic' and sk['model'] == 'claude-sonnet-5-5' and sk['api_key'].endswith('wxyz'))
+    check('pole klíče se vyprázdní, zobrazí ••••last4', pg.input_value('#sKey') == '' and 'wxyz' in pg.inner_text('#sSt'))
+    pg.click('#sTest'); pg.wait_for_timeout(300)
+    check('test připojení', 'Funguje' in pg.inner_text('#sSt'))
+    pg.select_option('#sProv', 'compatible'); pg.wait_for_timeout(100)
+    check('kompatibilní: pole adresy API', pg.locator('#sBase').is_visible())
+    pg.select_option('#sProv', 'anthropic')
+    pg.select_option('#tProv', 'gemini'); pg.wait_for_timeout(100)
+    check('převzetí klíče jen při stejném poskytovateli', pg.locator('#tCopyL').is_hidden())
+    pg.select_option('#tProv', 'openai'); pg.fill('#tKey', 'sk-openai-transcribe-9999'); pg.click('#tSave'); pg.wait_for_timeout(300)
+    check('klíč pro přepis uložen', calls(pg, 'saveKey')[-1]['purpose'] == 'transcribe' and calls(pg, 'saveKey')[-1]['model'] == 'gpt-4o-mini-transcribe')
+    check('výchozí ceny: Sonnet 5.5 $2/$10, přepis $0,003/min', pg.input_value('#pChatIn') == '2' and pg.input_value('#pChatOut') == '10' and pg.input_value('#pTrMin') == '0.003')
+    check('souhrn spotřeby s odhadem', '$3,03' in pg.inner_text('#uSum'), pg.inner_text('#uSum'))
+    pg.screenshot(path=f'{OUT}/p2_settings.png', full_page=True)
+    pg.click('#setSheet [data-close]')
+    check('po uložení klíče funguje AI vstup', pg.inner_text('#send') == 'Pošli' and pg.locator('#prompt').is_enabled())
+
+    # ---- přílohy ----
+    nid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='Cíle').id")
+    box = pg.locator(f'.n[data-id="{nid}"] rect.b').bounding_box(); pg.mouse.click(box['x'] + 20, box['y'] + 10); pg.wait_for_timeout(300)
+    rb(pg, 'Karta', 'Domů')
+    pg.set_input_files('#pUp', files=[{'name': 'Smlouva.docx', 'mimeType': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'buffer': b'PK' + b'0' * 2000}]); pg.wait_for_timeout(500)
+    f = node(pg, 'Cíle')['files'][0]
+    check('Word soubor nahrán do úložiště', f['path'].startswith('u1/') and f['name'] == 'Smlouva.docx')
+    href = pg.locator('#pFiles a').first.get_attribute('href') or ''
+    check('odkaz na přílohu je podepsaná https adresa', href.startswith('https://storage.example.com/signed/'))
+    # termín + ics
+    pg.fill('#pDue', '2027-02-15'); pg.fill('#pTime', '09:00'); pg.select_option('#pRem', '30'); pg.click('#pTitle'); pg.wait_for_timeout(300)
+    with pg.expect_download() as dl:
+        pg.click('#calI')
+    ics = open(dl.value.path(), encoding='utf-8', newline='').read()
+    check('.ics: začátek, konec a upozornění', 'DTSTART:20270215T090000' in ics and 'DTEND:20270215T100000' in ics and 'TRIGGER:-PT30M' in ics and 'SUMMARY:Cíle' in ics, ics[:300])
+    check('.ics: CRLF a název souboru', '\r\n' in ics and dl.value.suggested_filename == 'Cile.ics')
+    pg.click('#pClose')
+
+    # ---- AI generování ----
+    rb(pg, 'Nová mapa z AI', 'AI'); pg.wait_for_timeout(300)
+    pg.fill('#prompt', 'výlet'); pg.press('#prompt', 'Enter'); pg.wait_for_timeout(700)
+    check('AI vytvoří mapu přes vlastní klíč', node(pg, 'Vlak') is not None and calls(pg, 'ai')[-1]['head'].startswith('Create a mind map'))
+
+    # ---- audio -> mapa s odhadem ----
+    rb(pg, 'Z audia / videa', 'AI')
+    pg.set_input_files('#medIn', f'{FIX}/porada.wav'); pg.wait_for_timeout(1500)
+    body = pg.inner_text('#medBody')
+    check('odhad: délka 1 min zjištěna', '1 min 0 s' in body, body[:200])
+    check('odhad: přepis $0,003, AI ≈ $0,024, celkem ≈ $0,027', '$0,0030' in body and '$0,024' in body and '$0,027' in body, body)
+    check('potvrzení je nutné (nic se nezavolalo)', not calls(pg, 'transcribe') and not [c for c in calls(pg, 'upload') if c['name'] == 'porada.wav'])
+    pg.screenshot(path=f'{OUT}/p3_estimate.png')
+    pg.check('input[name=mm][value=new]'); pg.click('#mGo'); pg.wait_for_timeout(1500)
+    tr = calls(pg, 'transcribe')
+    check('po potvrzení: nahrání, přepis s délkou', tr and abs(tr[-1]['duration'] - 60) < 0.5 and tr[-1]['path'].endswith('porada.wav'))
+    check('vznikla mapa z přepisu', node(pg, 'Objednat ochranné brýle') is not None and pg.evaluate("__mm.M.nodes[__mm.M.root].text") == 'Porada týmu')
+    src = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text.startsWith('Zdroj:'))")
+    check('přepis + nahrávka uloženy v tématu Zdroj', src and 'ochranné brýle' in src['desc'] and src['files'][0]['name'] == 'porada.wav')
+    check('skutečná spotřeba zobrazena', 'Skutečná spotřeba' in pg.inner_text('#medBody') and '2100' in pg.inner_text('#medBody'))
+    pg.screenshot(path=f'{OUT}/p4_media_done.png')
+    pg.click('#medSheet [data-close]')
+    # příliš velký soubor
+    rb(pg, 'Z audia / videa', 'AI')
+    pg.set_input_files('#medIn', files=[{'name': 'dlouha.mp4', 'mimeType': 'video/mp4', 'buffer': b'\0' * (26 * 1024 * 1024)}]); pg.wait_for_timeout(9500)
+    check('velký soubor: varování a zakázané potvrzení', 'limit' in pg.inner_text('#medBody') and pg.locator('#mGo').is_disabled())
+    check('video + OpenAI: upozornění na jen zvuk', 'jen zvuk' in pg.inner_text('#medBody'))
+    pg.click('#medSheet [data-close]')
+    # nahrávka bez uložení přílohy se smaže
+    rb(pg, 'Z audia / videa', 'AI'); pg.set_input_files('#medIn', f'{FIX}/porada.wav'); pg.wait_for_timeout(1500)
+    pg.uncheck('#mKeep'); pg.click('#mGo'); pg.wait_for_timeout(1500)
+    check('bez „uložit přílohu“ se soubor smaže', len(calls(pg, 'removeFile')) == 1)
+    pg.click('#medSheet [data-close]')
+
+    # ---- importy ----
+    def imp(fname):
+        tab(pg, 'Soubor'); pg.set_input_files('#impFile', f'{FIX}/{fname}'); pg.wait_for_timeout(900)
+    imp('ehs.mmap')
+    bz = node(pg, 'Bezpečnost práce')
+    check('MindManager: struktura a kořen', pg.evaluate("__mm.M.nodes[__mm.M.root].text") == 'EHS plán 2027' and node(pg, 'Školení BOZP') and node(pg, 'Životní prostředí'))
+    check('MindManager: priorita, průběh, termín, zodpovědný, poznámka', bz and bz['priority'] == 1 and bz['progress'] == 50 and bz['due'] == '2027-03-10' and bz['who'] == 'Petr' and 'Audit' in bz['desc'], bz)
+    check('MindManager: odkaz a hotový úkol', node(pg, 'Školení BOZP')['files'][0]['url'] == 'https://intranet.example.com/bozp' and node(pg, 'Ergonomie')['progress'] == 100)
+    check('MindManager: plovoucí téma pod kořenem', (node(pg, 'Nápad na později') or {}).get('parent') == pg.evaluate("__mm.M.root"))
+    pg.screenshot(path=f'{OUT}/p5_mmap.png')
+    imp('plan.xmind'); check('XMind import', node(pg, 'Design') and node(pg, 'Obsah')['desc'] == 'Texty od klienta')
+    imp('out.opml'); check('OPML import', node(pg, 'B1') and node(pg, 'A')['desc'] == 'pozn')
+    imp('free.mm'); check('FreeMind import', node(pg, 'Uzel 1') and 'Poznámka FM' in node(pg, 'Uzel 1')['desc'])
+    check('importy se uložily jako nové mapy', len({c['id'] for c in calls(pg, 'saveMap')}) >= 6)
+
+    # ---- mapy: přepnutí a smazání ----
+    rb(pg, 'Moje mapy', 'Soubor'); pg.wait_for_timeout(300)
+    cnt = pg.locator('#mapList li').count()
+    pg.locator('#mapList li', has_text='EHS plán 2027').locator('[data-d]').click(); pg.locator('#mapList li', has_text='EHS plán 2027').locator('[data-d]').click(); pg.wait_for_timeout(400)
+    check('smazání mapy (s potvrzením)', len(calls(pg, 'deleteMap')) == 1 and pg.locator('#mapList li').count() == cnt - 1)
+    pg.locator('#mapList .open', has_text='Plán webu').click(); pg.wait_for_timeout(500)
+    check('otevření jiné mapy', pg.evaluate("__mm.M.nodes[__mm.M.root].text") == 'Plán webu')
+
+    # ---- záloha účtu ----
+    import zipfile, json as _json
+    nmaps = pg.evaluate("Object.keys(JSON.parse(sessionStorage.getItem('__mock')).maps).length")
+    with pg.expect_download() as dl:
+        rb(pg, 'Zálohovat vše', 'Soubor')
+    z = zipfile.ZipFile(dl.value.path()); names = z.namelist(); man = _json.loads(z.read('manifest.json'))
+    check('záloha: ZIP s manifestem a všemi mapami', man['format'] == 'mindbranch-backup' and man['maps'] == nmaps and len([n for n in names if n.startswith('mapy/') and n.endswith('.json')]) == nmaps, (man, nmaps))
+    check('záloha: čitelné osnovy .md', len([n for n in names if n.endswith('.md')]) == nmaps)
+    att = [n for n in names if n.startswith('prilohy/')]
+    check('záloha: přílohy (Word, nahrávka)', any(n.endswith('Smlouva.docx') for n in att) and any(n.endswith('porada.wav') for n in att) and z.read([n for n in att if n.endswith('Smlouva.docx')][0]).startswith(b'OBSAH:'))
+    ai = z.read('nastaveni-ai.json').decode()
+    check('záloha: bez API klíčů', 'sk-' not in ai and 'wxyz' not in ai and 'anthropic' in ai)
+    check('záloha: spotřeba CSV a čti-mě', 'spotreba-ai.csv' in names and 'CTI-ME.txt' in names and dl.value.suggested_filename.startswith('mindbranch-zaloha-'))
+    open('/tmp/zaloha.zip', 'wb').write(open(dl.value.path(), 'rb').read())
+    up0 = len(calls(pg, 'upload'))
+    pg.set_input_files('#restoreIn', '/tmp/zaloha.zip'); pg.wait_for_timeout(2500)
+    nm2 = pg.evaluate("Object.keys(JSON.parse(sessionStorage.getItem('__mock')).maps).length")
+    check('obnova: mapy přidány jako kopie', nm2 == nmaps * 2, (nmaps, nm2))
+    check('obnova: přílohy znovu nahrány', len(calls(pg, 'upload')) - up0 >= 2 and 'Obnoveno' in pg.inner_text('#msg'))
+    pg.set_input_files('#restoreIn', f'{FIX}/plan.xmind'); pg.wait_for_timeout(800)
+    check('obnova: jiný soubor odmítnut srozumitelně', 'není záloha' in pg.inner_text('#msg'))
+
+    # ---- správa uživatelů ----
+    pg.click('#bAcct'); pg.click('#amAdm'); pg.wait_for_timeout(400)
+    check('seznam uživatelů', pg.locator('#admList tr').count() == 2 and 'Pozván' in pg.inner_text('#admList'))
+    pg.fill('#invEmail', 'novy@example.cz'); pg.click('#invForm button'); pg.wait_for_timeout(300)
+    check('pozvánka odeslána', any(c.get('action') == 'invite' and c.get('email') == 'novy@example.cz' for c in calls(pg, 'admin')) and 'odeslána' in pg.inner_text('#admSt'))
+    pg.locator('#admList button', has_text='Zablokovat').click(); pg.wait_for_timeout(300)
+    check('blokace uživatele', any(c.get('action') == 'disable' for c in calls(pg, 'admin')))
+    check('sebe nelze blokovat (žádné tlačítko)', '(ty)' in pg.inner_text('#admList'))
+    pg.screenshot(path=f'{OUT}/p6_admin.png')
+    pg.click('#admSheet [data-close]')
+
+    # ---- odhlášení ----
+    pg.click('#bAcct'); pg.click('#amOut'); pg.wait_for_timeout(1200)
+    check('odhlášení -> přihlašovací obrazovka', pg.locator('#fLogin').is_visible())
+    check('žádné JS chyby (desktop)', not errs, errs)
+    ctx.close()
+
+    # ---- člen: bez správy ----
+    ctx, pg, errs = page_with(b, logged=True, role='member')
+    check('člen nevidí správu uživatelů', pg.evaluate("document.getElementById('amAdm').hidden"))
+    ctx.close()
+
+    # ---- pozvánka: nastavení hesla ----
+    ctx, pg, errs = page_with(b, logged=True, url=URL + '#access_token=x&type=invite')
+    check('odkaz z pozvánky -> nastavení hesla', pg.locator('#fSetPw').is_visible())
+    pg.fill('#aPw1', 'kratke'); pg.fill('#aPw2', 'kratke'); pg.click('#fSetPw button'); pg.wait_for_timeout(200)
+    check('krátké heslo odmítnuto', not calls(pg, 'setPassword'))
+    pg.fill('#aPw1', 'dlouhehesloA1'); pg.fill('#aPw2', 'dlouhehesloA2'); pg.click('#fSetPw button'); pg.wait_for_timeout(200)
+    check('neshodná hesla odmítnuta', 'neshodují' in pg.inner_text('#aMsg'))
+    pg.fill('#aPw2', 'dlouhehesloA1'); pg.click('#fSetPw button'); pg.wait_for_timeout(900)
+    check('heslo nastaveno -> aplikace', pg.locator('#auth').is_hidden() and calls(pg, 'setPassword') == [13])
+    ctx.close()
+
+    # ---- mobil ----
+    ctx, pg, errs = page_with(b, logged=True, viewport={'width': 390, 'height': 844}, mobile=True)
+    check('mobil: bez vodorovného přetečení', pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+    pg.click('#bAcct'); pg.click('#amSet'); pg.wait_for_timeout(300)
+    check('mobil: nastavení se vejde', pg.evaluate("document.querySelector('#setSheet .panel').getBoundingClientRect().right<=390"))
+    pg.screenshot(path=f'{OUT}/p7_mobile_settings.png')
+    check('žádné JS chyby (mobil)', not errs, errs)
+    ctx.close(); b.close()
+
+f = [r for r in results if not r[1]]
+print(f'\nE2E produkce: {len(results)-len(f)}/{len(results)} passed'); sys.exit(1 if f else 0)
