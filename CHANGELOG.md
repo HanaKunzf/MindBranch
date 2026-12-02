@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.0.1 – 2. 12. 2026
+- Nasazení na Netlify přímo z GitHubu: `netlify.toml` a generování `config.js` z proměnných prostředí (s pojistkou proti vložení tajného klíče).
+- Návod k nasazení doplněn o variantu Netlify + vlastní doména.
+
 ## v1.0.0 – 2. 12. 2026
 První produkční verze MindBranch.
 - Editor map ve stylu MindManageru: automatické rozvržení, ribbon, priority, průběh, termíny, karty s textem a přílohami.

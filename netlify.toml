@@ -1,0 +1,4 @@
+# Nasazení na Netlify přímo z GitHubu (každé sloučení do main = nová verze webu)
+[build]
+  publish = "web"
+  command = "node tools/netlify-config.mjs"
