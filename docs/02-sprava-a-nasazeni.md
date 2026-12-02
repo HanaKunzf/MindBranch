@@ -39,7 +39,7 @@ npx supabase secrets set \
   APP_URL="https://mapa.tvoje-domena.cz"
 ```
 
-- `KEY_ENCRYPTION_SECRET` šifruje API klíče uživatelů. **Ulož si ho bezpečně (správce hesel).** Když ho změníš nebo ztratíš, uživatelé musí své klíče uložit znovu.
+- `KEY_ENCRYPTION_SECRET` šifruje API klíče uživatelů. Může to být 32 bajtů v base64 (`openssl rand -base64 32`), nebo náhodné heslo o délce aspoň 32 znaků ze správce hesel. **Ulož si ho bezpečně (správce hesel).** Když ho změníš nebo ztratíš, uživatelé musí své klíče uložit znovu.
 - `APP_ORIGIN` jsou domény, ze kterých smí aplikace volat funkce (víc oddělíš čárkou, např. i adresa pro testování).
 - `APP_URL` je adresa, kam vedou odkazy z pozvánek.
 - `SUPABASE_URL` a `SUPABASE_SERVICE_ROLE_KEY` dodá Supabase funkcím automaticky.

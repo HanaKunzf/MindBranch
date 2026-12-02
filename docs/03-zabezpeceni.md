@@ -117,7 +117,7 @@ Nepřihlášený návštěvník (role `anon`) nemá přístup k žádné tabulce
 4. Do tabulky `ai_keys` uloží jen šifru, IV, poskytovatele, model a poslední 4 znaky (pro rozpoznání v rozhraní).
 5. Prohlížeč dostane zpět jen `ok` a poslední 4 znaky. Pole s klíčem se vymaže.
 
-Tajný šifrovací klíč `KEY_ENCRYPTION_SECRET` (32 náhodných bajtů) je jen v proměnných prostředí serverových funkcí. Není v databázi, v kódu ani ve frontendu.
+Tajný šifrovací klíč `KEY_ENCRYPTION_SECRET` (32 náhodných bajtů v base64, nebo náhodné heslo o délce aspoň 32 znaků, ze kterého se klíč odvodí přes SHA-256) je jen v proměnných prostředí serverových funkcí. Není v databázi, v kódu ani ve frontendu.
 
 ### 5.2 Použití
 
@@ -223,7 +223,7 @@ Spuštění popisuje `docs/04-architektura.md`.
 ## 12. Kontrolní seznam před spuštěním
 
 - [ ] Registrace v Supabase Auth je vypnutá.
-- [ ] `KEY_ENCRYPTION_SECRET` je nastavený (32 bajtů, base64) a nikde jinde uložený jen v trezoru hesel správce.
+- [ ] `KEY_ENCRYPTION_SECRET` je nastavený (32 bajtů v base64, nebo náhodné heslo aspoň 32 znaků) a nikde jinde uložený jen v trezoru hesel správce.
 - [ ] `APP_ORIGIN` a `APP_URL` odpovídají skutečné adrese aplikace (https).
 - [ ] V Supabase Auth je nastavená Site URL a povolené přesměrování na adresu aplikace.
 - [ ] Vlastní SMTP pro e-maily (pozvánky, obnova hesla).
