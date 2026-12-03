@@ -1,6 +1,7 @@
 # Historie verzí
 
 ## v1.8.0 – 3. 12. 2026
+- **Veřejný odkaz na náhled mapy** (Sdílet → Veřejný odkaz): kdokoli s odkazem uvidí aktuální mapu bez účtu – přibližování, rozbalení karet, zobrazení, filtr štítků – ale nic nezmění. Soubory z příloh v náhledu nejsou. Odkaz jde kdykoli zrušit nebo vyměnit. Databáze: `map_links`, `create_map_link`, `get_map_link`, `delete_map_link`, `public_map`.
 - **Živé sdílení map** s uživateli MindBranch: tlačítko Sdílet v horní liště nebo v menu ⋯ u dlaždice, oprávnění *Může upravovat* / *Jen čtení*. Změny se ostatním objeví do vteřiny, nahoře jsou avatary lidí online a čárkovaně téma, na kterém kdo pracuje. Ukládá se po jednotlivých tématech, takže si spolupracovníci nepřepíšou práci. Příjemce může mapu opustit; sdílené mapy nejsou v záloze příjemce.
 - Databáze: `map_shares`, funkce `map_role`, `apply_map_patch`, `share_map`, `unshare_map`, `list_map_shares`, `my_map_access`; přístup k přílohám sdílené mapy; soukromé Realtime kanály `map:<id>` chráněné pravidly.
 - **Značky přímo v kartě tématu:** priorita 1–3, průběh 0/50/100 % a Bez značek.

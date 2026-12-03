@@ -154,5 +154,29 @@ await t('sdílení: B opustí mapu, pak ji nevidí', async () => {
   assert.equal((await as(B, () => db.query(`select id from public.maps where id='${mapA}'`))).rows.length, 0);
 });
 
+// veřejný odkaz na náhled
+await db.exec(readFileSync(new URL('../supabase/migrations/20261203060000_map_links.sql', import.meta.url), 'utf8'));
+let tok;
+await t('odkaz: vytvořit může jen vlastník', async () => {
+  await assert.rejects(as(B, () => db.query(`select public.create_map_link('${mapA}')`)));
+  tok = (await as(A, () => db.query(`select public.create_map_link('${mapA}') t`))).rows[0].t; assert.match(tok, /^[0-9a-f]{64}$/);
+});
+await t('odkaz: anonym s tokenem vidí náhled, bez tokenu nic', async () => {
+  const r = await as(null, () => db.query(`select public.public_map('${tok}') j`)); assert.equal(r.rows[0].j.title, 'Nový název'); assert.ok(r.rows[0].j.data.nodes.a);
+  assert.equal((await as(null, () => db.query(`select public.public_map('${'0'.repeat(64)}') j`))).rows[0].j, null);
+  assert.equal((await as(null, () => db.query(`select public.public_map('x'' or 1=1 --') j`))).rows[0].j, null);
+});
+await t('odkaz: anonym nečte tabulku odkazů ani mapy', async () => { await denied(as(null, () => db.query('select * from public.map_links'))); await denied(as(null, () => db.query('select * from public.maps'))); });
+await t('odkaz: jen vlastník zjistí aktuální odkaz', async () => {
+  assert.equal((await as(A, () => db.query(`select * from public.get_map_link('${mapA}')`))).rows[0].token, tok);
+  assert.equal((await as(C, () => db.query(`select * from public.get_map_link('${mapA}')`))).rows.length, 0);
+});
+await t('odkaz: výměna zneplatní starý, zrušení vypne náhled', async () => {
+  const t2 = (await as(A, () => db.query(`select public.create_map_link('${mapA}') t`))).rows[0].t; assert.notEqual(t2, tok);
+  assert.equal((await as(null, () => db.query(`select public.public_map('${tok}') j`))).rows[0].j, null);
+  await as(A, () => db.query(`select public.delete_map_link('${mapA}')`));
+  assert.equal((await as(null, () => db.query(`select public.public_map('${t2}') j`))).rows[0].j, null);
+});
+
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

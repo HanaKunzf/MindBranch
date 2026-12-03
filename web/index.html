@@ -184,6 +184,11 @@ body.at-home .brand{display:block}
 .peer{fill:none;stroke-width:2.5;stroke-dasharray:5 4}
 .shl{list-style:none;margin:8px 0 0;padding:0}.shl li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.shl .em{flex:1;overflow-wrap:anywhere}
 body.ro .ribbon .rb[data-need="1"]{opacity:.45}
+.view #bHome,.view #bAcct,.view #bShare,.view #bUndo,.view #bRedo,.view #save,.view #pres,.view .dock .ai,.view #props .row,.view #upHint,.view #pMarks,.view .tagbox input,.view #calHint{display:none!important}
+.view #props input,.view #props textarea,.view #props select{pointer-events:none;background:transparent}
+.view #title{pointer-events:none}
+#viewBar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;box-shadow:var(--shadow);font-size:14px;max-width:calc(100% - 20px)}
+#viewBar[hidden]{display:none}#viewBar small{color:var(--muted)}#viewBar a{color:var(--accent);font-weight:600}
 .card.req{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;background:var(--card)}
 .ag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ag li button{width:100%;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);border-radius:8px;background:transparent;padding:10px 12px;min-height:44px}
@@ -315,6 +320,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
 </div></div>
 <div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amAcc">Můj účet</button><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amOut">Odhlásit</button></div>
 <section id="vw" hidden aria-live="polite"></section>
+<div id="viewBar" hidden><b></b><small></small><a href="o-aplikaci.html" target="_blank" rel="noopener">Vytvořeno v MindBranch</a></div>
 <section id="home" hidden aria-label="Moje mapy"></section>
 <div class="menu" id="tagMenu" hidden role="menu" aria-label="Filtr podle štítku"></div>
 <div id="tagf" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/></svg>Filtr <b></b> · <span></span><button type="button" class="ib" id="tagfX" aria-label="Zrušit filtr">×</button></div>
@@ -394,6 +400,13 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <p class="st" id="shSt" role="status"></p>
   <ul class="shl" id="shList"></ul>
   <p class="hint">Sdílet jde jen s lidmi, kteří už mají účet v MindBranch. Změny se všem, kdo mají mapu otevřenou, ukazují živě.</p>
+  <div id="shLink" hidden>
+    <h3 style="margin:16px 0 6px">Veřejný odkaz pro náhled</h3>
+    <p class="hint" style="margin:0 0 8px">Kdo má odkaz, uvidí mapu i bez účtu – může ji přibližovat a otevírat karty, ale nic měnit. Soubory z příloh v náhledu nejsou, jen jejich názvy.</p>
+    <div class="row" id="shLinkOff"><button class="btn" type="button" id="shLinkMake">Vytvořit odkaz</button></div>
+    <div id="shLinkOn" hidden><div class="row"><input id="shLinkUrl" readonly style="flex:1;min-width:200px" aria-label="Odkaz na náhled"><button class="btn pri" type="button" id="shLinkCopy">Kopírovat</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn" type="button" id="shLinkNew">Vytvořit nový (starý přestane platit)</button><button class="btn" type="button" id="shLinkDel">Zrušit odkaz</button></div></div>
+  </div>
   <div class="row" style="margin-top:12px"><button class="btn" type="button" id="shLeave" hidden>Opustit mapu</button><button class="btn" type="button" data-close>Zavřít</button></div>
 </div></div>
 
@@ -1134,6 +1147,10 @@ function makeSupabaseBE(cfg){
     async saveMap(m){E(await sb.from('maps').upsert({id:m.id,owner_id:session.user.id,title:(m.title||'Bez názvu').slice(0,200),description:String(m.description||'').slice(0,500),icon:/^[a-z]{1,20}$/.test(m.icon||'')?m.icon:'map',layout:m.layout||'map',data:{root:m.root,nodes:m.nodes}}))},
     async updateMapMeta(id,{title,description,icon}){E(await sb.from('maps').update({title:String(title).slice(0,200),description:String(description||'').slice(0,500),icon:/^[a-z]{1,20}$/.test(icon)?icon:'map'}).eq('id',id))},
     async patchMap(id,up,del,meta){return E(await sb.rpc('apply_map_patch',{p_map:id,p_upserts:up,p_deletes:del,p_meta:meta}))},
+    async publicMap(t){await loadLib();const c=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});return E(await c.rpc('public_map',{p_token:t}))},
+    async getLink(id){const r=E(await sb.rpc('get_map_link',{p_map:id}))||[];return r[0]||null},
+    async createLink(id){return E(await sb.rpc('create_map_link',{p_map:id}))},
+    async deleteLink(id){E(await sb.rpc('delete_map_link',{p_map:id}))},
     async listShares(id){return E(await sb.rpc('list_map_shares',{p_map:id}))||[]},
     async share(id,email,role){return E(await sb.rpc('share_map',{p_map:id,p_email:email,p_role:role}))},
     async unshare(id,uid){E(await sb.rpc('unshare_map',{p_map:id,p_user:uid}))},
@@ -1172,7 +1189,7 @@ addEventListener('beforeunload',e=>{if(saving||saveT){e.preventDefault();e.retur
 let SAVED=null,SENT=null,LIVE=null,PEERS={},PEERSEL={},bcT=0,trT=0,liveDown=false;
 const isShared=()=>!!M&&((M.role&&M.role!=='owner')||M.shareCount>0);
 const RO=()=>!!M&&M.role==='viewer';
-const roBlock=()=>{if(RO()){say('Mapu máš sdílenou jen ke čtení.');return true}return false};
+const roBlock=()=>{if(RO()){say(document.body.classList.contains('view')?'Toto je náhled jen ke čtení.':'Mapu máš sdílenou jen ke čtení.');return true}return false};
 function snapNodes(){const o={},st=strip(M.nodes);for(const id in st)o[id]=JSON.stringify(st[id]);return{nodes:o,title:M.title,layout:M.layout||'map'}}
 function diffFrom(base){const cur=snapNodes(),up={},del=[],meta={};base=base||{nodes:{}};for(const id in cur.nodes)if(cur.nodes[id]!==base.nodes[id])up[id]=JSON.parse(cur.nodes[id]);
   for(const id in base.nodes)if(!(id in cur.nodes))del.push(id);if(cur.title!==base.title)meta.title=cur.title;if(cur.layout!==base.layout)meta.layout=cur.layout;
@@ -1190,7 +1207,7 @@ const meState=()=>({uid:ME.id,email:ME.email||'',sel:sel||null});
 function trackSel(){if(!LIVE)return;clearTimeout(trT);trT=setTimeout(()=>LIVE&&LIVE.track(meState()),250)}
 function renderPeers(){const el=$('#pres');if(!el)return;PEERSEL={};const list=Object.values(PEERS);el.innerHTML=list.map(x=>{const c=peerCol(x.uid||x.email||'?');if(x.sel)PEERSEL[x.sel]=c;const ini=(x.email||'?').slice(0,1).toUpperCase();return`<span class="av" style="background:${c}" title="${esc(x.email||'')}">${esc(ini)}</span>`}).join('');el.hidden=!list.length}
 function stopLive(){if(LIVE){LIVE.close();LIVE=null}PEERS={};renderPeers()}
-function startLive(){stopLive();if(!BE||!BE.live||!M||!isShared())return;const id=M.id;
+function startLive(){stopLive();if(!ME||!BE||!BE.live||!M||!isShared())return;const id=M.id;
   LIVE=BE.live(id,{patch:p=>{if(M&&M.id===id)applyRemote(p)},
     presence:st=>{if(!M||M.id!==id)return;PEERS={};for(const [k,arr] of Object.entries(st||{})){if(k===ME.id)continue;const x=arr&&arr[arr.length-1];if(x)PEERS[k]=x}renderPeers();renderStructure()},
     status:st=>{if(st==='SUBSCRIBED'){LIVE&&LIVE.track(meState());if(liveDown)resync();liveDown=false}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')liveDown=true}})}
@@ -1201,7 +1218,14 @@ function syncShareUI(){const b=$('#bShare');if(b)b.classList.toggle('on',isShare
 let shMap=null;
 async function openShare(id){const m=homeList.find(x=>x.id===id)||(M&&M.id===id?{id,title:M.title,role:M.role||'owner'}:null);if(!m)return;shMap={id,title:m.title,role:m.role||'owner'};
   $('#shMap').textContent=`„${m.title||'Bez názvu'}“`+(shMap.role!=='owner'?' – mapu s tebou sdílí vlastník.':'');$('#shForm').hidden=shMap.role!=='owner';$('#shLeave').hidden=shMap.role==='owner';st('#shSt','');$('#shEmail').value='';$('#shareSheet').hidden=false;renderShares()}
-async function renderShares(){const ul=$('#shList');ul.innerHTML='<li class="hint">Načítám…</li>';let l=[];try{l=await BE.listShares(shMap.id)}catch(e){ul.innerHTML='';st('#shSt',e?.message||'Seznam se nepodařilo načíst.','err');return}
+const linkUrl=t=>location.origin+location.pathname.replace(/[^/]*$/,'')+'#v='+t;
+async function renderLink(){const box=$('#shLink');box.hidden=shMap.role!=='owner'||!BE.getLink;if(box.hidden)return;let l=null;try{l=await BE.getLink(shMap.id)}catch(_){}
+  $('#shLinkOff').hidden=!!l;$('#shLinkOn').hidden=!l;if(l)$('#shLinkUrl').value=linkUrl(l.token)}
+async function makeLink(){try{if(M&&M.id===shMap.id&&saveT){clearTimeout(saveT);await flush()}const t=await BE.createLink(shMap.id);$('#shLinkUrl').value=linkUrl(t);$('#shLinkOff').hidden=true;$('#shLinkOn').hidden=false;st('#shSt','Odkaz je připravený. Kdo ho má, uvidí aktuální podobu mapy.','ok')}catch(e){st('#shSt',e?.message||'Odkaz se nepodařilo vytvořit.','err')}}
+$('#shLinkMake').onclick=makeLink;$('#shLinkNew').onclick=makeLink;
+$('#shLinkDel').onclick=async()=>{try{await BE.deleteLink(shMap.id);$('#shLinkOff').hidden=false;$('#shLinkOn').hidden=true;st('#shSt','Odkaz zrušen – náhled už nikdo neotevře.','ok')}catch(e){st('#shSt',e?.message||'Nepovedlo se.','err')}};
+$('#shLinkCopy').onclick=async()=>{const i=$('#shLinkUrl');try{await navigator.clipboard.writeText(i.value)}catch(_){i.select();document.execCommand&&document.execCommand('copy')}st('#shSt','Odkaz zkopírován.','ok')};
+async function renderShares(){renderLink();const ul=$('#shList');ul.innerHTML='<li class="hint">Načítám…</li>';let l=[];try{l=await BE.listShares(shMap.id)}catch(e){ul.innerHTML='';st('#shSt',e?.message||'Seznam se nepodařilo načíst.','err');return}
   ul.innerHTML='';const owner=shMap.role==='owner';for(const u of l){const li=document.createElement('li');const em=document.createElement('span');em.className='em';em.textContent=u.email+(u.user_id===ME.id?' (ty)':'');li.append(em);
     if(u.role==='owner'){const r=document.createElement('span');r.className='hint';r.textContent='vlastník';li.append(r)}
     else if(owner){const sel2=document.createElement('select');sel2.setAttribute('aria-label','Oprávnění '+u.email);sel2.innerHTML='<option value="editor">Může upravovat</option><option value="viewer">Jen čtení</option>';sel2.value=u.role;sel2.onchange=()=>doShare(u.email,sel2.value);
@@ -1454,7 +1478,14 @@ async function importFile(file){const ext=(file.name.split('.').pop()||'').toLow
 /* ---------- boot ---------- */
 renderRibbon();M=newMap();refresh(true);
 document.fonts&&document.fonts.ready.then(()=>refresh(true));
+const VIEWTOKEN=(location.hash.match(/^#v=([0-9a-f]{64})$/)||[])[1]||'';
+async function startView(){document.body.classList.add('view');$('#auth').hidden=true;tab='Zobrazení';document.querySelectorAll('.tab').forEach(x=>{x.hidden=x.dataset.tab!=='Zobrazení';x.setAttribute('aria-selected',x.dataset.tab==='Zobrazení')});renderRibbon();
+  let d=null;try{d=await BE.publicMap(VIEWTOKEN)}catch(_){}
+  if(!d||!d.data||!d.data.root){$('#viewBar').hidden=false;$('#viewBar b').textContent='Odkaz na náhled neplatí – vlastník ho mohl zrušit.';return}
+  openMap({id:'view',title:d.title,layout:d.layout||'map',root:d.data.root,nodes:d.data.nodes,role:'viewer'},false);document.title=(d.title||'Mapa')+' – náhled · MindBranch';
+  $('#viewBar').hidden=false;$('#viewBar b').textContent=d.title||'Mapa';$('#viewBar small').textContent='Náhled jen ke čtení · upraveno '+new Date(d.updated_at).toLocaleDateString('cs-CZ')}
 (async()=>{if(!BE){showAuth('config');return}
+  if(VIEWTOKEN){await startView();return}
   try{const u=await BE.init((ev)=>{if(ev==='PASSWORD_RECOVERY')showAuth('setpw');if(ev==='SIGNED_OUT'&&ME){ME=null;showAuth('login')}});
     if(u&&URLFLAG==='setpw'){showAuth('setpw');return}if(u)await startApp();else{showAuth('login');if(OAUTHERR)aMsg(OAUTHERR,true);BE.providers().then(p=>{$('#aOAuth').hidden=!p.google})}}
   catch(e){showAuth('login');aMsg(e?.message||'Aplikaci se nepodařilo spustit.',true)}})();

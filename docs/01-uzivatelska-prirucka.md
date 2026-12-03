@@ -132,6 +132,7 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 - **Sdílet** (ikona vpravo nahoře v otevřené mapě nebo ⋯ u dlaždice): zadej e-mail uživatele MindBranch a zvol *Může upravovat* nebo *Jen čtení*.
 - Kdo má mapu otevřenou, vidí změny ostatních hned. Nahoře jsou kolečka s iniciálami lidí online, téma, na kterém zrovna pracují, má čárkovaný rámeček.
 - Sdílené mapy uvidíš na úvodní stránce se štítkem „Sdílí …“. Přes ⋯ je můžeš opustit. Smazat je může jen vlastník.
+- **Veřejný odkaz pro náhled** (v dialogu Sdílet, jen vlastník): mapu uvidí kdokoli s odkazem, i bez účtu – jen ke čtení, bez souborů z příloh. Odkaz můžeš zrušit nebo vyměnit (starý pak přestane platit).
 - Krok zpět (Ctrl+Z) se po změně od kolegy vynuluje, aby se omylem nevrátila jeho práce.
 
 ## 9. Záloha účtu

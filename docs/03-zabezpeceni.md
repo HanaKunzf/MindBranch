@@ -72,6 +72,7 @@ Veřejná registrace je vypnutá (`enable_signup = false` a stejné nastavení v
 - Sdílet lze jen s existujícími aktivními uživateli; o přístupu rozhoduje funkce `map_role()` (vlastník / editor / čtenář) použitá v pravidlech RLS.
 - Čtenář mapu jen čte; zápis jde výhradně přes `apply_map_patch()`, která roli ověří. Smazat mapu a sdílet ji může jen vlastník.
 - Živé změny a přítomnost běží přes soukromé kanály Supabase Realtime `map:<id>`; pravidla na `realtime.messages` pustí do kanálu jen lidi s přístupem a vysílat změny jen vlastníka a editory.
+- Veřejný náhled: 256bitový token v části URL za `#` (neodchází na server Netlify ani do logů). Funkce `public_map()` (jediná dostupná nepřihlášeným) vrátí podle tokenu jen název, rozvržení a obsah mapy; soubory příloh nezpřístupní. Zrušením nebo výměnou odkazu náhled okamžitě přestane fungovat.
 - Přílohy sdílené mapy čtou všichni s přístupem (podepsané odkazy na 1 hodinu); nahrávat může každý jen do své složky.
 
 ### 3.2 Přihlášení a relace
