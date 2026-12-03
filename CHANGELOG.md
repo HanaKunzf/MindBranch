@@ -1,5 +1,10 @@
 # Historie verzí
 
+## v1.5.0 – 3. 12. 2026
+- Nepřihlášený návštěvník uvidí na `mindbranch.cz` nejdřív stránku O aplikaci; přihlášený jde rovnou do aplikace. Odkazy z e-mailů a z Googlu fungují beze změny.
+- Klik na téma v mapě rovnou otevře kartu vpravo (na počítači a tabletu; na telefonu dál přes Domů → Karta).
+- `robots.txt`.
+
 ## v1.4.0 – 3. 12. 2026
 - Veřejná stránka „O aplikaci“ (`o-aplikaci.html`) a Zásady ochrany osobních údajů (`soukromi.html`) – podklad pro vlastní doménu a ověření u Googlu.
 - Odkazy na obě stránky z přihlášení a z Nápovědy.

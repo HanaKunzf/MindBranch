@@ -463,6 +463,8 @@ body.at-home .brand{display:block}
 
 <script>
 {
+/* nepřihlášený návštěvník bez odkazu z e-mailu / Googlu → úvodní stránka o aplikaci */
+if(!window.__MM_BACKEND&&window.MINDMAPA_CONFIG&&window.MINDMAPA_CONFIG.supabaseUrl&&!location.search&&!location.hash){let has=false;try{has=Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(_){has=true}if(!has){location.replace('o-aplikaci.html')}}
 const PAL=['#2f6fd0','#f08a24','#3aa655','#8b5cc7','#d9433b','#1f9bb5','#d6497f','#9a8f2a'];
 const PRI=['#d9433b','#f08a24','#2f6fd0'];
 const FONT='"Segoe UI", Figtree, system-ui, sans-serif';
@@ -614,7 +616,7 @@ function fit(){const B=bounds(),W=innerWidth,top=topH()+10,bot=innerHeight-$('.d
   let k=Math.max(.25,Math.min(1.2,(W-30)/(B.c-B.a),H/(B.d-B.b)));const small=W<700&&k<.6;if(small)k=.6;const cx=small?0:(B.a+B.c)/2,cy=small?0:(B.b+B.d)/2;view.k=k;view.x=W/2-cx*k;view.y=top+H/2-cy*k;setView()}
 function zoom(f){const cx=innerWidth/2,cy=innerHeight/2,r=svg.getBoundingClientRect(),k=Math.max(.2,Math.min(3,view.k*f)),wx=(cx-r.left-view.x)/view.k,wy=(cy-r.top-view.y)/view.k;view.k=k;view.x=cx-r.left-wx*k;view.y=cy-r.top-wy*k;setView()}
 function ensureVisible(id){const t=T[id];if(!t)return;const n=M.nodes[id],p=toScreen(t.x,t.y),mx=n.w*view.k/2+20,top=topH()+30,bot=$('.dock').getBoundingClientRect().top-30;
-  let dx=0,dy=0;if(p.x-mx<0)dx=mx-p.x;if(p.x+mx>innerWidth)dx=innerWidth-mx-p.x;if(p.y<top)dy=top-p.y;if(p.y>bot)dy=bot-p.y;if(dx||dy){view.x+=dx;view.y+=dy;setView()}}
+  let dx=0,dy=0;if(p.x-mx<0)dx=mx-p.x;const pr=$('#props'),R=(!pr.hidden&&innerWidth>700)?pr.getBoundingClientRect().left-10:innerWidth;if(p.x+mx>R)dx=R-mx-p.x;if(p.y<top)dy=top-p.y;if(p.y>bot)dy=bot-p.y;if(dx||dy){view.x+=dx;view.y+=dy;setView()}}
 
 /* ---------- history + mutations ---------- */
 const KEYS=['side','color','collapsed','priority','progress','desc','files','open','due','time','dur','remind','who','gcal'];
@@ -628,7 +630,7 @@ function doRedo(){if(!redo.length)return;undo.push(snap());restore(redo.pop())}
 function removeNode(id){const n=M.nodes[id];if(!n||!n.parent)return;const P=M.nodes[n.parent];P.children=P.children.filter(c=>c!==id);const kill=x=>{for(const c of M.nodes[x].children)kill(c);delete M.nodes[x]};kill(id)}
 function moveNode(id,np,idx){const n=M.nodes[id];if(!n||!n.parent||isDesc(np,id))return false;const P=M.nodes[n.parent];P.children=P.children.filter(c=>c!==id);
   const Q=M.nodes[np];n.parent=np;if(idx==null||idx<0||idx>Q.children.length)Q.children.push(id);else Q.children.splice(idx,0,id);if(np===M.root)n.side=sideFor();else delete n.side;Q.collapsed=false;return true}
-function select(id){sel=id;renderStructure();syncUI()}
+function select(id){sel=id;const auto=id&&innerWidth>700;if(auto)propsOpen=true;renderStructure();syncUI();if(auto)ensureVisible(id)}
 function addChild(id=sel){if(!id)return;let nid;commit(()=>{nid=addNode(id,'Nové téma')});sel=nid;renderStructure();ensureVisible(nid);startEdit(nid,true)}
 function addSib(id=sel){if(!id)return;const n=M.nodes[id];if(!n.parent)return addChild(id);const P=M.nodes[n.parent];let nid;
   commit(()=>{nid=addNode(n.parent,'Nové téma',P.children.indexOf(id)+1);if(n.side)M.nodes[nid].side=n.side});sel=nid;renderStructure();ensureVisible(nid);startEdit(nid,true)}
@@ -1071,7 +1073,7 @@ $('#aGoogle').onclick=async()=>{aMsg('Přesměrovávám na Google…');try{await
 $('#aForgot').onclick=async()=>{const em=$('#aEmail').value.trim();if(!em){aMsg('Vyplň e-mail.',true);return}try{await BE.reset(em);aMsg('Odkaz pro nastavení hesla je na cestě do e-mailu.')}catch(err){aMsg(err?.message||'Odeslání se nepovedlo.',true)}};
 $('#fSetPw').addEventListener('submit',async e=>{e.preventDefault();const a=$('#aPw1').value,b=$('#aPw2').value;if(a.length<10){aMsg('Heslo musí mít aspoň 10 znaků.',true);return}if(a!==b){aMsg('Hesla se neshodují.',true);return}
   try{await BE.setPassword(a);history.replaceState(null,'',location.pathname);aMsg('');await startApp()}catch(err){aMsg(err?.message||'Heslo se nepodařilo uložit.',true)}});
-async function startApp(){PROFILE=await BE.getProfile();if(PROFILE.disabled){await BE.signOut();showAuth('login');aMsg('Účet je zablokovaný.',true);return}
+async function startApp(){if(location.search==='?prihlaseni')history.replaceState(null,'',location.pathname);PROFILE=await BE.getProfile();if(PROFILE.disabled){await BE.signOut();showAuth('login');aMsg('Účet je zablokovaný.',true);return}
   ME={id:PROFILE.id,email:PROFILE.email};$('#auth').hidden=true;$('#amWho').textContent=PROFILE.email||'';$('#amAdm').hidden=PROFILE.role!=='admin';
   await loadAiSettings();const l=await listMaps();let last=null;try{last=localStorage.getItem('mm.last')}catch(_){}
   if(!l.length){sampleMap();openMap(M,true);await flush()}

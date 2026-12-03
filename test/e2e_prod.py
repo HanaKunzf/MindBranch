@@ -77,6 +77,23 @@ with sync_playwright() as p:
     check('bez config.js: srozumitelná hláška', pg.locator('#auth').is_visible() and 'config.js' in pg.inner_text('#aSub'))
     ctx.close()
 
+    # ---- úvodní stránka pro nepřihlášené ----
+    def cfg_page(url):
+        ctx = b.new_context(viewport={'width': 1280, 'height': 800})
+        ctx.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body='window.MINDMAPA_CONFIG={supabaseUrl:"https://x.supabase.co",supabaseAnonKey:"sb_publishable_test1234567890"};'))
+        ctx.route('**/cdn.jsdelivr.net/**', lambda r: r.abort())
+        pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(1200); return ctx, pg
+    ctx, pg = cfg_page(URL)
+    check('nepřihlášený na / -> stránka O aplikaci', pg.url.endswith('o-aplikaci.html') and 'samy uspořádají' in pg.inner_text('h1'))
+    check('tlačítko Přihlásit se míří na ?prihlaseni', pg.get_attribute('header .btn', 'href') == './?prihlaseni')
+    ctx.close()
+    ctx, pg = cfg_page(URL + '?prihlaseni')
+    check('s ?prihlaseni se ukáže přihlášení', 'index.html' in pg.url and pg.locator('#auth').is_visible())
+    ctx.close()
+    ctx, pg = cfg_page(URL + '#access_token=x&type=invite')
+    check('odkaz z pozvánky se nepřesměruje', 'index.html' in pg.url)
+    ctx.close()
+
     # ---- přihlášení ----
     ctx, pg, errs = page_with(b, logged=False)
     check('nepřihlášený vidí přihlášení', pg.locator('#fLogin').is_visible())
@@ -101,6 +118,9 @@ with sync_playwright() as p:
     pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
     cid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
     box = pg.locator(f'.n[data-id="{cid}"] rect.b').bounding_box(); pg.mouse.click(box['x'] + 20, box['y'] + 10); pg.wait_for_timeout(300)
+    check('klik na téma rovnou otevře kartu vpravo', pg.locator('#props').is_visible() and pg.input_value('#pName') == '1 · Základy')
+    check('mapa se posune, aby téma nebylo pod kartou', pg.evaluate("(()=>{const r=document.querySelector('.n[data-id=\"'+Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id+'\"]').getBoundingClientRect();return r.right<=document.getElementById('props').getBoundingClientRect().left})()"))
+    pg.screenshot(path=f'{OUT}/p2_card_on_click.png')
     pg.keyboard.press('Tab'); pg.keyboard.press('Control+a'); pg.keyboard.type('Nový cíl'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1400)
     check('automatické ukládání po změně', len(calls(pg, 'saveMap')) > n0 and pg.inner_text('#save') == 'Uloženo')
     # bez klíče
