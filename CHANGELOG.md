@@ -1,5 +1,8 @@
 # Historie verzí
 
+## v1.2.1 – 3. 12. 2026
+- Oprava: ochrana `invite_only` blokovala i samotné pozvánky (Supabase doplní `invited_at` až po vložení uživatele). Kontrola teď běží až na konci transakce.
+
 ## v1.2.0 – 3. 12. 2026
 - Přihlášení přes Google („Pokračovat přes Google“). Tlačítko se zobrazí jen tehdy, když je Google zapnutý v Supabase.
 - Přístup zůstává jen na pozvánku: Google se připojí k pozvanému účtu se stejným e-mailem, účet bez pozvánky dostane srozumitelnou hlášku.
