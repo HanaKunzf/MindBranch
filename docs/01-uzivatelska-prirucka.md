@@ -63,7 +63,7 @@ Kliknutím na téma se na počítači vpravo otevře jeho karta (na telefonu př
 - **Značky:** priorita a průběh (viz kapitola 4).
 - **Štítky:** napiš štítek a stiskni `Enter` (víc najednou oddělíš čárkou). Aplikace našeptává štítky, které už v mapě jsou; odebereš je křížkem nebo `Backspace`. V mapě se štítky zobrazí jako `#štítek`.
 - **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory vidíš ty a lidé, se kterými mapu sdílíš.
-- **Termín:** datum, čas (nepovinný), délka, kdo zodpovídá. Po termínu se datum zbarví červeně.
+- **Termín a trvání:** *Začátek* a *Konec / termín* (obojí nepovinné), čas (nepovinný), délka, kdo zodpovídá. Po termínu se datum zbarví červeně. Úkol se začátkem i koncem se v Ganttu a na časové ose ukáže jako pruh, jen s koncem jako milník ◆.
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
 - **Upozornění** si nastavíš v kalendáři (použije se jeho výchozí). Aplikace sama e-maily ani notifikace neposílá.
 
@@ -73,6 +73,8 @@ Karta **Zobrazení**:
 
 - **Mapa:** klasický pohled.
 - **Osnova:** celá mapa jako odrážkový seznam. Klik otevře kartu.
+- **Gantt:** úkoly jako pruhy od začátku do konce, milníky ◆ (jen termín), nadřazené větve s čárou přes rozsah svých podúkolů, výplň pruhu = průběh, červená čára = dnes. Měřítko Den / Týden / Měsíc, tlačítko Dnes, volba *I témata bez termínu*. Přetažením pruhu posuneš začátek i konec, tažením za levý/pravý okraj změníš jen začátek nebo konec (na dotykovém displeji jen za okraje). Klik na název nebo pruh otevře kartu.
+- **Časová osa:** jeden řádek pro každou hlavní větev, úkoly a milníky v ní seřazené podle data (překrývající se pod sebou). Hodí se jako přehled fází projektu; ovládá se stejně jako Gantt.
 - **Kalendář:** témata s termínem po dnech. Přetažením změníš datum, dole jsou témata bez termínu (přetáhni je do dne). Na telefonu se kalendář zobrazí jako seznam dní.
 - **Priority:** nástěnka podle priority. Přetažením prioritu změníš.
 - **Stav úkolů:** nástěnka Bez stavu / K udělání / Rozpracováno / Hotovo.

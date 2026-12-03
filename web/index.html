@@ -522,7 +522,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <tr><td>kolečko myši / dva prsty</td><td>zoom; tažením plochy posun</td></tr></table>
     <p>Na Macu místo <kbd>Ctrl</kbd> používej <kbd>⌘</kbd>. Rozvržení (mapa, vpravo, organigram) a barvy větví najdeš na kartě <b>Návrh</b>, úrovně a lupu na kartě <b>Zobrazení</b>.</p></div></details>
   <details><summary>Karta tématu: text, štítky, přílohy, termíny</summary><div><ul>
-    <li>Karta se otevře kliknutím na téma (na telefonu přes <b>Domů → Karta</b>). Obsahuje název, doplňující text, značky, štítky, přílohy, termín a kdo zodpovídá.</li>
+    <li>Karta se otevře kliknutím na téma (na telefonu přes <b>Domů → Karta</b>). Obsahuje název, doplňující text, značky, štítky, přílohy, začátek a konec / termín (obojí nepovinné) a kdo zodpovídá.</li>
     <li>V mapě je text sbalený. Šipkou u tématu ho rozbalíš.</li>
     <li><b>Štítky:</b> napiš štítek a stiskni <kbd>Enter</kbd> nebo čárku. Aplikace našeptává štítky, které už v mapě máš. Odebereš je křížkem.</li>
     <li><b>Přílohy:</b> soubor do 50 MB nebo odkaz (OneDrive, Google Disk). Soubory vidíš ty a lidé, se kterými mapu sdílíš.</li>
@@ -533,6 +533,8 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <li><kbd>Esc</kbd> nebo klik do prázdna výběr zruší.</li></ul></div></details>
   <details><summary>Zobrazení a filtr štítků</summary><div><ul>
     <li><b>Osnova</b> – celá mapa jako seznam. <b>Kalendář</b> – témata s termínem, přetažením změníš datum, dole jsou témata bez termínu.</li>
+    <li><b>Gantt</b> – úkoly jako pruhy od začátku do konce, milníky ◆ (jen termín), nadřazené větve s čárou přes své podúkoly, výplň = průběh, červená čára = dnes. Měřítko Den / Týden / Měsíc. Přetažením pruhu posuneš celý úkol, tažením za okraj změníš začátek nebo konec.</li>
+    <li><b>Časová osa</b> – řádek pro každou hlavní větev, úkoly seřazené podle data. Hodí se jako přehled fází projektu.</li>
     <li><b>Priority</b> a <b>Stav úkolů</b> – nástěnky, přetažením změníš prioritu nebo stav. Na telefonu táhni za úchyt ⋮⋮.</li>
     <li><b>Matice</b> (Eisenhower) – důležité = priorita 1–2, naléhavé = termín do 7 dnů.</li>
     <li><b>Filtr podle štítku:</b> klikni na štítek v kartě nebo zvol <b>Zobrazení → Štítek</b>. Témata se štítkem se zvýrazní, ostatní ztlumí; v kalendáři a na nástěnkách se skryjí. Filtr zrušíš křížkem nahoře.</li></ul></div></details>
@@ -1007,7 +1009,7 @@ const isEmpty=()=>M.nodes[M.root].children.length===0;
 /* ---------- AI ---------- */
 function say(t,err){const m=$('#msg');m.textContent=t||'';m.classList.toggle('err',!!err);clearTimeout(say.t);if(t&&!aiBusy)say.t=setTimeout(()=>m.textContent='',8000)}
 function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('AI nevrátila platná data.');return JSON.parse(t.slice(a,b+1))}
-function outline(){let s='';const w=(id,d)=>{const n=M.nodes[id];s+='  '.repeat(d)+`- [${id}] ${n.text}${n.priority?` (P${n.priority})`:''}${n.progress!=null?` (${n.progress}%)`:''}${n.desc?` (text: ${n.desc.slice(0,80).replace(/\n/g,' ')})`:''}${n.due?` (due ${n.due}${n.time?' '+n.time:''})`:''}\n`;for(const c of n.children)w(c,d+1)};w(M.root,0);return s}
+function outline(){let s='';const w=(id,d)=>{const n=M.nodes[id];s+='  '.repeat(d)+`- [${id}] ${n.text}${n.priority?` (P${n.priority})`:''}${n.progress!=null?` (${n.progress}%)`:''}${n.desc?` (text: ${n.desc.slice(0,80).replace(/\n/g,' ')})`:''}${n.start?` (start ${n.start})`:''}${n.due?` (due ${n.due}${n.time?' '+n.time:''})`:''}\n`;for(const c of n.children)w(c,d+1)};w(M.root,0);return s}
 async function ask(prompt,label){if(!sample||aiBusy)return null;const ctl=new AbortController();aiBusy=ctl;$('#aiForm').classList.add('busy');say(label||'AI přemýšlí…');syncUI();
   try{const r=await sample(prompt,{signal:ctl.signal,modelTier:'default'});return parseJSON(r.text)}
   catch(e){if(e?.code==='not_granted'){sample=null;say('AI nebyla povolena.',true)}else if(e?.code==='rate_limited')say('AI je teď vytížená, zkus to za chvíli.',true);else say((e&&e.message)||'AI se nepodařilo zavolat.',true);return null}
@@ -1021,7 +1023,7 @@ async function aiExpand(id){if(!id||!M.nodes[id])return;const path=[];let n=M.no
   const j=await ask(`Mind map. Path from the central topic to the selected topic: ${path.join(' > ')}.\nExisting subtopics of "${M.nodes[id].text}": ${JSON.stringify(ex)}.\nSuggest 4–6 new, distinct, practical subtopics for "${M.nodes[id].text}" that do not repeat existing ones. Return JSON: {"items":["..."]}. ${RULES}`,'AI hledá nápady…');
   if(!j||!Array.isArray(j.items)||!M.nodes[id])return;const added=[];commit(()=>{for(const t of j.items.slice(0,8))if(t)added.push(addNode(id,String(t).slice(0,120)))});
   if(added.length){ensureVisible(added[added.length-1]);say(`Přidáno ${added.length} nápadů.`)}}
-async function aiOps(instr){const j=await ask(`You are editing a mind map (MindManager-style: topics can have priority 1–3, task progress 0–100 %, a longer supplementary text, a date YYYY-MM-DD with optional time HH:MM and a person responsible). Current map as an outline, ids in brackets:\n${outline()}\n${sel?`Selected topic: [${sel}] ${M.nodes[sel].text}\n`:''}Request: "${instr}"\n\nReturn JSON: {"message":"one short sentence to the user","ops":[...]}\nAllowed ops:\n{"op":"add","ref":"a1","parent":"<id or earlier ref>","text":"..."}\n{"op":"rename","id":"<id>","text":"..."}\n{"op":"delete","id":"<id>"}\n{"op":"move","id":"<id or ref>","parent":"<id or ref>"}\n{"op":"mark","id":"<id or ref>","priority":1,"progress":50,"text_more":"longer supplementary text","due":"2027-01-31","time":"09:00","who":"..."} (any subset; priority 0 or progress -1 removes)\nUse only ids that exist. Never delete the central topic. If the request is a question, answer in "message" and return no ops. ${RULES}`);
+async function aiOps(instr){const j=await ask(`You are editing a mind map (MindManager-style: topics can have priority 1–3, task progress 0–100 %, a longer supplementary text, a due/end date YYYY-MM-DD with optional time HH:MM, an optional start date YYYY-MM-DD for project schedules (Gantt) and a person responsible). Current map as an outline, ids in brackets:\n${outline()}\n${sel?`Selected topic: [${sel}] ${M.nodes[sel].text}\n`:''}Request: "${instr}"\n\nReturn JSON: {"message":"one short sentence to the user","ops":[...]}\nAllowed ops:\n{"op":"add","ref":"a1","parent":"<id or earlier ref>","text":"..."}\n{"op":"rename","id":"<id>","text":"..."}\n{"op":"delete","id":"<id>"}\n{"op":"move","id":"<id or ref>","parent":"<id or ref>"}\n{"op":"mark","id":"<id or ref>","priority":1,"progress":50,"text_more":"longer supplementary text","start":"2027-01-10","due":"2027-01-31","time":"09:00","who":"..."} (any subset; priority 0 or progress -1 removes)\nUse only ids that exist. Never delete the central topic. If the request is a question, answer in "message" and return no ops. ${RULES}`);
   if(!j)return;const ops=Array.isArray(j.ops)?j.ops:[];let cnt=0,first=null;
   if(ops.length)commit(()=>{const refs={},rid=x=>refs[x]||x;
     for(const o of ops.slice(0,100)){try{const id=rid(o.id);
@@ -1032,7 +1034,7 @@ async function aiOps(instr){const j=await ask(`You are editing a mind map (MindM
       else if(o.op==='mark'&&M.nodes[id]){const n=M.nodes[id];
         if(o.priority!=null){const p=+o.priority;if(p>=1&&p<=3)n.priority=p;else delete n.priority}
         if(o.progress!=null){const p=+o.progress;if(p>=0&&p<=100)n.progress=Math.round(p/25)*25;else delete n.progress}
-        const more=typeof o.text_more==='string'?o.text_more:typeof o.note==='string'?o.note:null;if(more!=null)n.desc=more.slice(0,4000);if(typeof o.time==='string'&&/^\d{2}:\d{2}$/.test(o.time))n.time=o.time;if(typeof o.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.due))n.due=o.due;if(typeof o.who==='string')n.who=o.who.slice(0,40);cnt++}}catch(_){}}});
+        const more=typeof o.text_more==='string'?o.text_more:typeof o.note==='string'?o.note:null;if(more!=null)n.desc=more.slice(0,4000);if(typeof o.time==='string'&&/^\d{2}:\d{2}$/.test(o.time))n.time=o.time;if(typeof o.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.due))n.due=o.due;if(typeof o.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.start))n.start=o.start;if(typeof o.who==='string')n.who=o.who.slice(0,40);cnt++}}catch(_){}}});
   if(first)ensureVisible(first);say((j.message?String(j.message):'Hotovo.')+(cnt?` (${cnt} změn)`:''))}
 $('#aiForm').addEventListener('submit',e=>{e.preventDefault();if(!sample){if(ME)openSettings();return}const v=$('#prompt').value.trim();if(!v)return;$('#prompt').value='';$('#prompt').blur();isEmpty()?aiGenerate(v):aiOps(v)});
 

@@ -1,0 +1,252 @@
+# 3. Frontend
+
+[← Rozcestník](../04-vyvojova-dokumentace.md)
+
+Celá aplikace je v [`web/index.html`](../../web/index.html): `<style>` (design tokeny a komponenty), HTML kostra (hlavička, pás karet, plátno SVG, karta tématu, dialogy `.sheet`) a **jeden `<script>`**. Neexistuje build krok ani moduly – kód je rozdělený komentářovými sekcemi.
+
+## 3.1 Mapa souboru
+
+Pořadí sekcí ve skriptu (vyhledej `/* ---------- název`):
+
+| Sekce | Obsah |
+|---|---|
+| *(začátek skriptu)* | přesměrování nepřihlášených na `o-aplikaci.html`, pomocné funkce (`$`, `esc`, `uid`, `mid`), ikony `I` a `ic()` |
+| `state` | globální stav (`M`, `sel`, `T`, `view`, `undo/redo`), `newMap`, `addNode`, `sampleMap` (ukázková mapa), barvy větví |
+| `measure + layout` | měření textu (canvas), styly úrovní `ST`, rozvržení `layout()` – mapa do stran, vpravo, organigram |
+| `render` | vykreslení SVG (`renderStructure`), spojnice, značky, štítky, karty v mapě, animace (`animate`) |
+| `view` | posun a zoom plátna, `fit()`, `ensureVisible()` |
+| `history + mutations` | `KEYS`, `strip()`, `snap()/restore()`, `commit()`, `changed()`, přidání/přesun/mazání uzlů, výběr (`select`, `togglePick`, `MULTI`) |
+| `inline edit` | editace názvu přímo v mapě (`startEdit`, `endEdit`) |
+| `pointer` | klik, dvojklik, přetahování uzlů a plátna, pinch zoom |
+| `keyboard` | klávesové zkratky mapy |
+| `ribbon` | definice pásu karet `RIB`, `renderRibbon`, stav tlačítek `isOn` |
+| `topic card pane` | karta `#props` (`syncProps`, ukládání polí `saveField`, přílohy, odkazy) |
+| `štítky` | štítky v kartě, filtr podle štítku (`TAGF`, `tagDim`, `#tagMenu`) |
+| `calendar` | `calTimes`, odkazy do Google / Outlook kalendáře |
+| `agenda` | přehled termínů |
+| `AI` | `say()`, `ask()`, generování mapy, nápady, operace nad mapou (`aiOps`) |
+| `úvodní stránka` | dlaždice map (`showHome`, `renderHome`), ikony `MICONS`, menu dlaždice, průvodce „Jak začít“ |
+| `views` | zobrazení Osnova, Kalendář, Priority, Stav úkolů, Matice, společné přetahování (`vd`) |
+| `Gantt a časová osa` | `spans()`, `vGantt()`, `vTimeline()`, měřítko, přetahování pruhů (`gd`) |
+| `backend (Supabase)` | `makeSupabaseBE(cfg)` – jediné místo, které zná Supabase |
+| `saving` | `pack()`, `scheduleSave()`, `flush()` |
+| `sdílení a živá spolupráce` | `isShared`, `RO`, `diffFrom`, `applyRemote`, Realtime, dialog Sdílet, veřejný odkaz, `openMap` |
+| `auth` | přihlašovací obrazovka, nastavení hesla, Můj účet, `startApp()` |
+| `AI settings` | Nastavení AI, ceny pro odhad `PRICE_DEF`, přehled spotřeby |
+| `admin` | Uživatelé a pozvánky, žádosti o pozvánku |
+| `audio/video → mapa` | odhad nákladů, přepis, vytvoření mapy |
+| `záloha a obnova účtu` | ZIP export a import |
+| `.ics` | export události |
+| `import` | MindManager, XMind, FreeMind, OPML, Markdown / text, JSON |
+| `boot` | inicializace, veřejný náhled `startView()`, `window.__mm` (pro testy) |
+
+## 3.2 Globální stav
+
+| Proměnná | Význam |
+|---|---|
+| `M` | otevřená mapa `{id, title, description, icon, root, layout, nodes, role, shareCount, updated}` |
+| `sel` | ID vybraného tématu; `MULTI` = `Set` při výběru více, `PICK` = režim „Vybrat více“ (dotyk) |
+| `T` | vypočtené pozice uzlů `{x, y, dir}`; `cur` = aktuální animované pozice |
+| `view` | posun a zoom plátna `{x, y, k}` |
+| `undo`, `redo` | pole JSON snapshotů (max. 100) |
+| `VIEW` | aktivní zobrazení (`map`, `outline`, `cal`, `gantt`, `timeline`, `prio`, `board`, `matrix`) |
+| `TAGF` | aktivní filtr štítku |
+| `HOME`, `homeList` | úvodní stránka zobrazena / seznam map |
+| `ME`, `PROFILE`, `AIS` | přihlášený uživatel, profil (role, prefs), metadata nastavení AI |
+| `SAVED`, `SENT`, `LIVE`, `PEERS` | stav uložení a vysílání sdílené mapy, Realtime kanál, lidé online |
+| `TL` | nastavení Ganttu / časové osy `{scale, all, sx}` |
+
+`localStorage`: `mm.view` (poslední zobrazení), `mm.tlScale` (měřítko Ganttu), `mm.last` (poslední mapa), klíč relace Supabase `sb-<ref>-auth-token`. Uživatelské preference (ceny AI, skrytý průvodce) jsou v `profiles.prefs` (`prices`, `onboardDone`).
+
+## 3.3 Životní cyklus
+
+```
+boot → BE.init() → (bez relace) showAuth → přihlášení → startApp()
+startApp → getProfile → loadAiSettings → listMaps → [nový účet: sampleMap + flush] → showHome
+dlaždice → openMapById → BE.loadMap → openMap(m) → refresh(true) + fit() [+ startLive při sdílení]
+úprava → commit(fn) → changed() → refresh() + scheduleSave() + scheduleBroadcast()
+```
+
+`refresh()` = `measureAll()` → `layout()` → `animate()` → `syncUI()` (+ `renderView()` mimo mapu).
+
+## 3.4 Datový model mapy
+
+Mapa se ukládá jako `maps.data = {root, nodes}`; ostatní metadata jsou sloupce tabulky (`title`, `description`, `icon`, `layout`).
+
+```json
+{ "root": "r1", "nodes": {
+  "r1": { "id": "r1", "text": "Projekt", "parent": null, "children": ["a1"] },
+  "a1": { "id": "a1", "text": "Fáze 1", "parent": "r1", "children": [], "side": "r",
+          "priority": 1, "progress": 50, "start": "2027-01-10", "due": "2027-01-31",
+          "time": "09:00", "dur": 60, "who": "Hana", "tags": ["EHS"], "desc": "…",
+          "files": [{ "kind": "file", "path": "<uid>/<mapa>/ab12cd34-smlouva.pdf", "name": "Smlouva.pdf", "type": "application/pdf", "size": 12345 },
+                    { "kind": "link", "url": "https://…", "name": "Disk" }],
+          "open": true, "collapsed": false, "color": "#2f6fd0" } } }
+```
+
+| Pole | Typ | Význam |
+|---|---|---|
+| `id`, `text`, `parent`, `children` | povinné | struktura stromu (ploché uložení) |
+| `side` | `'l'` / `'r'` | strana hlavní větve v rozvržení Mapa |
+| `color` | hex | vlastní barva větve (jinak paleta `PAL` podle pořadí) |
+| `collapsed` | bool | sbalená větev |
+| `open` | bool | karta rozbalená přímo v mapě |
+| `priority` | 1–3 | značka priority |
+| `progress` | 0 / 50 / 100 (AI zaokrouhluje na 25) | průběh úkolu |
+| `desc` | text | doplňující text (max ~4 000 znaků z AI) |
+| `files` | pole | přílohy (`kind: file` s cestou ve Storage, nebo `kind: link`) |
+| `start` | `YYYY-MM-DD` | začátek úkolu (Gantt, časová osa, vícedenní událost v kalendáři) |
+| `due` | `YYYY-MM-DD` | konec / termín |
+| `time`, `dur` | `HH:MM`, minuty | čas a délka události (jen s `due`) |
+| `who` | text | zodpovědná osoba |
+| `tags` | pole řetězců (max. 10, á 30 znaků) | štítky |
+| `remind`, `gcal` | – | **zastaralé**, ponechané kvůli starým datům (připomínky byly zrušeny; `gcal` se při přesunu termínu maže) |
+| `_…` | – | runtime hodnoty z měření (`_l`, `_w`, …), **neukládají se** |
+
+**Ukládá se jen to, co je v `KEYS`** – `strip()` vybere `id/text/parent/children` + klíče z `KEYS`, prázdné hodnoty vynechá. Štítky normalizuje na řetězce (`tagStr`); `fixTags()` při otevření mapy opraví případná starší poškozená data.
+
+## 3.5 Vykreslování mapy
+
+1. **Měření** (`measure(id)`): typ tvaru podle hloubky (`root` / `box` / `line`, v organigramu vždy `box`), zalomení textu na canvasu (`wrapText`), šířka značek a ikon, výška včetně rozbalené karty (`CW = 320` px).
+2. **Rozvržení** (`layout()`): `stack()` skládá podstromy svisle podle jejich výšky `shOf()`, v rozvržení Mapa rozdělí hlavní větve na stranu `l`/`r`; organigram (`orgPlace`) skládá vodorovně podle `swOf()`. Výsledek je v `T`.
+3. **Kreslení** (`renderStructure`): SVG skupiny `#edges` (Bézierovy křivky) a `#nodes` (obdélníky, text, značky, meta řádek s termínem a štítky, ikona karty). Peer výběr (`PEERSEL`) = čárkovaný rámeček.
+4. **Animace** (`animate`): interpolace z `cur` do `T` (vypnuto při `instant`).
+
+Plátno se ovládá tažením, kolečkem a pinch zoomem; `fit()` vycentruje celou mapu, `ensureVisible(id)` posune mapu tak, aby téma nebylo pod kartou.
+
+## 3.6 Úpravy, historie, práva
+
+- `commit(fn)`: když je mapa jen ke čtení (`RO()` = role `viewer` nebo veřejný náhled), zobrazí hlášku a nic neprovede. Jinak uloží snapshot do `undo`, provede `fn`, zavolá `changed()`.
+- `snap()` = `JSON.stringify` titulku, rozvržení a `strip(nodes)`; `restore()` vrací stav pro undo/redo.
+- Po vzdálené změně ve sdílené mapě se `undo/redo` maže (`applyRemote`), aby uživatel omylem nevrátil práci kolegy.
+- Hromadné operace (značky, štítky) pracují s `targets()` = `MULTI` nebo `sel`.
+
+## 3.7 Pás karet (`RIB`)
+
+`RIB` je objekt `{'Karta': [[název skupiny, [[ikona, popisek, akce, potřebuje výběr (1/0), klíč stavu]]]]}`. `renderRibbon()` z něj generuje tlačítka; `isOn(klíč)` určuje zvýraznění (`v:<view>` pro zobrazení, `map/right/org` pro rozvržení, `tagf`, `pick`). Novou akci přidáš řádkem v `RIB` a případně ikonou v `I`.
+
+## 3.8 Zobrazení
+
+Všechna zobrazení renderuje `renderView()` do `#vw` (překryv přes plátno). Hlavička `vHead()` obsahuje název, ovládací prvky a filtr větve (`vFilter`). Filtr štítku přidává třídy `tdim` / `thide`.
+
+| VIEW | Funkce | Interakce |
+|---|---|---|
+| `outline` | `vOutline` | sbalování větví, klik = karta |
+| `cal` | `vCal` | měsíční mřížka (mobil: seznam dní), přetažení mezi dny / do „Bez termínu“ (`vDrop`) |
+| `gantt` | `vGantt` | pruhy, milníky, souhrnné čáry, měřítko, přetahování a změna délky |
+| `timeline` | `vTimeline` | řádky podle hlavních větví, skládání překryvů, stejné přetahování |
+| `prio`, `board` | `vBoard` | nástěnky podle priority / průběhu, přetažení mezi sloupci |
+| `matrix` | `vMatrix` | Eisenhowerova matice (důležité = P1–2, naléhavé = termín ≤ 7 dnů) |
+
+Přetahování v kalendáři a na nástěnkách: `pointerdown` na `.it` → ghost element → `data-drop` cíl → `vDrop(spec, id)`; na dotyku jen za úchyt `.gr`.
+
+### Gantt a časová osa – detail
+- `ownSpan(n)`: interval tématu ve dnech od epochy (`dnum`) – `start..due`; jen `due` = milník (`ms: true`); jen `start` = jednodenní pruh.
+- `spans()`: pro každý uzel `own`, `kids` (rozsah potomků) a `sum` (sjednocení). Nadřazené téma bez vlastních dat se kreslí jen jako souhrnná čára `.gsum`, s vlastními daty pruh + tenká čára rozsahu podúkolů pod ním.
+- `rangeOf()` přidá okraje podle měřítka a vždy zahrne dnešek; v týdenním a měsíčním měřítku zarovná začátek na pondělí.
+- Měřítko `TSC = {day: 34, week: 14, month: 4}` px na den; hlavička `tlScaleHtml()` (měsíce + dny nebo týdny s ISO číslem týdne), víkendy jako `repeating-linear-gradient`, dnešek `.tlt`.
+- Přetahování (`gDown/gMove/gUp`): myš = celý pruh (`move`) nebo okraj (`s` / `e`); dotyk jen okraje (aby šlo posouvat obsah). Změna se zapíše jedním `commit()` (undo funguje); když se začátek rovná konci, `start` se smaže (z pruhu je milník).
+- Časová osa: pro každou hlavní větev sbírá potomky s vlastními daty, seřadí je a hladovým algoritmem rozmístí do řádků (šířka včetně odhadu popisku `7 px × znak`).
+- Pozice vodorovného posunu se drží v `TL.sx`, při změně měřítka se vycentruje na dnešek.
+
+## 3.9 Karta tématu
+
+`syncProps()` plní pole z vybraného uzlu (nepřepisuje pole, které má fokus). Každé pole má `saveField(selektor, klíč, transformace)` → `setProp` → `commit`. Hromadný režim (`#props.multi`) skryje vše kromě prvků s třídou `.keep` (značky, štítky). Přílohy: `BE.upload` → cesta `<uid>/<mapa>/<8 znaků uuid>-<bezpečný název>`, zobrazení přes `BE.signedUrl` (cache 55 min).
+
+## 3.10 Backend rozhraní `BE`
+
+Frontend komunikuje se serverem **výhradně** přes objekt `BE`. V produkci ho vytvoří `makeSupabaseBE(CFG)`, v testech ho nahradí `window.__MM_BACKEND`. Při přidání metody ji doplň i do mocku v `test/e2e_prod.py`.
+
+| Metoda | Implementace (Supabase) | Poznámka |
+|---|---|---|
+| `init(onChange)` | načte supabase-js, `createClient`, `onAuthStateChange` | vrací `{id, email}` nebo `null` |
+| `signIn`, `magic`, `reset`, `setPassword`, `changeEmail`, `google`, `signOut` | `sb.auth.*` | magic link s `shouldCreateUser: false`; redirect na aktuální adresu |
+| `providers()` | `GET /auth/v1/settings` | zjistí zapnuté OAuth poskytovatele |
+| `signInMethods()` | `session.user.identities` | např. `['email','google']` |
+| `getProfile()`, `savePrefs(prefs)` | `profiles` | |
+| `listMaps()` | `maps` (500 nejnovějších) + RPC `my_map_access` | doplní `role`, `owner_email`, `share_count` |
+| `loadMap(id)` | `maps` + RPC `map_role`, `list_map_shares` | |
+| `saveMap(m)` | `upsert` do `maps` | jen vlastní mapy |
+| `updateMapMeta(id, {title, description, icon})` | `update maps` | |
+| `patchMap(id, up, del, meta)` | RPC `apply_map_patch` | sdílené mapy |
+| `deleteMap(id)` | smaže soubory složky mapy + řádek | |
+| `listShares`, `share`, `unshare` | RPC `list_map_shares`, `share_map`, `unshare_map` | `share` vrací `ok` / `not_found` / `self` |
+| `getLink`, `createLink`, `deleteLink` | RPC `get_map_link`, `create_map_link`, `delete_map_link` | |
+| `publicMap(token)` | anon klient, RPC `public_map` | bez relace |
+| `live(id, {patch, presence, status})` | `sb.channel('map:'+id, {private: true})` | vrací `{send, track, close}` |
+| `upload(file, mapId)`, `downloadFile`, `removeFile`, `signedUrl` | Storage bucket `attachments` | |
+| `aiSettings()` | RPC `get_my_ai_settings` | jen metadata, nikdy klíč |
+| `saveKey(b)`, `ai(prompt, o)`, `transcribe(b)` | `POST /functions/v1/api/<route>` | JWT v hlavičce |
+| `admin(b)` | `api/admin-users`, nebo `public/admin-requests` pro akce `requests` / `decide-request` | |
+| `usage(days)` | `ai_usage` | přehled spotřeby |
+
+Chyby se vyhazují jako `{code, message}` s českou hláškou; volající je zobrazí přes `say()`.
+
+## 3.11 Ukládání
+
+- Vlastní mapa: `scheduleSave()` (900 ms) → `flush()` → `BE.saveMap(pack(M))`. Souběžné volání se odloží (`dirty`). Při chybě „Neuloženo!“ a nový pokus za 5 s. `beforeunload` varuje, pokud se ještě ukládá.
+- Sdílená mapa: `diffFrom(SAVED)` → `BE.patchMap` → `SAVED = cur`. Čtenář neukládá.
+- `saveNow()` uloží synchronně při přepnutí mapy nebo odchodu na úvodní stránku.
+
+## 3.12 Živá spolupráce (protokol)
+
+- Kanál: `map:<uuid>`, soukromý (`config.private = true`), RLS na `realtime.messages` pustí jen uživatele s rolí k mapě; vysílat (`broadcast`) smí jen `owner` a `editor`.
+- Zpráva `broadcast` / event `patch`: `{map, up: {id: uzel}, del: [id], meta: {title?, layout?}}`, odesílá se 150 ms po změně jako rozdíl proti `SENT`.
+- Presence: klíč = ID uživatele, stav `{uid, email, sel}`; `renderPeers()` kreslí avatary, `PEERSEL` rámečky vybraných témat.
+- `applyRemote()` aplikuje rozdíl, opraví strom (`repairTree()` – osiřelé uzly pod kořen, duplicity pryč), aktualizuje `SAVED/SENT` a vymaže undo.
+- Při znovupřipojení (`status` → `SUBSCRIBED` po výpadku) a při návratu na kartu (`visibilitychange`) proběhne `resync()` proti DB.
+- Konflikty: poslední zápis daného uzlu vyhrává (server slučuje `nodes || upserts`). Struktura `children` je součástí uzlu rodiče, proto souběžné přidání pod stejného rodiče může jeden přírůstek „schovat“ – `repairTree()` ho vrátí pod rodiče podle `parent`.
+
+## 3.13 AI ve frontendu
+
+- `ask(prompt)` volá `BE.ai` a z odpovědi vytáhne první JSON objekt (`parseJSON`).
+- **Nová mapa** (`aiGenerate`): očekává `{root, children:[{text, children}]}`, max. 8 položek na úroveň, 3 úrovně.
+- **Nápady** (`aiExpand`): `{items: [..]}` pod vybrané téma.
+- **Operace** (`aiOps`): mapa se pošle jako osnova s ID (`outline()`), AI vrátí `{message, ops:[…]}`:
+
+| op | pole | efekt |
+|---|---|---|
+| `add` | `parent`, `text`, `ref?` | nové téma (`ref` lze použít jako rodiče v dalších operacích) |
+| `rename` | `id`, `text` | přejmenování |
+| `delete` | `id` | smazání větve (ne kořene) |
+| `move` | `id`, `parent` | přesun |
+| `mark` | `id`, `priority?`, `progress?`, `text_more?`, `start?`, `due?`, `time?`, `who?` | značky, text, termíny |
+
+Max. 100 operací v jednom `commit()` (jedno undo). Prompty jsou anglicky s pravidlem „odpovídej jazykem mapy“.
+
+## 3.14 Import, export, záloha
+
+| Formát | Funkce | Co se převezme |
+|---|---|---|
+| Text / Markdown (vložení nebo `.md`/`.txt`) | `fromMd` | struktura podle odsazení (tab = 4 mezery) a odrážek `- * + • – ◦ ▪ 1. 1) [ ]`, první `#` nadpis = název; jeden nejméně odsazený řádek = kořen |
+| JSON | v `importFile` / `#bImp` | celá mapa (nové ID) |
+| MindManager `.mmap` | `parseMMAP` (ZIP → `Document.xml`) | témata, poznámky, priorita, průběh, `StartDate` → `start`, `DueDate` → `due`, zdroje → `who`, odkazy, plovoucí témata pod kořen |
+| XMind `.xmind` | `parseXMind` / `parseXMindXml` | témata, poznámky |
+| FreeMind `.mm`, OPML | `parseFreeMind`, `parseOPML` | témata, poznámky |
+
+Export: Markdown osnova (`mdOf` – značky, štítky, `od`/`do`, text, odkazy) a JSON (`pack`). `.ics` pro jednotlivé téma (`icsFor`, vícedenní celodenní událost při `start < due`).
+
+**Záloha účtu** (`backupAccount`) – ZIP: `manifest.json` (`format: mindbranch-backup`, `version: 1`), `mapy/<název>.json` + `.md` (jen mapy, kde je uživatel vlastník), `prilohy/<mapa>/<soubor>`, `profil.json`, `nastaveni-ai.json` (bez klíčů), `spotreba-ai.csv`, `CTI-ME.txt`. **Obnova** (`restoreBackup`) vytvoří kopie map s novými ID a nahraje přílohy znovu.
+
+## 3.15 Veřejné stránky
+
+- `o-aplikaci.html` + `request.js`: formulář žádosti (`name`, `email`, `note`, skryté pole `mb_trap`) → `POST public/request-invite`.
+- `schvalit.html` + `approve.js`: token z `#t=…`, nejdřív `peek` (náhled žádosti), schválení / zamítnutí až po kliknutí.
+- Sdílejí `site.css`; jsou statické, bez supabase-js.
+
+## 3.16 Jak přidat…
+
+**Nové pole tématu**
+1. Přidej klíč do `KEYS` (jinak se neuloží ani nesynchronizuje).
+2. UI v kartě (`#props`) + `syncProps()` + `saveField()`.
+3. Zobrazení v mapě (`meta()` / `measure()`), v exportu `mdOf`, případně v importech a v AI (`outline()`, op `mark`).
+4. E2E test.
+
+**Nové zobrazení**
+1. Klíč a název do `VNAMES`, funkce `vNazev()` vracející HTML, registrace v `renderView()`.
+2. Tlačítko do `RIB['Zobrazení']` s klíčem stavu `v:<klíč>` a ikonou v `I`.
+3. Interakce přes delegované posluchače na `#vw` (klik, `pointer*`), změny vždy přes `commit()`.
+4. Filtr větve (`pass(n)`) a štítku (třídy `tdim`/`thide`).
+
+**Novou metodu backendu**
+1. `makeSupabaseBE` → metoda; 2. mock v `test/e2e_prod.py`; 3. případně RPC v migraci + RLS test.

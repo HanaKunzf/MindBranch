@@ -54,13 +54,14 @@ npx supabase secrets set \
 Nasaď funkce:
 
 ```bash
-npx supabase functions deploy api
+npx supabase functions deploy api                      # přihlášení uživatelé (ověřuje JWT)
+npx supabase functions deploy public --no-verify-jwt   # žádosti o pozvánku z webu, schvalování odkazem
 ```
 
 ## 4. Nastavení přihlašování (Supabase → Authentication)
 
 1. **Vypni registraci nových uživatelů** (volba typu „Allow new users to sign up“). Pozvánky fungují dál.
-2. **URL Configuration:** Site URL = adresa aplikace. Do povolených přesměrování přidej tutéž adresu.
+2. **URL Configuration:** Site URL = adresa aplikace. Do povolených přesměrování (Redirect URLs) přidej tutéž adresu. Chceš-li se přes Google nebo odkazem z e-mailu přihlašovat i v náhledech na Netlify (Deploy Preview), přidej také `https://*--mindbranch.netlify.app/**` (název webu na Netlify uprav podle sebe).
 3. **Heslo:** minimální délka 10 znaků. Pokud to tarif umožňuje, zapni kontrolu uniklých hesel.
 4. **SMTP:** nastav vlastní odesílání e-mailů (Authentication → Emails → SMTP).
 5. **Přihlášení přes Google (volitelné):**
@@ -156,6 +157,7 @@ Bez vlastního SMTP doručuje Supabase e-maily jen členům týmu projektu – p
 - [ ] Nastavení AI: ulož klíč a klikni **Otestovat připojení**.
 - [ ] Pozvi testovací e-mail, přihlas se jím v anonymním okně a ověř, že nevidíš mapy správce.
 - [ ] Nahraj přílohu a otevři ji.
+- [ ] Nasdílej mapu testovacímu účtu a vytvoř veřejný odkaz; otevři ho v anonymním okně.
 - [ ] V prohlížeči (vývojářské nástroje → Console) nejsou chyby CSP.
 
 ---
@@ -170,7 +172,7 @@ Bez vlastního SMTP doručuje Supabase e-maily jen členům týmu projektu – p
 | Úplně smazat uživatele | Supabase → Authentication → Users → Delete. Soubory ve Storage → attachments → složka s ID uživatele |
 | Zálohy | Každý uživatel: úvodní stránka → Zálohovat vše. Celý projekt: Supabase → Database → Backups (u placených tarifů denní) nebo `npx supabase db dump` |
 | Přehled využití AI | tabulka `ai_usage` (počty a tokeny, bez obsahu) |
-| Aktualizace aplikace | nahraj nové `web/`, spusť `tools/csp.mjs`, případně `db push` a `functions deploy` |
+| Aktualizace aplikace | Netlify: sloučit PR do `main` (každé nasazení do produkce stojí kredity Netlify, náhledy PR jsou zdarma – změny proto sdružuj). Nejdřív vždy nové migrace (`db push`) a funkce (`functions deploy`), až potom web. Ruční hosting: nahraj nové `web/` a spusť `tools/csp.mjs`. Postup pro vývojáře: [dev/06-testy-nasazeni-provoz.md](dev/06-testy-nasazeni-provoz.md) |
 
 ## 9. Náklady
 
@@ -188,4 +190,5 @@ Bez vlastního SMTP doručuje Supabase e-maily jen členům týmu projektu – p
 | Pozvánka nepřišla | Nastav vlastní SMTP, zkontroluj spam a limity e-mailů v Supabase. |
 | Odkaz z pozvánky vede jinam | Zkontroluj `APP_URL`, Site URL a povolená přesměrování v Authentication. |
 | Prázdná stránka a v konzoli chyba CSP | Po úpravě `index.html` jsi nespustila `tools/csp.mjs`, nebo je v něm jiná adresa Supabase. |
+| Po přihlášení v náhledu PR skončím na ostré doméně | Supabase vrací po přihlášení přes Google / odkaz jen na povolené adresy. Přidej `https://*--mindbranch.netlify.app/**` do Redirect URLs (kapitola 4), nebo se v náhledu přihlas heslem. AI v náhledu nefunguje záměrně (CORS povoluje jen ostrou doménu). |
 | Přepis selže „příliš velký soubor“ | Limit OpenAI 25 MB / Gemini 18 MB. Převeď na MP3/M4A (u videa jen zvuk) nebo rozděl. |
