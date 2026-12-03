@@ -261,8 +261,9 @@ with sync_playwright() as p:
     nm2 = pg.evaluate("Object.keys(JSON.parse(sessionStorage.getItem('__mock')).maps).length")
     check('obnova: mapy přidány jako kopie', nm2 == nmaps * 2, (nmaps, nm2))
     check('obnova: přílohy znovu nahrány', len(calls(pg, 'upload')) - up0 >= 2 and 'Obnoveno' in pg.inner_text('#msg'))
+    check('obnova na úvodní stránce: hláška je vidět a dlaždice přibyly', pg.locator('#home').is_visible() and pg.locator('#msg').is_visible() and pg.locator('.tile[data-o]').count() == nm2)
     pg.set_input_files('#restoreIn', f'{FIX}/plan.xmind'); pg.wait_for_timeout(800)
-    check('obnova: jiný soubor odmítnut srozumitelně', 'není záloha' in pg.inner_text('#msg'))
+    check('obnova: jiný soubor odmítnut srozumitelně (viditelně)', 'není záloha' in pg.inner_text('#msg') and pg.locator('#msg').is_visible())
 
     # ---- správa uživatelů ----
     pg.click('#bAcct'); pg.click('#amAdm'); pg.wait_for_timeout(400)

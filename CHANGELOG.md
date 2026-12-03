@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.5.1 – 3. 12. 2026
+- Oprava: na úvodní stránce nebyly vidět hlášky (průběh a výsledek obnovy ze zálohy, chyby, „Mapa upravena“).
+- Výběr souboru pro obnovu přijímá ZIP i podle typu souboru (Safari/Windows).
+
 ## v1.5.0 – 3. 12. 2026
 - Nepřihlášený návštěvník uvidí na `mindbranch.cz` nejdřív stránku O aplikaci; přihlášený jde rovnou do aplikace. Odkazy z e-mailů a z Googlu fungují beze změny.
 - Klik na téma v mapě rovnou otevře kartu vpravo (na počítači a tabletu; na telefonu dál přes Domů → Karta).

@@ -113,7 +113,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .help table{border-collapse:collapse;width:100%;font-size:14px}.help td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}.help td:first-child{white-space:nowrap;width:40%}
 .help ul{margin:6px 0;padding-left:20px}
 #home{position:fixed;z-index:4;left:0;right:0;bottom:0;overflow:auto;background:var(--rib);padding:28px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
-body.at-home .tabs,body.at-home .ribbon,body.at-home .dock,body.at-home #title,body.at-home #save,body.at-home #bUndo,body.at-home #bRedo,body.at-home #props,body.at-home #vw{display:none!important}
+body.at-home .tabs,body.at-home .ribbon,body.at-home .dock .ai,body.at-home #title,body.at-home #save,body.at-home #bUndo,body.at-home #bRedo,body.at-home #props,body.at-home #vw{display:none!important}
 .brand{display:none;flex:1;font-weight:700;font-size:18px;padding:0 6px}
 body.at-home .brand{display:block}
 #bHome{padding:0 4px}#bHome .logo{margin:0}
@@ -392,7 +392,7 @@ body.at-home .brand{display:block}
   <h2>Mapa z nahrávky</h2>
   <div id="medBody"></div>
 </div></div>
-<input type="file" id="restoreIn" accept=".zip" hidden>
+<input type="file" id="restoreIn" accept=".zip,application/zip,application/x-zip-compressed" hidden>
 <input type="file" id="medIn" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.webm,.mp4,.mov" hidden>
 
 <div class="sheet" id="helpSheet" hidden><div class="panel help">
