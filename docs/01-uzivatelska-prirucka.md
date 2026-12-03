@@ -44,27 +44,28 @@ Mapa se po každé změně sama uspořádá a ukládá se automaticky.
 **Návrh:** rozvržení Mapa (do obou stran), Vpravo nebo Organigram a barva větve.
 **Zobrazení → Úrovně:** jen hlavní větve, dvě úrovně nebo vše.
 
-## 4. Značky
+## 4. Značky a hromadné úpravy
 
-Na kartě **Značky**:
+Značky nastavíš v **kartě tématu** (sekce Značky) nebo na kartě **Značky** v pásu karet:
 
 - **Priorita 1–3** (zkratka `Ctrl+1` až `Ctrl+3`),
 - **Průběh úkolu** 0 %, 50 %, Hotovo,
+- **Bez značek** smaže prioritu i průběh,
 - **Termín** otevře kartu tématu na datu.
+
+**Více témat najednou:** `Ctrl` (Mac: `⌘`) + klik přidá téma do výběru; na telefonu zapni **Domů → Vybrat více** a klepej na témata. Karta pak hromadně nastaví značky a přidá nebo odebere štítky u všech vybraných, stejně fungují i tlačítka na kartě Značky. `Esc` výběr zruší.
 
 ## 5. Karta tématu
 
-**Domů → Karta** otevře podrobnosti vybraného tématu:
+Kliknutím na téma se na počítači vpravo otevře jeho karta (na telefonu přes **Domů → Karta**):
 
-- **Název a doplňující text.** V mapě je text schovaný. Šipkou u tématu kartu rozbalíš přímo v mapě a uvidíš celý text i přílohy.
-- **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory jsou soukromé.
+- **Název a doplňující text.** V mapě je text schovaný. Šipkou u tématu ho rozbalíš přímo v mapě a uvidíš celý text i přílohy.
+- **Značky:** priorita a průběh (viz kapitola 4).
+- **Štítky:** napiš štítek a stiskni `Enter` (víc najednou oddělíš čárkou). Aplikace našeptává štítky, které už v mapě jsou; odebereš je křížkem nebo `Backspace`. V mapě se štítky zobrazí jako `#štítek`.
+- **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory vidíš ty a lidé, se kterými mapu sdílíš.
 - **Termín:** datum, čas (nepovinný), délka, kdo zodpovídá. Po termínu se datum zbarví červeně.
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
 - **Upozornění** si nastavíš v kalendáři (použije se jeho výchozí). Aplikace sama e-maily ani notifikace neposílá.
-
-- **Značky v kartě:** priorita a průběh jdou nastavit i přímo v kartě tématu.
-- **Více témat najednou:** Ctrl (Mac: ⌘) + klik přidá téma do výběru; na telefonu zapni Domů → Vybrat více a klepej na témata. Karta pak nastaví značky a štítky všem vybraným.
-- **Štítky:** v kartě tématu napiš štítek a stiskni Enter (víc najednou oddělíš čárkou). Klik na štítek zvýrazní v mapě všechna témata se stejným štítkem; přehled všech štítků s počty je v **Zobrazení → Štítek**. Filtr zrušíš křížkem v liště vlevo nahoře.
 
 ## 6. Zobrazení
 
@@ -78,6 +79,8 @@ Karta **Zobrazení**:
 - **Matice priorit (Eisenhower):** důležité (priorita 1–2) × naléhavé (termín do 7 dnů).
 
 Ve všech pohledech funguje filtr podle hlavní větve. Na telefonu se přetahuje za úchyt ⋮⋮.
+
+**Filtr podle štítku:** klik na štítek v kartě nebo **Zobrazení → Štítek** (přehled všech štítků s počty). Témata se štítkem se zvýrazní, ostatní ztlumí a sbalené větve se rozbalí; v kalendáři a na nástěnkách se ostatní skryjí. Filtr zrušíš křížkem v liště nahoře.
 
 ## 7. AI
 
@@ -124,7 +127,36 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 
 - **Úvodní stránka → dlaždice:** klik mapu otevře. Přes **⋯** změníš název, popis a ikonu (18 na výběr), exportuješ nebo smažeš mapu (s potvrzením).
 - **Úvodní stránka → Nová mapa / Z AI / Z nahrávky:** prázdná mapa, mapa vygenerovaná AI nebo mapa z audia či videa.
-- **Úvodní stránka → Import → Vložit text:** vlož osnovu z Notionu, Wordu, e-mailu nebo chatu s AI. Každý řádek je téma, odsazení (mezery/tabulátor) nebo odrážky `-`, `*`, `1.` určují podúroveň, první nadpis `#` je název mapy. Lze vložit i JSON z exportu.
+- **Úvodní stránka → Import → Vložit text:** vlož osnovu z Notionu, Wordu, e-mailu nebo chatu s AI a klikni na **Vytvořit mapu z textu**. Lze vložit i JSON z exportu. Pravidla:
+  - řádek začínající `#` = název mapy (nepovinný, použije se první),
+  - řádek bez odsazení = hlavní téma (pokud je jen jeden, stane se kořenem mapy),
+  - každé další odsazení (mezery nebo tabulátor) = o úroveň níž,
+  - odrážky `-`, `*`, `•`, `–`, `1.`, `1)` a zaškrtávátka `[ ]` jsou nepovinné, dají se míchat a do textu tématu se nepřenesou,
+  - prázdné řádky se ignorují.
+
+  Ukázka (najdeš ji i v okně importu pod **Ukázka, jak má text vypadat**):
+
+  ```text
+  # Projekt nový web
+  Web pro kavárnu
+    Cíle
+      Více rezervací
+      Denní menu online
+    Struktura webu
+      - Úvod
+      - Menu
+        - Snídaně
+        - Polední menu
+      - Kontakt
+    Harmonogram
+      1. Brief s klientem
+      2. Texty a fotky
+      3. Spuštění
+  ```
+
+  **Odkud to vzít:** Notion (označ bloky → kopírovat, odrážkový seznam zachová odsazení), Word / Google Dokumenty (víceúrovňový seznam), e-mail nebo poznámky. ChatGPT / Claude požádej: *„Napiš to jako odrážkovou osnovu s odsazením, bez dalšího textu.“*
+
+  Z vloženého textu se převezme jen struktura a názvy témat. Značky, štítky, termíny a poznámky přenese jen JSON z exportu.
 - **Úvodní stránka → Import → soubor:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy a plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
 - **⋯ u dlaždice → Exportovat:** osnova v Markdownu (vložíš do Wordu, Notionu, e-mailu) nebo JSON.
 
@@ -138,7 +170,7 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 
 ## 9. Záloha účtu
 
-**Úvodní stránka → Zálohovat vše** nebo účet → **Záloha účtu (ZIP)** stáhne jeden soubor se vším:
+**Úvodní stránka → Zálohovat vše** nebo účet → **Záloha účtu (ZIP)** stáhne jeden soubor se vším, co patří tobě (mapy, které ti někdo nasdílel, zálohuje jejich vlastník):
 
 - `mapy/*.json`: kompletní mapy pro obnovu,
 - `mapy/*.md`: čitelné osnovy,
@@ -151,6 +183,8 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 ## 10. Časté otázky
 
 **Vidí správkyně moje mapy?** Ne. Pravidla v databázi nemají pro správce výjimku. Správkyně vidí jen e-mail, roli a datum přihlášení.
+
+**Kdo vidí moji mapu?** Jen ty, lidé, se kterými ji sdílíš, a kdokoli s veřejným odkazem, pokud jsi ho vytvořila. Sdílení i odkaz můžeš kdykoli zrušit.
 
 **Kam jdou data, která posílám AI?** K tvému poskytovateli AI přes tvůj klíč, podle jeho podmínek.
 
