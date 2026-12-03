@@ -19,6 +19,8 @@ export interface ReqDeps {
   inviteUser(email: string, redirectTo?: string): Promise<void>;
   cleanup(beforeIso: string): Promise<void>;
   adminFromJwt(jwt: string): Promise<string | null>; // id přihlášeného aktivního správce, jinak null
+  noticeSentSince(email: string, sinceIso: string): Promise<boolean>;
+  logNotice(email: string, ipHash: string): Promise<void>;
 }
 
 const IP_MAX_PER_HOUR = 3, PENDING_MAX = 100, TOKEN_DAYS = 30, KEEP_DAYS = 90;
@@ -73,11 +75,24 @@ ${r.note ? `<p style="margin:0 0 16px;font-size:15px;color:#3d4550;white-space:p
 </table></td></tr></table></body></html>`;
 }
 
+function existingMail(appUrl: string, email: string): string {
+  const base = appUrl.replace(/\/+$/, '');
+  return `<!DOCTYPE html><html lang="cs"><body style="margin:0;padding:24px 12px;background:#f6f7f9;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1b1f24">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border:1px solid #dfe3e8;border-radius:14px">
+<tr><td style="padding:28px 28px 8px"><img src="${base}/icon-192.png" width="44" height="44" alt="MindBranch" style="display:block;border-radius:10px"></td></tr>
+<tr><td style="padding:8px 28px 0"><h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">Účet v MindBranch už máš</h1>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.55;color:#3d4550">Někdo (nejspíš ty) požádal o pozvánku pro adresu ${esc(email)}. K této adrese už účet existuje, takže novou pozvánku nepotřebuješ – stačí se přihlásit.</p>
+<p style="margin:0 0 20px"><a href="${base}/?prihlaseni" style="display:inline-block;background:#2f6fd0;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:9px">Přihlásit se</a></p>
+<p style="margin:0 0 20px;font-size:14px;line-height:1.5;color:#5f6874"><b>Zapomenuté heslo?</b> Na přihlašovací stránce klikni na <b>Zapomenuté heslo</b> a pošleme ti odkaz pro nastavení nového. Pokud se přihlašuješ přes Google, použij tlačítko <b>Pokračovat přes Google</b> se stejným e-mailem.</p></td></tr>
+<tr><td style="padding:16px 28px 24px;border-top:1px solid #dfe3e8;font-size:13px;color:#5f6874;line-height:1.5">MindBranch · <a href="${base}/o-aplikaci.html" style="color:#2f6fd0">mindbranch.cz</a><br>Pokud jsi o nic nežádal(a), e-mail ignoruj – nic se nezměnilo.</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 // ---------- veřejné: žádost o pozvánku ----------
 export const handleRequestInvite = wrap(async (req, d, h) => {
   const b = await readBody(req, 4000);
   if (!b) return json(400, { error: 'Neplatná data.' }, h);
-  if (b.website) return json(200, { ok: true }, h); // honeypot – roboti dostanou „ok“
+  if (b.website || b.mb_trap) return json(200, { ok: true }, h); // honeypot – roboti dostanou „ok“
   const email = String(b.email || '').trim().toLowerCase();
   const name = String(b.name || '').trim().slice(0, 100);
   const note = String(b.note || '').trim().slice(0, 1000);
@@ -89,7 +104,15 @@ export const handleRequestInvite = wrap(async (req, d, h) => {
     return json(429, { error: 'Příliš mnoho žádostí. Zkus to prosím později.' }, h);
   await d.cleanup(new Date(Date.now() - KEEP_DAYS * 864e5).toISOString());
   // Stejná odpověď, i když účet nebo žádost už existuje – nic se tím neprozradí.
-  if (await d.userExists(email) || await d.hasPending(email)) return json(200, { ok: true }, h);
+  // Majiteli existujícího účtu přijde na jeho adresu připomínka (nejvýš jednou za 24 h).
+  if (await d.userExists(email)) {
+    if (!(await d.noticeSentSince(email, new Date(Date.now() - 864e5).toISOString()))) {
+      await d.logNotice(email, ipHash);
+      await sendMail(d, [email], 'Účet v MindBranch už máš', existingMail(d.env.APP_URL || '', email)).catch(() => false);
+    }
+    return json(200, { ok: true }, h);
+  }
+  if (await d.hasPending(email)) return json(200, { ok: true }, h);
   if (await d.countPending() >= PENDING_MAX) return json(503, { error: 'Momentálně nepřijímáme další žádosti. Zkus to prosím později.' }, h);
   const token = newToken();
   await d.insertRequest({ email, name, note, token_hash: await sha256(token), ip_hash: ipHash });

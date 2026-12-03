@@ -62,6 +62,10 @@ Na kartě **Značky**:
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
 - **Upozornění** si nastavíš v kalendáři (použije se jeho výchozí). Aplikace sama e-maily ani notifikace neposílá.
 
+- **Značky v kartě:** priorita a průběh jdou nastavit i přímo v kartě tématu.
+- **Více témat najednou:** Ctrl (Mac: ⌘) + klik přidá téma do výběru; na telefonu zapni Domů → Vybrat více a klepej na témata. Karta pak nastaví značky a štítky všem vybraným.
+- **Štítky:** v kartě tématu napiš štítek a stiskni Enter (víc najednou oddělíš čárkou). Klik na štítek zvýrazní v mapě všechna témata se stejným štítkem; přehled všech štítků s počty je v **Zobrazení → Štítek**. Filtr zrušíš křížkem v liště vlevo nahoře.
+
 ## 6. Zobrazení
 
 Karta **Zobrazení**:
@@ -122,6 +126,14 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 - **Úvodní stránka → Nová mapa / Z AI / Z nahrávky:** prázdná mapa, mapa vygenerovaná AI nebo mapa z audia či videa.
 - **Úvodní stránka → Import:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy a plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
 - **⋯ u dlaždice → Exportovat:** osnova v Markdownu (vložíš do Wordu, Notionu, e-mailu) nebo JSON. Import osnovy funguje i vložením textu.
+
+## 8b. Sdílení a spolupráce
+
+- **Sdílet** (ikona vpravo nahoře v otevřené mapě nebo ⋯ u dlaždice): zadej e-mail uživatele MindBranch a zvol *Může upravovat* nebo *Jen čtení*.
+- Kdo má mapu otevřenou, vidí změny ostatních hned. Nahoře jsou kolečka s iniciálami lidí online, téma, na kterém zrovna pracují, má čárkovaný rámeček.
+- Sdílené mapy uvidíš na úvodní stránce se štítkem „Sdílí …“. Přes ⋯ je můžeš opustit. Smazat je může jen vlastník.
+- **Veřejný odkaz pro náhled** (v dialogu Sdílet, jen vlastník): mapu uvidí kdokoli s odkazem, i bez účtu – jen ke čtení, bez souborů z příloh. Odkaz můžeš zrušit nebo vyměnit (starý pak přestane platit).
+- Krok zpět (Ctrl+Z) se po změně od kolegy vynuluje, aby se omylem nevrátila jeho práce.
 
 ## 9. Záloha účtu
 

@@ -13,7 +13,8 @@ def check(name, cond, info=''):
 
 MOCK = r"""
 (() => {
-const S = JSON.parse(sessionStorage.getItem('__mock') || 'null') || {logged: %LOGGED%, role: '%ROLE%', maps: {}, prefs: {}, keys: {}, users: [], files: {}};
+const S = JSON.parse(sessionStorage.getItem('__mock') || 'null') || {logged: %LOGGED%, role: '%ROLE%', maps: {}, prefs: {}, keys: {}, users: [], files: {}, shares: {}};
+S.shares = S.shares || {}; window.__S = S;
 const save = () => sessionStorage.setItem('__mock', JSON.stringify(S));
 window.__calls = [];
 const log = (n, a) => { window.__calls.push([n, a]); };
@@ -28,10 +29,19 @@ window.__MM_BACKEND = {
   async signOut() { log('signOut'); S.logged = false; save(); },
   async getProfile() { return {id: 'u1', email: 'hana@example.cz', role: S.role, disabled: false, prefs: S.prefs}; },
   async savePrefs(p) { log('savePrefs', p); S.prefs = p; save(); },
-  async listMaps() { return Object.values(S.maps).sort((a, b) => b.t - a.t).map(m => ({id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', updated_at: new Date(m.t).toISOString()})); },
-  async loadMap(id) { const m = S.maps[id]; return m ? {id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', layout: m.layout, root: m.root, nodes: m.nodes, updated: m.t} : null; },
+  async listMaps() { return Object.values(S.maps).sort((a, b) => b.t - a.t).map(m => ({id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', updated_at: new Date(m.t).toISOString(), role: m.role || 'owner', owner_email: m.owner_email || '', share_count: (S.shares[m.id] || []).length})); },
+  async loadMap(id) { const m = S.maps[id]; return m ? {role: m.role || 'owner', shareCount: (S.shares[m.id] || []).length, id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', layout: m.layout, root: m.root, nodes: m.nodes, updated: m.t} : null; },
   async saveMap(m) { log('saveMap', {id: m.id, title: m.title, n: Object.keys(m.nodes).length}); S.maps[m.id] = {...m, t: Date.now()}; save(); },
   async updateMapMeta(id, x) { log('updateMapMeta', {id, ...x}); Object.assign(S.maps[id], x, {t: Date.now()}); save(); },
+  async patchMap(id, up, del, meta) { log('patchMap', {id, up: Object.keys(up), del, meta}); const m = S.maps[id]; for (const k of del) delete m.nodes[k]; Object.assign(m.nodes, up); if (meta.title) m.title = meta.title; m.t = Date.now(); save(); },
+  async publicMap(t) { log('publicMap', t); if (!t.startsWith('a')) return null; return {title: 'Veřejná mapa', layout: 'map', updated_at: new Date().toISOString(), data: {root: 'r', nodes: {r: {id: 'r', text: 'Projekt Vánoce', parent: null, children: ['k']}, k: {id: 'k', text: 'Karta s textem', parent: 'r', children: [], desc: 'Tajný plán večírku', open: false, tags: ['akce']}}}}; },
+  async getLink(id) { return S.links && S.links[id] ? {token: S.links[id], created_at: new Date().toISOString()} : null; },
+  async createLink(id) { S.links = S.links || {}; S.links[id] = 'b'.repeat(64); save(); log('createLink', id); return S.links[id]; },
+  async deleteLink(id) { delete S.links[id]; save(); log('deleteLink', id); },
+  async listShares(id) { return [{user_id: 'u1', email: 'hana@example.cz', role: 'owner'}, ...(S.shares[id] || [])]; },
+  async share(id, email, role) { log('share', {id, email, role}); if (email.startsWith('nikdo')) return 'not_found'; S.shares[id] = (S.shares[id] || []).filter(x => x.email !== email).concat([{user_id: 'peer-' + email, email, role}]); save(); return 'ok'; },
+  async unshare(id, uid) { log('unshare', {id, uid}); S.shares[id] = (S.shares[id] || []).filter(x => x.user_id !== uid); save(); },
+  live(id, h) { const L = {id, h, sent: [], tracked: []}; window.__live = L; setTimeout(() => h.status('SUBSCRIBED'), 10); return {send: p => L.sent.push(p), track: st => L.tracked.push(st), close: () => { L.closed = true; }}; },
   async deleteMap(id) { log('deleteMap', id); delete S.maps[id]; save(); },
   async upload(f, mapId) { log('upload', {name: f.name, size: f.size, mapId}); const path = 'u1/' + mapId + '/x-' + f.name; S.files[path] = f.size; save(); return {path}; },
   async removeFile(p) { log('removeFile', p); delete S.files[p]; save(); },
@@ -100,7 +110,7 @@ with sync_playwright() as p:
     pg.click('#reqForm button'); pg.wait_for_timeout(200)
     check('žádost: bez jména se neodešle', not sent and 'jméno' in pg.inner_text('#reqMsg'))
     pg.fill('#reqForm [name=name]', 'Petra'); pg.fill('#reqForm [name=email]', 'petra@example.cz'); pg.fill('#reqForm [name=note]', 'Plánování akcí'); pg.click('#reqForm button'); pg.wait_for_timeout(500)
-    check('žádost o pozvánku odeslána a potvrzena', sent and sent[0]['email'] == 'petra@example.cz' and sent[0]['website'] == '' and 'dorazila' in pg.inner_text('#pozvanka'))
+    check('žádost o pozvánku odeslána a potvrzena', sent and sent[0]['email'] == 'petra@example.cz' and sent[0]['mb_trap'] == '' and 'dorazila' in pg.inner_text('#pozvanka'))
     pg.screenshot(path=f'{OUT}/site_request_done.png')
     ctx.close()
     # schválení z e-mailu
@@ -150,6 +160,50 @@ with sync_playwright() as p:
     check('klik na téma rovnou otevře kartu vpravo', pg.locator('#props').is_visible() and pg.input_value('#pName') == '1 · Základy')
     check('mapa se posune, aby téma nebylo pod kartou', pg.evaluate("(()=>{const r=document.querySelector('.n[data-id=\"'+Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id+'\"]').getBoundingClientRect();return r.right<=document.getElementById('props').getBoundingClientRect().left})()"))
     pg.screenshot(path=f'{OUT}/p2_card_on_click.png')
+    pg.click('#pTagIn'); pg.keyboard.type('EHS'); pg.keyboard.press('Enter'); pg.keyboard.type('#audit, ehs'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    check('štítky: přidání v kartě (bez duplicit, bez #)', node(pg, '1 · Základy').get('tags') == ['EHS', 'audit'] and pg.locator('#pTags .tag').count() == 2)
+    check('štítky: zobrazí se v mapě', '#EHS #audit' in pg.evaluate("document.getElementById('nodes').textContent"))
+    pg.locator('#pTags .tag .tl', has_text='EHS').click(); pg.wait_for_timeout(400)
+    check('filtr: klik na štítek zvýrazní témata, ostatní ztlumí', pg.locator('#tagf').is_visible() and '#EHS' in pg.inner_text('#tagf') and pg.locator('.n.tmatch').count() == 1 and pg.locator('.n.dim').count() > 5)
+    pg.screenshot(path=f'{OUT}/p2c_tag_filter.png')
+    pg.click('#tagfX'); pg.wait_for_timeout(300)
+    check('filtr: zrušení', pg.locator('#tagf').is_hidden() and pg.locator('.n.dim').count() == 0)
+    tab(pg, 'Zobrazení'); pg.locator('.rb', has_text='Štítek').click(); pg.wait_for_timeout(300)
+    check('filtr: nabídka štítků s počty v pásu karet', pg.locator('#tagMenu').is_visible() and pg.locator('#tagMenu [data-tag]').count() == 2)
+    pg.locator('#tagMenu [data-tag="audit"]').click(); pg.wait_for_timeout(300)
+    check('filtr: výběr z nabídky', '#audit' in pg.inner_text('#tagf'))
+    pg.click('#tagfX'); tab(pg, 'Domů')
+    # značky v kartě
+    pg.click('#pMarks [data-k=priority][data-v="2"]'); pg.wait_for_timeout(200)
+    check('značky v kartě: priorita', node(pg, '1 · Základy').get('priority') == 2 and pg.get_attribute('#pMarks [data-k=priority][data-v="2"]', 'aria-pressed') == 'true')
+    pg.click('#pMarks [data-k=progress][data-v="50"]'); pg.click('#pMarks [data-k=clear]'); pg.wait_for_timeout(200)
+    check('značky v kartě: průběh a Bez značek', 'priority' not in node(pg, '1 · Základy') and 'progress' not in node(pg, '1 · Základy'))
+    # hromadný výběr Ctrl+klikem
+    ids = pg.evaluate("['2 · Karta tématu','4 · Zobrazení'].map(t=>Object.values(__mm.M.nodes).find(n=>n.text===t).id)")
+    for i in ids:
+        bx = pg.locator(f'.n[data-id="{i}"] rect.b').bounding_box(); pg.keyboard.down('Control'); pg.mouse.click(bx['x'] + 15, bx['y'] + 8); pg.keyboard.up('Control'); pg.wait_for_timeout(200)
+    check('výběr více: Ctrl+klik označí 3 témata, karta v hromadném režimu', pg.locator('.n rect.sel').count() == 3 and 'Vybráno 3' in pg.inner_text('#pTitle') and pg.locator('#pName').is_hidden())
+    pg.click('#pMarks [data-k=priority][data-v="1"]'); pg.click('#pTagIn'); pg.keyboard.type('Q1'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    three = ['1 · Základy', '2 · Karta tématu', '4 · Zobrazení']
+    check('výběr více: značka a štítek u všech', all(node(pg, t).get('priority') == 1 and 'Q1' in (node(pg, t).get('tags') or []) for t in three))
+    pg.screenshot(path=f'{OUT}/p2d_multi.png')
+    pg.locator('#pTags .tag', has_text='Q1').locator('.tx').click(); pg.wait_for_timeout(200)
+    check('výběr více: odebrání štítku ze všech', all('Q1' not in (node(pg, t).get('tags') or []) for t in three))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    check('Esc zruší výběr', pg.locator('.n rect.sel').count() == 0)
+    tab(pg, 'Domů'); pg.locator('.rb', has_text='Vybrat více').click(); pg.wait_for_timeout(100)
+    for i in ids:
+        bx = pg.locator(f'.n[data-id="{i}"] rect.b').bounding_box(); pg.mouse.click(bx['x'] + 15, bx['y'] + 8); pg.wait_for_timeout(200)
+    check('režim Vybrat více (dotyk): klepnutí přidávají', pg.locator('.n rect.sel').count() == 2)
+    pg.locator('.rb', has_text='Vybrat více').click(); pg.wait_for_timeout(100)
+    check('vypnutí režimu zruší hromadný výběr', pg.locator('.n rect.sel').count() <= 1)
+    bx = pg.locator(f'.n[data-id="{cid}"] rect.b').bounding_box(); pg.mouse.click(bx['x'] + 20, bx['y'] + 10); pg.wait_for_timeout(300)
+    pg.screenshot(path=f'{OUT}/p2b_tags.png')
+    pg.locator('#pTags .tag', has_text='audit').locator('.tx').click(); pg.wait_for_timeout(200)
+    check('štítky: odebrání', node(pg, '1 · Základy').get('tags') == ['EHS'])
+    pg.click('#pTagIn'); pg.keyboard.press('Backspace'); pg.wait_for_timeout(200)
+    check('štítky: Backspace v prázdném poli smaže poslední', 'tags' not in node(pg, '1 · Základy'))
+    box = pg.locator(f'.n[data-id="{cid}"] rect.b').bounding_box(); pg.mouse.click(box['x'] + 20, box['y'] + 10); pg.wait_for_timeout(300)
     pg.keyboard.press('Tab'); pg.keyboard.press('Control+a'); pg.keyboard.type('Nový cíl'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1400)
     check('automatické ukládání po změně', len(calls(pg, 'saveMap')) > n0 and pg.inner_text('#save') == 'Uloženo')
     # bez klíče
@@ -271,9 +325,51 @@ with sync_playwright() as p:
     check('otevření jiné mapy', pg.evaluate("__mm.M.nodes[__mm.M.root].text") == 'Plán webu' and pg.input_value('#title') == 'Web pro kavárnu')
     check('ikona a popis přežijí uložení mapy', pg.evaluate("__mm.M.icon") == 'rocket')
 
+    # ---- sdílení a živá spolupráce ----
+    pg.locator('.tile[data-o]', has_text='Web pro kavárnu').click() if pg.locator('#home').is_visible() else None; pg.wait_for_timeout(400)
+    pg.click('#bShare'); pg.wait_for_timeout(300)
+    check('sdílení: dialog s vlastníkem', pg.locator('#shareSheet').is_visible() and 'vlastník' in pg.inner_text('#shList'))
+    pg.fill('#shEmail', 'nikdo@example.cz'); pg.click('#shForm button'); pg.wait_for_timeout(300)
+    check('sdílení: neexistující účet srozumitelně odmítnut', 'nemá účet' in pg.inner_text('#shSt'))
+    pg.fill('#shEmail', 'petr@example.cz'); pg.select_option('#shRole', 'editor'); pg.click('#shForm button'); pg.wait_for_timeout(500)
+    check('sdílení: nasdíleno a živý kanál spuštěn', 'petr@example.cz' in pg.inner_text('#shList') and pg.evaluate('!!window.__live') and pg.evaluate("document.getElementById('bShare').classList.contains('on')"))
+    pg.click('#shLinkMake'); pg.wait_for_timeout(300)
+    check('veřejný odkaz: vytvořen a zobrazen', pg.input_value('#shLinkUrl').endswith('#v=' + 'b' * 64) and pg.locator('#shLinkOn').is_visible())
+    pg.click('#shLinkDel'); pg.wait_for_timeout(300)
+    check('veřejný odkaz: zrušení', pg.locator('#shLinkOff').is_visible() and len(calls(pg, 'deleteLink')) == 1)
+    pg.click('#shareSheet [data-close]')
+    rid = pg.evaluate('__mm.M.root')
+    pg.evaluate("t=>{const n=Object.values(__mm.M.nodes).find(n=>n.parent===__mm.M.root);window.__tid=n.id}", None)
+    tid = pg.evaluate('window.__tid')
+    bx = pg.locator(f'.n[data-id="{tid}"] rect.b, .n[data-id="{tid}"]').first.bounding_box(); pg.mouse.dblclick(bx['x'] + 15, bx['y'] + 8); pg.wait_for_timeout(150)
+    pg.keyboard.press('Control+a'); pg.keyboard.type('Upraveno živě'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1500)
+    sent = pg.evaluate('window.__live.sent')
+    check('živě: změna odejde ostatním jen jako změněné téma', any(tid in p['up'] and p['up'][tid]['text'] == 'Upraveno živě' for p in sent) and all(len(p['up']) <= 2 for p in sent), sent)
+    check('živě: ukládání po tématech (patch), ne celá mapa', any(tid in c['up'] for c in calls(pg, 'patchMap')))
+    pg.evaluate("rid=>window.__live.h.patch({map:__mm.M.id,up:{'peerNode':{id:'peerNode',text:'Od Petra',parent:rid,children:[]}},del:[],meta:{}})", rid)
+    pg.wait_for_timeout(400)
+    check('živě: změna od kolegy se objeví a strom se opraví', pg.evaluate("!!__mm.M.nodes.peerNode && __mm.M.nodes[__mm.M.root].children.includes('peerNode')") and 'Od Petra' in pg.evaluate("document.getElementById('nodes').textContent"))
+    pg.evaluate("t=>window.__live.h.presence({'peer-petr':[{uid:'peer-petr',email:'petr@example.cz',sel:t}]})", tid); pg.wait_for_timeout(300)
+    check('přítomnost: avatar kolegy a jeho vybrané téma', pg.locator('#pres .av').count() == 1 and pg.locator('.n rect.peer').count() == 1)
+    pg.screenshot(path=f'{OUT}/p8_live.png')
+    pg.click('#bHome'); pg.wait_for_timeout(500)
+    check('úvodní stránka: štítek „Sdíleno s 1 člověkem“', 'Sdíleno s 1' in pg.inner_text('#tiles'))
+    # mapa sdílená se mnou jen ke čtení
+    pg.evaluate("""(()=>{const S=window.__S;S.maps['22222222-aaaa-bbbb-cccc-000000000001']={id:'22222222-aaaa-bbbb-cccc-000000000001',title:'Plán týmu (sdílený)',layout:'map',root:'gr',nodes:{gr:{id:'gr',text:'Plán týmu',parent:null,children:[]}},t:Date.now(),role:'viewer',owner_email:'petr@example.cz'}})()""")
+    pg.click('#bHome'); pg.wait_for_timeout(600)
+    check('sdílená mapa na úvodní stránce s vlastníkem a oprávněním', 'Sdílí petr@example.cz · jen čtení' in pg.inner_text('#tiles'))
+    pg.locator('.tile[data-o]', has_text='Plán týmu').click(); pg.wait_for_timeout(500)
+    n0 = len(calls(pg, 'patchMap'))
+    rb2 = pg.locator('.n').first.bounding_box(); pg.mouse.dblclick(rb2['x'] + rb2['width'] / 2, rb2['y'] + rb2['height'] / 2); pg.wait_for_timeout(300)
+    check('jen čtení: úpravy zablokované s vysvětlením', 'jen ke čtení' in pg.inner_text('#msg') and len(calls(pg, 'patchMap')) == n0 and pg.locator('#ed').is_hidden() if pg.locator('#ed').count() else 'jen ke čtení' in pg.inner_text('#msg'))
+    pg.click('#bHome'); pg.wait_for_timeout(400)
+    t2 = pg.locator('.tile[data-o]', has_text='Plán týmu'); t2.locator('[data-menu]').click(); pg.wait_for_timeout(100)
+    check('sdílená mapa: v menu Opustit místo Smazat', pg.locator('#tileMenu [data-m=leave]').is_visible() and pg.locator('#tileMenu [data-m=del]').is_hidden())
+    pg.keyboard.press('Escape'); pg.mouse.click(5, 5); pg.wait_for_timeout(100)
+
     # ---- záloha účtu ----
     import zipfile, json as _json
-    nmaps = pg.evaluate("Object.keys(JSON.parse(sessionStorage.getItem('__mock')).maps).length")
+    nmaps = pg.evaluate("Object.values(JSON.parse(sessionStorage.getItem('__mock')).maps).filter(m=>!m.role||m.role==='owner').length")
     with pg.expect_download() as dl:
         pg.click('#bHome'); pg.wait_for_timeout(400); pg.click('#home [data-h=backup]')
     z = zipfile.ZipFile(dl.value.path()); names = z.namelist(); man = _json.loads(z.read('manifest.json'))
@@ -288,7 +384,7 @@ with sync_playwright() as p:
     up0 = len(calls(pg, 'upload'))
     pg.set_input_files('#restoreIn', '/tmp/zaloha.zip'); pg.wait_for_timeout(2500)
     nm2 = pg.evaluate("Object.keys(JSON.parse(sessionStorage.getItem('__mock')).maps).length")
-    check('obnova: mapy přidány jako kopie', nm2 == nmaps * 2, (nmaps, nm2))
+    check('obnova: mapy přidány jako kopie', nm2 == nmaps * 2 + 1, (nmaps, nm2))
     check('obnova: přílohy znovu nahrány', len(calls(pg, 'upload')) - up0 >= 2 and 'Obnoveno' in pg.inner_text('#msg'))
     check('obnova na úvodní stránce: hláška je vidět a dlaždice přibyly', pg.locator('#home').is_visible() and pg.locator('#msg').is_visible() and pg.locator('.tile[data-o]').count() == nm2)
     pg.set_input_files('#restoreIn', f'{FIX}/plan.xmind'); pg.wait_for_timeout(800)
@@ -332,6 +428,23 @@ with sync_playwright() as p:
     # ---- Google: účet bez pozvánky ----
     ctx, pg, errs = page_with(b, logged=False, url=URL + '?error=server_error&error_description=Database+error+saving+new+user')
     check('Google bez pozvánky: srozumitelná hláška a čistá adresa', 'nemá pozvánku' in pg.inner_text('#aMsg') and 'error' not in pg.url)
+    ctx.close()
+
+    # ---- veřejný náhled bez přihlášení ----
+    ctx, pg, errs = page_with(b, logged=False, url=URL + '#v=' + 'a' * 64)
+    pg.wait_for_timeout(600)
+    check('náhled: mapa bez přihlášení, lišta s názvem', pg.locator('#auth').is_hidden() and 'Projekt Vánoce' in pg.evaluate("document.getElementById('nodes').textContent") and 'Veřejná mapa' in pg.inner_text('#viewBar'))
+    check('náhled: bez účtu, úprav a AI', pg.locator('#bAcct').is_hidden() and pg.locator('#bShare').is_hidden() and pg.locator('.tab[data-tab="Domů"]').is_hidden() and pg.locator('.dock .ai').is_hidden())
+    kb = pg.locator('.n', has_text='Karta s textem').bounding_box(); pg.mouse.click(kb['x'] + 10, kb['y'] + kb['height'] / 2); pg.wait_for_timeout(300)
+    check('náhled: klik otevře kartu jen ke čtení', pg.locator('#props').is_visible() and pg.input_value('#pDesc') == 'Tajný plán večírku' and pg.locator('#pTagIn').is_hidden())
+    pg.mouse.dblclick(kb['x'] + 10, kb['y'] + kb['height'] / 2); pg.wait_for_timeout(300)
+    check('náhled: úpravy zablokované', 'náhled jen ke čtení' in pg.inner_text('#msg') and not calls(pg, 'saveMap'))
+    pg.screenshot(path=f'{OUT}/p9_public_view.png')
+    check('žádné JS chyby (náhled)', not errs, errs)
+    ctx.close()
+    ctx, pg, errs = page_with(b, logged=False, url=URL + '#v=' + 'c' * 64)
+    pg.wait_for_timeout(600)
+    check('náhled: neplatný odkaz srozumitelně', 'neplatí' in pg.inner_text('#viewBar') and pg.locator('#auth').is_hidden())
     ctx.close()
 
     # ---- člen: bez správy ----

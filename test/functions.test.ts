@@ -204,6 +204,8 @@ await t('neplatné JSON / metoda', async () => {
       inviteUser: async (e: string) => { invites.push(e); },
       cleanup: async () => {},
       adminFromJwt: async (j: string) => j === 'jwtA' ? A : null,
+      noticeSentSince: async (e: string) => rows.some((r) => r.status === 'existing' && r.email === e),
+      logNotice: async (e: string, ip: string) => { rows.push({ id: crypto.randomUUID(), email: e, ip_hash: ip, status: 'existing', created_at: new Date().toISOString() }); },
     };
     return { rd, rows, mails, invites };
   };
@@ -220,13 +222,18 @@ await t('neplatné JSON / metoda', async () => {
   });
   await t('žádost: honeypot, neplatný e-mail, chybějící jméno', async () => {
     const { rd, rows } = mkR();
-    assert.equal((await handleRequestInvite(preq({ email: 'a@x.cz', name: 'A', website: 'spam' }), rd)).status, 200); assert.equal(rows.length, 0);
+    assert.equal((await handleRequestInvite(preq({ email: 'a@x.cz', name: 'A', website: 'spam' }), rd)).status, 200); assert.equal((await handleRequestInvite(preq({ email: 'b@x.cz', name: 'B', mb_trap: 'x' }), rd)).status, 200); assert.equal(rows.length, 0);
     assert.equal((await handleRequestInvite(preq({ email: 'neni-email', name: 'A' }), rd)).status, 400);
     assert.equal((await handleRequestInvite(preq({ email: 'a@x.cz', name: '' }), rd)).status, 400);
   });
-  await t('žádost: existující účet ani duplicita se neprozradí', async () => {
+  await t('žádost: existující účet dostane připomínku (1× za 24 h), ne pozvánku', async () => {
+    const { rd, rows, mails } = mkR();
+    const r1 = await J(await handleRequestInvite(preq({ email: 'clen@x.cz', name: 'C' }), rd)); assert.equal(r1.status, 200); assert.deepEqual(r1.body, { ok: true });
+    assert.equal(mails.length, 1); assert.deepEqual(mails[0].body.to, ['clen@x.cz']); assert.ok(mails[0].body.html.includes('Zapomenuté heslo')); assert.ok(!rows.some((r) => r.status === 'pending'));
+    await handleRequestInvite(preq({ email: 'clen@x.cz', name: 'C' }, '7.7.7.7'), rd); assert.equal(mails.length, 1, 'podruhé do 24 h už ne');
+  });
+  await t('žádost: duplicita se neprozradí', async () => {
     const { rd, rows } = mkR();
-    assert.equal((await handleRequestInvite(preq({ email: 'clen@x.cz', name: 'C' }), rd)).status, 200); assert.equal(rows.length, 0);
     await handleRequestInvite(preq({ email: 'd@x.cz', name: 'D' }, '9.9.9.9'), rd);
     assert.equal((await handleRequestInvite(preq({ email: 'd@x.cz', name: 'D' }, '8.8.8.8'), rd)).status, 200); assert.equal(rows.length, 1);
   });

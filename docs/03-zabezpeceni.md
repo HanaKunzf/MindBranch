@@ -55,6 +55,26 @@ Všechny body v sekcích 3–7 jsou pokryté automatickými testy (viz kapitola 
 
 Veřejná registrace je vypnutá (`enable_signup = false` a stejné nastavení v Supabase Auth). Přihlašovací odkaz e-mailem se posílá s `shouldCreateUser: false`, takže ani touto cestou nový účet nevznikne.
 
+### 3.1b Žádosti o pozvánku z webu
+
+- Formulář na `o-aplikaci.html` volá veřejnou funkci `public/request-invite`. Ochrana: skryté pole proti robotům, max. 3 žádosti za hodinu z jedné IP (ukládá se jen otisk IP, ne adresa), max. 100 čekajících žádostí.
+- Odpověď je vždy stejná – formulář neprozradí, zda účet nebo žádost už existuje. Majiteli existujícího účtu přijde na jeho adresu připomínka s odkazem na přihlášení a obnovu hesla (nejvýš 1× za 24 h).
+- Správkyni přijde e-mail s odkazem `schvalit.html#t=…`. Token (256 bitů) je za `#`, takže se neposílá serveru Netlify ani do logů; v databázi je jen jeho SHA-256. Platí 30 dní, schválení i zamítnutí je jednorázové a provede se až po kliknutí na tlačítko (antivirové skenery odkazů nic neschválí).
+- Tabulka `invite_requests` má zapnuté RLS bez politik – z prohlížeče se k ní nedostane nikdo, ani přihlášený uživatel. Správcovské akce v aplikaci ověřují JWT a roli `admin` přímo ve funkci. Vyřízené žádosti se mažou 90 dní po rozhodnutí.
+
+### 3.1c E-maily
+
+- Systémové e-maily (pozvánka, přihlašovací odkaz, nové heslo, změna e-mailu) odesílá Supabase Auth přes SMTP služby Resend z `noreply@mindbranch.cz` (doména ověřená přes SPF a DKIM).
+- Oznámení o žádostech posílá funkce `public` přes Resend API; klíč je jen v tajných proměnných funkce (`RESEND_API_KEY`).
+
+### 3.1d Sdílení map
+
+- Sdílet lze jen s existujícími aktivními uživateli; o přístupu rozhoduje funkce `map_role()` (vlastník / editor / čtenář) použitá v pravidlech RLS.
+- Čtenář mapu jen čte; zápis jde výhradně přes `apply_map_patch()`, která roli ověří. Smazat mapu a sdílet ji může jen vlastník.
+- Živé změny a přítomnost běží přes soukromé kanály Supabase Realtime `map:<id>`; pravidla na `realtime.messages` pustí do kanálu jen lidi s přístupem a vysílat změny jen vlastníka a editory.
+- Veřejný náhled: 256bitový token v části URL za `#` (neodchází na server Netlify ani do logů). Funkce `public_map()` (jediná dostupná nepřihlášeným) vrátí podle tokenu jen název, rozvržení a obsah mapy; soubory příloh nezpřístupní. Zrušením nebo výměnou odkazu náhled okamžitě přestane fungovat.
+- Přílohy sdílené mapy čtou všichni s přístupem (podepsané odkazy na 1 hodinu); nahrávat může každý jen do své složky.
+
 ### 3.2 Přihlášení a relace
 
 - Heslo nebo jednorázový odkaz e-mailem (magic link). Obnova hesla odkazem e-mailem.
