@@ -21,6 +21,7 @@ const err = (m, code) => { throw {code: code || 400, message: m}; };
 window.__MM_BACKEND = {
   async init(cb) { window.__authcb = cb; return S.logged ? {id: 'u1', email: 'hana@example.cz'} : null; },
   async signIn(e, p) { log('signIn', e); if (p !== 'spravneheslo1') err('Nesprávný e-mail nebo heslo.'); S.logged = true; save(); },
+  async providers() { return {google: true, email: true}; }, async google() { log('google'); },
   async magic(e) { log('magic', e); }, async reset(e) { log('reset', e); },
   async setPassword(p) { log('setPassword', p.length); S.logged = true; save(); },
   async signOut() { log('signOut'); S.logged = false; save(); },
@@ -79,6 +80,9 @@ with sync_playwright() as p:
     # ---- přihlášení ----
     ctx, pg, errs = page_with(b, logged=False)
     check('nepřihlášený vidí přihlášení', pg.locator('#fLogin').is_visible())
+    check('tlačítko Google, když je zapnutý v Supabase', pg.locator('#aGoogle').is_visible())
+    pg.click('#aGoogle'); pg.wait_for_timeout(200)
+    check('klik na Google spustí OAuth', len(calls(pg, 'google')) == 1)
     pg.screenshot(path=f'{OUT}/p1_login.png')
     pg.fill('#aEmail', 'hana@example.cz'); pg.fill('#aPw', 'spatne'); pg.click('#fLogin button[type=submit]'); pg.wait_for_timeout(300)
     check('špatné heslo -> chyba', 'Nesprávný' in pg.inner_text('#aMsg'))
@@ -250,6 +254,11 @@ with sync_playwright() as p:
     pg.click('#bAcct'); pg.click('#amOut'); pg.wait_for_timeout(1200)
     check('odhlášení -> přihlašovací obrazovka', pg.locator('#fLogin').is_visible())
     check('žádné JS chyby (desktop)', not errs, errs)
+    ctx.close()
+
+    # ---- Google: účet bez pozvánky ----
+    ctx, pg, errs = page_with(b, logged=False, url=URL + '?error=server_error&error_description=Database+error+saving+new+user')
+    check('Google bez pozvánky: srozumitelná hláška a čistá adresa', 'nemá pozvánku' in pg.inner_text('#aMsg') and 'error' not in pg.url)
     ctx.close()
 
     # ---- člen: bez správy ----

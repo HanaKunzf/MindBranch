@@ -63,7 +63,13 @@ npx supabase functions deploy api
 2. **URL Configuration:** Site URL = adresa aplikace. Do povolených přesměrování přidej tutéž adresu.
 3. **Heslo:** minimální délka 10 znaků. Pokud to tarif umožňuje, zapni kontrolu uniklých hesel.
 4. **SMTP:** nastav vlastní odesílání e-mailů (Authentication → Emails → SMTP).
-5. **E-mailové šablony:** přelož do češtiny pozvánku („Invite user“), přihlašovací odkaz („Magic link“) a obnovu hesla („Reset password“). Odkaz v šabloně ponech beze změny.
+5. **Přihlášení přes Google (volitelné):**
+   1. [Google Cloud Console](https://console.cloud.google.com/) → nový projekt → **Google Auth Platform** (OAuth consent screen): typ *External*, název aplikace, e-mail podpory. Rozsahy stačí základní (`openid`, `email`, `profile`). Pro pár lidí můžeš nechat stav *Testing* a přidat je jako testovací uživatele, nebo aplikaci publikovat (u základních rozsahů bez ověřování Googlem).
+   2. **Clients → Create client → Web application.** *Authorized JavaScript origins:* adresa aplikace (např. `https://mindbranch.netlify.app`). *Authorized redirect URIs:* `https://<ref-projektu>.supabase.co/auth/v1/callback`.
+   3. Zkopíruj **Client ID** a **Client secret** do Supabase → Authentication → Sign In / Providers → **Google** → Enable → Save.
+   4. Hotovo. Tlačítko „Pokračovat přes Google“ se v aplikaci objeví samo (aplikace se ptá Supabase, jestli je Google zapnutý).
+   - Registrace zůstává vypnutá a databázový trigger `invite_only` odmítne každý účet bez pozvánky. Google přihlášení se připojí k existujícímu (pozvanému a potvrzenému) účtu se stejným e-mailem.
+6. **E-mailové šablony:** přelož do češtiny pozvánku („Invite user“), přihlašovací odkaz („Magic link“) a obnovu hesla („Reset password“). Odkaz v šabloně ponech beze změny.
 
 ## 5. Frontend
 

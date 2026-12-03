@@ -228,6 +228,9 @@ body.at-home .brand{display:block}
 .abox label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
 .abox input{height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
 .abox .btn{width:100%;justify-content:center}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#1f1f1f;font-weight:600;font-size:15px;width:100%}
+.gbtn:hover{background:#f6f7f9}.gbtn svg{width:20px;height:20px}
+.orl{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:4px 0}.orl:before,.orl:after{content:"";flex:1;height:1px;background:var(--line)}
 .lnk{background:none;border:0;color:var(--accent);padding:8px 0;min-height:44px;text-align:left;font-size:14px}
 #aMsg{min-height:20px;font-size:14px}#aMsg.err{color:#d9433b}
 .form{display:grid;gap:10px}.form[hidden]{display:none}
@@ -265,6 +268,7 @@ body.at-home .brand{display:block}
   <h1><svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><rect x="8" y="10" width="12" height="8" rx="3" fill="#1d4f91"/><path d="M20 14c3 0 3-7 6-7M20 14c3 0 3 7 6 7M8 14c-3 0-3-7-6-7M8 14c-3 0-3 7-6 7" stroke="#f08a24" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="appName">MindBranch</span></h1>
   <p id="aSub">Přihlas se ke svým mapám.</p>
   <form class="form" id="fLogin"><label>E-mail<input id="aEmail" type="email" autocomplete="email" required></label><label>Heslo<input id="aPw" type="password" autocomplete="current-password" required></label><button class="btn pri" type="submit">Přihlásit</button>
+    <div id="aOAuth" hidden><div class="orl">nebo</div><button class="gbtn" type="button" id="aGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-8 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Pokračovat přes Google</button></div>
     <button class="lnk" type="button" id="aMagic">Poslat přihlašovací odkaz e-mailem</button><button class="lnk" type="button" id="aForgot">Zapomenuté heslo</button></form>
   <form class="form" id="fSetPw" hidden><label>Nové heslo (min. 10 znaků)<input id="aPw1" type="password" autocomplete="new-password" minlength="10" required></label><label>Heslo znovu<input id="aPw2" type="password" autocomplete="new-password" minlength="10" required></label><button class="btn pri" type="submit">Uložit heslo a pokračovat</button></form>
   <div id="aMsg" role="status"></div>
@@ -974,6 +978,8 @@ function makeSupabaseBE(cfg){
     async init(onChange){await loadLib();sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       sb.auth.onAuthStateChange((ev,s)=>{session=s;onChange&&onChange(ev,s)});const {data}=await sb.auth.getSession();session=data.session;return session?{id:session.user.id,email:session.user.email}:null},
     async signIn(email,password){E(await sb.auth.signInWithPassword({email,password}),'Nesprávný e-mail nebo heslo.')},
+    async providers(){try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/auth/v1/settings',{headers:{apikey:cfg.supabaseAnonKey}});if(!r.ok)return{};const j=await r.json();return j.external||{}}catch(_){return{}}},
+    async google(){E(await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}}))},
     async magic(email){E(await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}}))},
     async reset(email){E(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}))},
     async setPassword(password){E(await sb.auth.updateUser({password}))},
@@ -1021,9 +1027,12 @@ async function delMap(id){try{await BE.deleteMap(id)}catch(e){say('Smazání se 
 const aMsg=(t,err)=>{const m=$('#aMsg');m.textContent=t||'';m.classList.toggle('err',!!err)};
 function showAuth(mode){$('#auth').hidden=false;$('#fLogin').hidden=mode!=='login';$('#fSetPw').hidden=mode!=='setpw';
   $('#aSub').textContent=mode==='setpw'?'Nastav si heslo ke svému účtu.':mode==='config'?'Aplikace není nastavená: chybí config.js s adresou Supabase.':'Přihlas se ke svým mapám.';if(mode==='config')$('#fLogin').hidden=true}
+const OAUTHERR=(()=>{const q=new URLSearchParams((location.search+'&'+location.hash.slice(1)).replace(/^\?/,''));const d=q.get('error_description')||q.get('error');if(!d)return'';history.replaceState(null,'',location.pathname);
+  return /saving new user|signups? not allowed|not allowed for this instance|invite/i.test(d)?'Tento účet nemá pozvánku. Požádej správce, ať pozve přesně tenhle e-mail (stejný jako u Google účtu).':/access_denied|cancel/i.test(d)?'Přihlášení přes Google bylo zrušeno.':'Přihlášení přes Google se nepovedlo: '+d})();
 const URLFLAG=(()=>{const h=location.hash+location.search;return /type=(invite|recovery)/.test(h)?'setpw':/type=magiclink|type=signup/.test(h)?'magic':''})();
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();aMsg('Přihlašuji…');try{await BE.signIn($('#aEmail').value.trim(),$('#aPw').value);aMsg('');await startApp()}catch(err){aMsg(err?.message||'Přihlášení se nepovedlo.',true)}});
 $('#aMagic').onclick=async()=>{const em=$('#aEmail').value.trim();if(!em){aMsg('Vyplň e-mail.',true);return}try{await BE.magic(em);aMsg('Pokud je e-mail pozvaný, přišel ti přihlašovací odkaz.')}catch(err){aMsg(err?.message||'Odeslání se nepovedlo.',true)}};
+$('#aGoogle').onclick=async()=>{aMsg('Přesměrovávám na Google…');try{await BE.google()}catch(err){aMsg(err?.message||'Přihlášení přes Google se nepovedlo.',true)}};
 $('#aForgot').onclick=async()=>{const em=$('#aEmail').value.trim();if(!em){aMsg('Vyplň e-mail.',true);return}try{await BE.reset(em);aMsg('Odkaz pro nastavení hesla je na cestě do e-mailu.')}catch(err){aMsg(err?.message||'Odeslání se nepovedlo.',true)}};
 $('#fSetPw').addEventListener('submit',async e=>{e.preventDefault();const a=$('#aPw1').value,b=$('#aPw2').value;if(a.length<10){aMsg('Heslo musí mít aspoň 10 znaků.',true);return}if(a!==b){aMsg('Hesla se neshodují.',true);return}
   try{await BE.setPassword(a);history.replaceState(null,'',location.pathname);aMsg('');await startApp()}catch(err){aMsg(err?.message||'Heslo se nepodařilo uložit.',true)}});
@@ -1233,7 +1242,7 @@ renderRibbon();M=newMap();refresh(true);
 document.fonts&&document.fonts.ready.then(()=>refresh(true));
 (async()=>{if(!BE){showAuth('config');return}
   try{const u=await BE.init((ev)=>{if(ev==='PASSWORD_RECOVERY')showAuth('setpw');if(ev==='SIGNED_OUT'&&ME){ME=null;showAuth('login')}});
-    if(u&&URLFLAG==='setpw'){showAuth('setpw');return}if(u)await startApp();else showAuth('login')}
+    if(u&&URLFLAG==='setpw'){showAuth('setpw');return}if(u)await startApp();else{showAuth('login');if(OAUTHERR)aMsg(OAUTHERR,true);BE.providers().then(p=>{$('#aOAuth').hidden=!p.google})}}
   catch(e){showAuth('login');aMsg(e?.message||'Aplikaci se nepodařilo spustit.',true)}})();
 syncUI();
 window.__mm={get M(){return M},get T(){return T},get sel(){return sel},get AIS(){return AIS}};
