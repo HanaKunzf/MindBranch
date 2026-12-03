@@ -1,5 +1,10 @@
 # Historie verzí
 
+## v1.4.0 – 3. 12. 2026
+- Veřejná stránka „O aplikaci“ (`o-aplikaci.html`) a Zásady ochrany osobních údajů (`soukromi.html`) – podklad pro vlastní doménu a ověření u Googlu.
+- Odkazy na obě stránky z přihlášení a z Nápovědy.
+- Oprava: styly průvodce „Jak začít“ už neovlivňují ukazatel kroků při zpracování nahrávky.
+
 ## v1.3.1 – 3. 12. 2026
 - Favicon s logem aplikace (SVG + ICO), ikona pro plochu iPhonu a Androidu (`site.webmanifest`).
 

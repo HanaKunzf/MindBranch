@@ -144,12 +144,12 @@ body.at-home .brand{display:block}
 .onb{position:relative;margin:0 0 20px;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
 .onb h2{margin:0 0 4px;font-size:19px}.onb>p{margin:0 0 14px;color:var(--muted);font-size:14px}
 .onb .x{position:absolute;top:8px;right:8px}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.steps li{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
-.steps .no{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--accent);color:#fff}
-.steps li.done .no{background:#3aa655}.steps li.done b{text-decoration:line-through;opacity:.7}
-.steps b{display:block;font-size:14px;margin-bottom:2px}.steps span{display:block;font-size:13px;color:var(--muted);line-height:1.4}
-.steps button{margin-top:8px;height:36px;padding:0 12px;font-size:13px}
+.onb .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.onb .steps li{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.onb .steps .no{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--accent);color:#fff}
+.onb .steps li.done .no{background:#3aa655}.onb .steps li.done b{text-decoration:line-through;opacity:.7}
+.onb .steps b{display:block;font-size:14px;margin-bottom:2px}.onb .steps span{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.onb .steps button{margin-top:8px;height:36px;padding:0 12px;font-size:13px}
 .hempty{text-align:center;padding:40px 16px;color:var(--muted)}
 .menu{position:fixed;z-index:9;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;display:grid}
 .menu[hidden]{display:none}
@@ -287,6 +287,7 @@ body.at-home .brand{display:block}
   <form class="form" id="fSetPw" hidden><label>Nové heslo (min. 10 znaků)<input id="aPw1" type="password" autocomplete="new-password" minlength="10" required></label><label>Heslo znovu<input id="aPw2" type="password" autocomplete="new-password" minlength="10" required></label><button class="btn pri" type="submit">Uložit heslo a pokračovat</button></form>
   <div id="aMsg" role="status"></div>
   <p class="hint">Registrace je jen na pozvánku. O přístup požádej správkyni aplikace.</p>
+  <p class="hint alinks"><a href="o-aplikaci.html">Co je MindBranch</a> · <a href="soukromi.html">Ochrana osobních údajů</a></p>
 </div></div>
 <div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amOut">Odhlásit</button></div>
 <section id="vw" hidden aria-live="polite"></section>
@@ -396,6 +397,7 @@ body.at-home .brand{display:block}
 
 <div class="sheet" id="helpSheet" hidden><div class="panel help">
   <h2>Nápověda</h2>
+  <p class="hint"><a href="o-aplikaci.html" target="_blank" rel="noopener">O aplikaci</a> · <a href="soukromi.html" target="_blank" rel="noopener">Ochrana osobních údajů</a></p>
   <p><button class="btn" type="button" id="bOnb">Zobrazit průvodce „Jak začít“ na úvodní stránce</button></p>
   <details open><summary>Rychlý start</summary><div><ul>
     <li>Klikni na téma a stiskni <kbd>Tab</kbd> pro podtéma, <kbd>Enter</kbd> pro téma vedle. Psaním rovnou přepíšeš název.</li>

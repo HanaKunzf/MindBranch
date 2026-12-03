@@ -109,6 +109,21 @@ Výchozí `web/_headers` povoluje spojení na `*.supabase.co`. Přísnější ve
    - **Vercel:** hlavičky z `_headers` přepiš do `vercel.json` (sekce `headers`).
 4. Otevři aplikaci. Měla by se ukázat přihlašovací obrazovka.
 
+## 5b. Vlastní doména a ověření u Googlu
+
+1. **Netlify → Domain management → Add a domain** → `mindbranch.cz`. U registrátora nastav DNS podle Netlify (A záznam `@` na load balancer Netlify, CNAME `www` na `mindbranch.netlify.app`, nebo přesuň nameservery na Netlify). HTTPS certifikát vystaví Netlify sám.
+2. **Supabase → Authentication → URL Configuration:** Site URL `https://mindbranch.cz`, Redirect URLs přidej `https://mindbranch.cz` (starou adresu nech, dokud vše nefunguje).
+3. **Serverová funkce – povolený původ a adresa pro pozvánky:**
+   ```sql
+   update private.app_config set value = 'https://mindbranch.cz,https://mindbranch.netlify.app' where key = 'app_origin';
+   update private.app_config set value = 'https://mindbranch.cz' where key = 'app_url';
+   ```
+4. **Google Cloud → Clients → tvůj klient:** do *Authorized JavaScript origins* přidej `https://mindbranch.cz`.
+5. **Google Search Console:** přidej doménu `mindbranch.cz` (typ *Doména*) a ověř TXT záznamem v DNS.
+6. **Google Auth Platform → Branding:** název MindBranch, logo (`web/icon-512.png`, pozor – s logem je ověření povinné), domovská stránka `https://mindbranch.cz/o-aplikaci.html`, zásady `https://mindbranch.cz/soukromi.html`, Authorized domains `mindbranch.cz`. Pak **Verify branding**.
+
+Veřejné stránky: `web/o-aplikaci.html` (popis aplikace), `web/soukromi.html` (zásady ochrany osobních údajů – před zveřejněním je zkontroluj).
+
 ## 6. První správce
 
 1. V Supabase: **Authentication → Users → Invite user** a pozvi sama sebe.

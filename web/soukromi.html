@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ochrana osobních údajů – MindBranch</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="o-aplikaci.html"><img src="favicon.svg" alt="">MindBranch</a>
+  <a class="btn" href="./">Přihlásit se</a>
+</div></header>
+
+<main class="doc">
+<h1>Zásady ochrany osobních údajů</h1>
+<p class="meta">Platné od 3. 12. 2026</p>
+
+<p>Tyto zásady popisují, jaké osobní údaje aplikace MindBranch (dále „aplikace“) zpracovává, proč, jak dlouho a jaká máš práva. Aplikace je v uzavřeném provozu: účet vzniká jen na pozvánku a je zdarma.</p>
+
+<h2>1. Správce</h2>
+<p>Hana Kunzfeldová, IČO 73119521, Česká republika.<br>Kontakt pro otázky k osobním údajům: <a href="mailto:kunzfeldova.hana@gmail.com">kunzfeldova.hana@gmail.com</a>.</p>
+
+<h2>2. Jaké údaje zpracováváme a proč</h2>
+<table>
+<tr><th>Údaje</th><th>Účel</th><th>Právní základ</th></tr>
+<tr><td>E-mail, heslo (uložené jen jako zašifrovaný otisk), datum pozvání a posledního přihlášení, role</td><td>Vytvoření a správa účtu, přihlášení, zabezpečení</td><td>Plnění smlouvy (poskytnutí aplikace)</td></tr>
+<tr><td>Při přihlášení přes Google: e-mail, jméno a profilová fotka z Google účtu</td><td>Přihlášení a propojení s existujícím pozvaným účtem</td><td>Plnění smlouvy</td></tr>
+<tr><td>Obsah, který vytvoříš: mapy, texty, termíny, přílohy, nahrávky</td><td>Uložení a zobrazení tvých dat</td><td>Plnění smlouvy</td></tr>
+<tr><td>Tvé API klíče k AI službám (šifrovaně), nastavení AI</td><td>Volání AI služby tvým jménem</td><td>Plnění smlouvy</td></tr>
+<tr><td>Záznamy o využití AI (čas, služba, počet tokenů nebo sekund, úspěch) – bez obsahu dotazů</td><td>Přehled spotřeby pro tebe, ochrana proti zneužití (limit požadavků)</td><td>Plnění smlouvy, oprávněný zájem</td></tr>
+<tr><td>Technické záznamy serveru (IP adresa, čas, chybové hlášky)</td><td>Bezpečnost a řešení chyb</td><td>Oprávněný zájem</td></tr>
+</table>
+<p>Aplikace nepoužívá analytiku, reklamní ani sledovací cookies. V prohlížeči se ukládá jen přihlašovací relace a tvoje drobná nastavení (localStorage).</p>
+
+<h2>3. Údaje z Google účtu</h2>
+<p>Při přihlášení přes Google aplikace žádá jen základní oprávnění <code>openid</code>, <code>email</code> a <code>profile</code>. Údaje používá výhradně k přihlášení do tvého účtu MindBranch. Nepřistupuje k tvým e-mailům, kalendáři, souborům ani kontaktům, údaje nikomu neprodává, nepoužívá je k reklamě ani k trénování AI modelů.</p>
+<p>Použití a předávání informací získaných z Google API se řídí <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, včetně požadavků na omezené použití (Limited Use).</p>
+
+<h2>4. AI služby</h2>
+<p>AI funkce fungují jen s tvým vlastním API klíčem. Když AI použiješ, odešle server text, o který žádáš (např. názvy témat nebo přepis nahrávky), přímo poskytovateli, kterého sis vybrala/vybral (např. Anthropic, OpenAI, Google, Mistral). Toto předání probíhá na tvůj pokyn a podle smluvních podmínek mezi tebou a daným poskytovatelem. Aplikace obsah dotazů ani odpovědí neukládá, pokud si výsledek sám/sama neuložíš do mapy.</p>
+
+<h2>5. Komu údaje svěřujeme (zpracovatelé)</h2>
+<table>
+<tr><th>Zpracovatel</th><th>Služba</th><th>Umístění</th></tr>
+<tr><td>Supabase, Inc.</td><td>Databáze, přihlašování, úložiště souborů, serverové funkce</td><td>EU – Frankfurt (AWS eu-central-1)</td></tr>
+<tr><td>Netlify, Inc.</td><td>Hosting webu aplikace (statické soubory)</td><td>Globální síť (CDN)</td></tr>
+<tr><td>Google LLC</td><td>Přihlášení přes Google (jen pokud ho použiješ)</td><td>USA / EU</td></tr>
+</table>
+<p>Předání mimo EU probíhá na základě standardních smluvních doložek nebo rámce EU–USA pro ochranu dat (Data Privacy Framework). Údaje neprodáváme ani nepředáváme dalším stranám, s výjimkou zákonné povinnosti.</p>
+
+<h2>6. Jak dlouho údaje uchováváme</h2>
+<ul>
+<li>Účet a jeho obsah: po dobu existence účtu. Po zrušení účtu se data smažou do 30 dnů.</li>
+<li>Záznamy o využití AI: po dobu existence účtu.</li>
+<li>Technické záznamy serveru: podle nastavení poskytovatele, zpravidla dny až týdny.</li>
+<li>Zálohy databáze u poskytovatele: podle jeho běžného cyklu, poté se přepíšou.</li>
+</ul>
+
+<h2>7. Zabezpečení</h2>
+<p>Přístup jen na pozvánku, šifrované spojení (HTTPS), oddělení dat jednotlivých uživatelů přímo v databázi, API klíče šifrované algoritmem AES-256-GCM, soukromé úložiště příloh s časově omezenými odkazy a bezpečnostní hlavičky prohlížeče. Podrobný popis je v <a href="https://github.com/HanaKunzf/MindBranch/blob/main/docs/03-zabezpeceni.md">technické dokumentaci zabezpečení</a>.</p>
+
+<h2>8. Tvá práva</h2>
+<p>Máš právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a právo vznést námitku proti zpracování na základě oprávněného zájmu. Kopii všech svých dat si kdykoli stáhneš sama/sám přes <b>Zálohovat vše</b> v aplikaci. Pro ostatní požadavky napiš na kontakt výše – odpovíme do 30 dnů.</p>
+<p>Máš také právo podat stížnost u Úřadu pro ochranu osobních údajů (<a href="https://uoou.gov.cz">uoou.gov.cz</a>).</p>
+
+<h2>9. Změny zásad</h2>
+<p>Pokud se zásady podstatně změní, dáme vědět v aplikaci nebo e-mailem. Aktuální verze je vždy na této stránce.</p>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 MindBranch · Hana Kunzfeldová</span>
+  <span><a href="o-aplikaci.html">O aplikaci</a> · <a href="./">Přihlášení</a></span>
+</div></footer>
+</body>
+</html>
