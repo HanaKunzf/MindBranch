@@ -124,6 +124,16 @@ Výchozí `web/_headers` povoluje spojení na `*.supabase.co`. Přísnější ve
 
 Veřejné stránky: `web/o-aplikaci.html` (popis aplikace), `web/soukromi.html` (zásady ochrany osobních údajů – před zveřejněním je zkontroluj).
 
+## 5c. Odesílání e-mailů z vlastní domény (Resend)
+
+Bez vlastního SMTP doručuje Supabase e-maily jen členům týmu projektu – pozvánky ostatním by selhaly.
+
+1. [resend.com](https://resend.com) → účet zdarma (100 e-mailů denně) → **Domains → Add domain** `mindbranch.cz`, region EU.
+2. Záznamy, které Resend ukáže (TXT pro DKIM, MX a TXT pro SPF na subdoméně `send`), vlož do **Netlify → Domains → mindbranch.cz → DNS records**. V Resend klikni **Verify**.
+3. **API Keys → Create API key** (Sending access, doména mindbranch.cz). Klíč nikam neposílej, vlož ho jen do Supabase.
+4. **Supabase → Authentication → Emails → SMTP Settings → Enable custom SMTP:** sender `noreply@mindbranch.cz`, název `MindBranch`, host `smtp.resend.com`, port `465`, username `resend`, password = API klíč.
+5. **Authentication → Emails → Templates:** vlož české šablony ze `supabase/templates/` (Invite user, Magic link, Reset password, Change email) a předměty z `supabase/config.toml`.
+
 ## 6. První správce
 
 1. V Supabase: **Authentication → Users → Invite user** a pozvi sama sebe.
