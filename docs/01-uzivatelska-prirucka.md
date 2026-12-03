@@ -16,7 +16,8 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 ## 2. Obrazovka
 
 - **Horní lišta:** název mapy (klikni a přepiš), stav ukládání, zpět/znovu, nápověda, účet.
-- **Pás karet (ribbon):** Domů, Značky, Návrh, Zobrazení, AI, Soubor.
+- **Úvodní stránka (klik na logo):** všechny mapy jako dlaždice – ikona, název, popis a čas poslední úpravy. Vyhledávání (i bez diakritiky) a řazení podle data nebo názvu.
+- **Pás karet (ribbon):** Domů, Značky, Návrh, Zobrazení, AI.
 - **Plocha:** mapa. Tažením posouváš, kolečkem nebo dvěma prsty přibližuješ.
 - **Dole:** pole pro pokyny AI.
 
@@ -112,13 +113,14 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 
 ## 8. Mapy, import a export
 
-- **Soubor → Moje mapy:** seznam map, nová mapa, otevření, smazání (dvojím kliknutím).
-- **Soubor → Import souboru:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy a plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
-- **Soubor → Export / import:** osnova v Markdownu (vložíš do Wordu, Notionu, e-mailu) nebo JSON. Import osnovy funguje i vložením textu.
+- **Úvodní stránka → dlaždice:** klik mapu otevře. Přes **⋯** změníš název, popis a ikonu (18 na výběr), exportuješ nebo smažeš mapu (s potvrzením).
+- **Úvodní stránka → Nová mapa / Z AI / Z nahrávky:** prázdná mapa, mapa vygenerovaná AI nebo mapa z audia či videa.
+- **Úvodní stránka → Import:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy a plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
+- **⋯ u dlaždice → Exportovat:** osnova v Markdownu (vložíš do Wordu, Notionu, e-mailu) nebo JSON. Import osnovy funguje i vložením textu.
 
 ## 9. Záloha účtu
 
-**Soubor → Zálohovat vše (ZIP)** nebo účet → **Záloha účtu (ZIP)** stáhne jeden soubor se vším:
+**Úvodní stránka → Zálohovat vše** nebo účet → **Záloha účtu (ZIP)** stáhne jeden soubor se vším:
 
 - `mapy/*.json`: kompletní mapy pro obnovu,
 - `mapy/*.md`: čitelné osnovy,
@@ -126,7 +128,7 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 - `profil.json`, `nastaveni-ai.json`: nastavení (API klíče se z bezpečnostních důvodů nezálohují),
 - `spotreba-ai.csv`: přehled AI požadavků za poslední rok.
 
-**Soubor → Obnovit ze zálohy** nahraje mapy i přílohy zpět jako nové kopie, nic se nepřepíše. Zálohu uchovávej bezpečně, obsahuje všechna tvá data.
+**Úvodní stránka → Obnovit** nahraje mapy i přílohy zpět jako nové kopie, nic se nepřepíše. Zálohu uchovávej bezpečně, obsahuje všechna tvá data.
 
 ## 10. Časté otázky
 

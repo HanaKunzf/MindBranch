@@ -26,9 +26,10 @@ window.__MM_BACKEND = {
   async signOut() { log('signOut'); S.logged = false; save(); },
   async getProfile() { return {id: 'u1', email: 'hana@example.cz', role: S.role, disabled: false, prefs: S.prefs}; },
   async savePrefs(p) { log('savePrefs', p); S.prefs = p; save(); },
-  async listMaps() { return Object.values(S.maps).sort((a, b) => b.t - a.t).map(m => ({id: m.id, title: m.title, updated_at: new Date(m.t).toISOString()})); },
-  async loadMap(id) { const m = S.maps[id]; return m ? {id: m.id, title: m.title, layout: m.layout, root: m.root, nodes: m.nodes, updated: m.t} : null; },
+  async listMaps() { return Object.values(S.maps).sort((a, b) => b.t - a.t).map(m => ({id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', updated_at: new Date(m.t).toISOString()})); },
+  async loadMap(id) { const m = S.maps[id]; return m ? {id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', layout: m.layout, root: m.root, nodes: m.nodes, updated: m.t} : null; },
   async saveMap(m) { log('saveMap', {id: m.id, title: m.title, n: Object.keys(m.nodes).length}); S.maps[m.id] = {...m, t: Date.now()}; save(); },
+  async updateMapMeta(id, x) { log('updateMapMeta', {id, ...x}); Object.assign(S.maps[id], x, {t: Date.now()}); save(); },
   async deleteMap(id) { log('deleteMap', id); delete S.maps[id]; save(); },
   async upload(f, mapId) { log('upload', {name: f.name, size: f.size, mapId}); const path = 'u1/' + mapId + '/x-' + f.name; S.files[path] = f.size; save(); return {path}; },
   async removeFile(p) { log('removeFile', p); delete S.files[p]; save(); },
@@ -82,8 +83,12 @@ with sync_playwright() as p:
     pg.fill('#aEmail', 'hana@example.cz'); pg.fill('#aPw', 'spatne'); pg.click('#fLogin button[type=submit]'); pg.wait_for_timeout(300)
     check('špatné heslo -> chyba', 'Nesprávný' in pg.inner_text('#aMsg'))
     pg.fill('#aPw', 'spravneheslo1'); pg.click('#fLogin button[type=submit]'); pg.wait_for_timeout(900)
-    check('přihlášení -> aplikace s ukázkovou mapou', pg.locator('#auth').is_hidden() and pg.locator('.n').count() > 10)
-    check('první mapa se uloží', len(calls(pg, 'saveMap')) >= 1)
+    check('přihlášení -> úvodní stránka s dlaždicemi', pg.locator('#auth').is_hidden() and pg.locator('#home').is_visible() and pg.locator('.tile[data-o]').count() == 1)
+    check('první mapa se uloží (s popisem a ikonou)', len(calls(pg, 'saveMap')) >= 1 and 'Ukázka' in pg.inner_text('.tile[data-o]'))
+    check('úvodní stránka: skrytý pás karet a AI panel', pg.locator('.ribbon').is_hidden() and pg.locator('.dock').is_hidden() and pg.locator('.tab[data-tab="Soubor"]').count() == 0)
+    pg.screenshot(path=f'{OUT}/p0_home.png')
+    pg.locator('.tile[data-o]').first.click(); pg.wait_for_timeout(600)
+    check('klik na dlaždici otevře mapu', pg.locator('#home').is_hidden() and pg.locator('.n').count() > 10)
     check('správce vidí menu Uživatelé', pg.evaluate("!document.getElementById('amAdm').hidden"))
     # autosave
     n0 = len(calls(pg, 'saveMap'))
@@ -170,7 +175,7 @@ with sync_playwright() as p:
 
     # ---- importy ----
     def imp(fname):
-        tab(pg, 'Soubor'); pg.set_input_files('#impFile', f'{FIX}/{fname}'); pg.wait_for_timeout(900)
+        pg.set_input_files('#impFile', f'{FIX}/{fname}'); pg.wait_for_timeout(900)
     imp('ehs.mmap')
     bz = node(pg, 'Bezpečnost práce')
     check('MindManager: struktura a kořen', pg.evaluate("__mm.M.nodes[__mm.M.root].text") == 'EHS plán 2027' and node(pg, 'Školení BOZP') and node(pg, 'Životní prostředí'))
@@ -183,19 +188,36 @@ with sync_playwright() as p:
     imp('free.mm'); check('FreeMind import', node(pg, 'Uzel 1') and 'Poznámka FM' in node(pg, 'Uzel 1')['desc'])
     check('importy se uložily jako nové mapy', len({c['id'] for c in calls(pg, 'saveMap')}) >= 6)
 
-    # ---- mapy: přepnutí a smazání ----
-    rb(pg, 'Moje mapy', 'Soubor'); pg.wait_for_timeout(300)
-    cnt = pg.locator('#mapList li').count()
-    pg.locator('#mapList li', has_text='EHS plán 2027').locator('[data-d]').click(); pg.locator('#mapList li', has_text='EHS plán 2027').locator('[data-d]').click(); pg.wait_for_timeout(400)
-    check('smazání mapy (s potvrzením)', len(calls(pg, 'deleteMap')) == 1 and pg.locator('#mapList li').count() == cnt - 1)
-    pg.locator('#mapList .open', has_text='Plán webu').click(); pg.wait_for_timeout(500)
-    check('otevření jiné mapy', pg.evaluate("__mm.M.nodes[__mm.M.root].text") == 'Plán webu')
+    # ---- úvodní stránka: přehled, úpravy, smazání ----
+    pg.click('#bHome'); pg.wait_for_timeout(500)
+    cnt = pg.locator('.tile[data-o]').count()
+    check('logo otevře úvodní stránku se všemi mapami', pg.locator('#home').is_visible() and cnt >= 5 and pg.locator('.tile.cur').count() == 1)
+    check('vyhledávání a řazení (víc než 3 mapy)', pg.locator('#hQ').is_visible())
+    pg.fill('#hQ', 'plan webu'); pg.wait_for_timeout(200)
+    check('hledání bez diakritiky', pg.locator('.tile[data-o]').count() == 1 and 'Plán webu' in pg.inner_text('.tile[data-o]'))
+    pg.fill('#hQ', ''); pg.wait_for_timeout(200)
+    t = pg.locator('.tile[data-o]', has_text='Plán webu')
+    t.locator('[data-menu]').click(); pg.click('#tileMenu [data-m=edit]'); pg.wait_for_timeout(200)
+    check('úprava: dialog s 18 ikonami', pg.locator('#metaSheet').is_visible() and pg.locator('#mtIcons [data-ic]').count() == 18)
+    pg.fill('#mtTitle', 'Web pro kavárnu'); pg.fill('#mtDesc', 'Struktura a obsah nového webu'); pg.click('#mtIcons [data-ic=rocket]'); pg.click('#mtSave'); pg.wait_for_timeout(300)
+    um = calls(pg, 'updateMapMeta')[-1]
+    check('úprava: uloží název, popis a ikonu', um['title'] == 'Web pro kavárnu' and um['description'].startswith('Struktura') and um['icon'] == 'rocket', um)
+    check('úprava: dlaždice se překreslí', 'Struktura a obsah' in pg.inner_text('.tile[data-o]:has-text("Web pro kavárnu")'))
+    pg.screenshot(path=f'{OUT}/p0b_home_tiles.png')
+    d = pg.locator('.tile[data-o]', has_text='EHS plán 2027')
+    d.locator('[data-menu]').click(); pg.click('#tileMenu [data-m=del]'); pg.wait_for_timeout(100)
+    check('smazání chce potvrzení', not calls(pg, 'deleteMap') and 'Opravdu' in pg.inner_text('#tileMenu [data-m=del]'))
+    pg.click('#tileMenu [data-m=del]'); pg.wait_for_timeout(400)
+    check('smazání mapy (s potvrzením)', len(calls(pg, 'deleteMap')) == 1 and pg.locator('.tile[data-o]').count() == cnt - 1)
+    pg.locator('.tile[data-o]', has_text='Web pro kavárnu').click(); pg.wait_for_timeout(500)
+    check('otevření jiné mapy', pg.evaluate("__mm.M.nodes[__mm.M.root].text") == 'Plán webu' and pg.input_value('#title') == 'Web pro kavárnu')
+    check('ikona a popis přežijí uložení mapy', pg.evaluate("__mm.M.icon") == 'rocket')
 
     # ---- záloha účtu ----
     import zipfile, json as _json
     nmaps = pg.evaluate("Object.keys(JSON.parse(sessionStorage.getItem('__mock')).maps).length")
     with pg.expect_download() as dl:
-        rb(pg, 'Zálohovat vše', 'Soubor')
+        pg.click('#bHome'); pg.wait_for_timeout(400); pg.click('#home [data-h=backup]')
     z = zipfile.ZipFile(dl.value.path()); names = z.namelist(); man = _json.loads(z.read('manifest.json'))
     check('záloha: ZIP s manifestem a všemi mapami', man['format'] == 'mindbranch-backup' and man['maps'] == nmaps and len([n for n in names if n.startswith('mapy/') and n.endswith('.json')]) == nmaps, (man, nmaps))
     check('záloha: čitelné osnovy .md', len([n for n in names if n.endswith('.md')]) == nmaps)
@@ -243,11 +265,13 @@ with sync_playwright() as p:
     pg.fill('#aPw1', 'dlouhehesloA1'); pg.fill('#aPw2', 'dlouhehesloA2'); pg.click('#fSetPw button'); pg.wait_for_timeout(200)
     check('neshodná hesla odmítnuta', 'neshodují' in pg.inner_text('#aMsg'))
     pg.fill('#aPw2', 'dlouhehesloA1'); pg.click('#fSetPw button'); pg.wait_for_timeout(900)
-    check('heslo nastaveno -> aplikace', pg.locator('#auth').is_hidden() and calls(pg, 'setPassword') == [13])
+    check('heslo nastaveno -> aplikace', pg.locator('#auth').is_hidden() and pg.locator('#home').is_visible() and calls(pg, 'setPassword') == [13])
     ctx.close()
 
     # ---- mobil ----
     ctx, pg, errs = page_with(b, logged=True, viewport={'width': 390, 'height': 844}, mobile=True)
+    check('mobil: úvodní stránka, dlaždice na šířku', pg.locator('#home').is_visible() and pg.evaluate("document.querySelector('.tile').getBoundingClientRect().right<=390"))
+    pg.screenshot(path=f'{OUT}/p7a_mobile_home.png')
     check('mobil: bez vodorovného přetečení', pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     pg.click('#bAcct'); pg.click('#amSet'); pg.wait_for_timeout(300)
     check('mobil: nastavení se vejde', pg.evaluate("document.querySelector('#setSheet .panel').getBoundingClientRect().right<=390"))
