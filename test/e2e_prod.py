@@ -23,6 +23,7 @@ window.__MM_BACKEND = {
   async signIn(e, p) { log('signIn', e); if (p !== 'spravneheslo1') err('Nesprávný e-mail nebo heslo.'); S.logged = true; save(); },
   async providers() { return {google: true, email: true}; }, async google() { log('google'); },
   async magic(e) { log('magic', e); }, async reset(e) { log('reset', e); },
+  async changeEmail(e) { log('changeEmail', e); }, signInMethods() { return ['email', 'google']; },
   async setPassword(p) { log('setPassword', p.length); S.logged = true; save(); },
   async signOut() { log('signOut'); S.logged = false; save(); },
   async getProfile() { return {id: 'u1', email: 'hana@example.cz', role: S.role, disabled: false, prefs: S.prefs}; },
@@ -264,6 +265,21 @@ with sync_playwright() as p:
     check('obnova na úvodní stránce: hláška je vidět a dlaždice přibyly', pg.locator('#home').is_visible() and pg.locator('#msg').is_visible() and pg.locator('.tile[data-o]').count() == nm2)
     pg.set_input_files('#restoreIn', f'{FIX}/plan.xmind'); pg.wait_for_timeout(800)
     check('obnova: jiný soubor odmítnut srozumitelně (viditelně)', 'není záloha' in pg.inner_text('#msg') and pg.locator('#msg').is_visible())
+
+    # ---- můj účet ----
+    pg.click('#bAcct'); pg.click('#amAcc'); pg.wait_for_timeout(200)
+    check('Můj účet: e-mail a Google', pg.locator('#accSheet').is_visible() and 'hana@example.cz' in pg.inner_text('#acEmail') and 'Google' in pg.inner_text('#acProv'))
+    n0 = len(calls(pg, 'setPassword'))
+    pg.fill('#acPw1', 'noveheslo123'); pg.fill('#acPw2', 'jineheslo123'); pg.click('#acPwForm button'); pg.wait_for_timeout(200)
+    check('změna hesla: neshodná hesla odmítnuta', len(calls(pg, 'setPassword')) == n0 and 'neshodují' in pg.inner_text('#acPwSt'))
+    pg.fill('#acPw2', 'noveheslo123'); pg.click('#acPwForm button'); pg.wait_for_timeout(300)
+    check('změna hesla uložena', calls(pg, 'setPassword')[-1] == 12 and 'změněno' in pg.inner_text('#acPwSt'))
+    pg.fill('#acEm', 'hana@example.cz'); pg.click('#acEmForm button'); pg.wait_for_timeout(200)
+    check('změna e-mailu: stejná adresa odmítnuta', not calls(pg, 'changeEmail'))
+    pg.fill('#acEm', 'nova@example.cz'); pg.click('#acEmForm button'); pg.wait_for_timeout(300)
+    check('změna e-mailu: potvrzení odesláno na obě adresy', calls(pg, 'changeEmail') == ['nova@example.cz'] and 'nova@example.cz' in pg.inner_text('#acEmSt'))
+    pg.screenshot(path=f'{OUT}/p6b_my_account.png')
+    pg.click('#accSheet [data-close]')
 
     # ---- správa uživatelů ----
     pg.click('#bAcct'); pg.click('#amAdm'); pg.wait_for_timeout(400)

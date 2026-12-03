@@ -289,7 +289,7 @@ body.at-home .brand{display:block}
   <p class="hint">Registrace je jen na pozvánku. O přístup požádej správkyni aplikace.</p>
   <p class="hint alinks"><a href="o-aplikaci.html">Co je MindBranch</a> · <a href="soukromi.html">Ochrana osobních údajů</a></p>
 </div></div>
-<div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amOut">Odhlásit</button></div>
+<div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amAcc">Můj účet</button><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amOut">Odhlásit</button></div>
 <section id="vw" hidden aria-live="polite"></section>
 <section id="home" hidden aria-label="Moje mapy"></section>
 <div class="menu" id="tileMenu" hidden role="menu"><button data-m="open" role="menuitem">Otevřít</button><button data-m="edit" role="menuitem">Upravit název, popis a ikonu</button><button data-m="export" role="menuitem">Exportovat</button><button data-m="del" class="danger" role="menuitem">Smazat mapu</button></div>
@@ -339,6 +339,19 @@ body.at-home .brand{display:block}
 
 <input id="ed" hidden aria-label="Text tématu">
 <div class="pop" id="colPop" hidden><div id="colors"></div></div>
+
+<div class="sheet" id="accSheet" hidden><div class="panel">
+  <h2>Můj účet</h2>
+  <p class="hint">Přihlášená adresa: <b id="acEmail"></b><span id="acProv"></span></p>
+  <h3>Změnit heslo</h3>
+  <form class="form" id="acPwForm"><label class="f">Nové heslo (min. 10 znaků)<input id="acPw1" type="password" autocomplete="new-password" minlength="10" required></label><label class="f">Heslo znovu<input id="acPw2" type="password" autocomplete="new-password" minlength="10" required></label><div class="row"><button class="btn pri" type="submit">Uložit heslo</button></div></form>
+  <p class="st" id="acPwSt" role="status"></p>
+  <h3>Změnit e-mail</h3>
+  <p class="hint">Potvrzovací odkaz přijde na současnou i novou adresu. E-mail se změní, až potvrdíš oba odkazy.</p>
+  <form class="form" id="acEmForm"><label class="f">Nový e-mail<input id="acEm" type="email" autocomplete="email" required></label><div class="row"><button class="btn pri" type="submit">Poslat potvrzení</button></div></form>
+  <p class="st" id="acEmSt" role="status"></p>
+  <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Zavřít</button></div>
+</div></div>
 
 <div class="sheet" id="metaSheet" hidden><div class="panel">
   <h2 id="metaH">Upravit mapu</h2>
@@ -1020,6 +1033,8 @@ function makeSupabaseBE(cfg){
     async magic(email){E(await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}}))},
     async reset(email){E(await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}))},
     async setPassword(password){E(await sb.auth.updateUser({password}))},
+    async changeEmail(email){E(await sb.auth.updateUser({email},{emailRedirectTo:location.origin+location.pathname}))},
+    signInMethods(){const ids=(session&&session.user&&session.user.identities)||[];return ids.map(i=>i.provider)},
     async signOut(){await sb.auth.signOut();signedCache.clear()},
     async getProfile(){const u=session.user;const p=E(await sb.from('profiles').select('id,email,display_name,role,disabled,prefs').eq('id',u.id).maybeSingle());return p||{id:u.id,email:u.email,role:'member',disabled:false,prefs:{}}},
     async savePrefs(prefs){E(await sb.from('profiles').update({prefs}).eq('id',session.user.id))},
@@ -1066,6 +1081,7 @@ function showAuth(mode){$('#auth').hidden=false;$('#fLogin').hidden=mode!=='logi
   $('#aSub').textContent=mode==='setpw'?'Nastav si heslo ke svému účtu.':mode==='config'?'Aplikace není nastavená: chybí config.js s adresou Supabase.':'Přihlas se ke svým mapám.';if(mode==='config')$('#fLogin').hidden=true}
 const OAUTHERR=(()=>{const q=new URLSearchParams((location.search+'&'+location.hash.slice(1)).replace(/^\?/,''));const d=q.get('error_description')||q.get('error');if(!d)return'';history.replaceState(null,'',location.pathname);
   return /saving new user|signups? not allowed|not allowed for this instance|invite/i.test(d)?'Tento účet nemá pozvánku. Požádej správce, ať pozve přesně tenhle e-mail (stejný jako u Google účtu).':/access_denied|cancel/i.test(d)?'Přihlášení přes Google bylo zrušeno.':'Přihlášení přes Google se nepovedlo: '+d})();
+const EMAILMSG=(()=>{const h=location.hash;if(/type=email_change/.test(h))return'E-mail byl změněn.';if(/message=/.test(h))return'Potvrzení přijato. Dokonči změnu e-mailu odkazem z druhé adresy.';return''})();
 const URLFLAG=(()=>{const h=location.hash+location.search;return /type=(invite|recovery)/.test(h)?'setpw':/type=magiclink|type=signup/.test(h)?'magic':''})();
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();aMsg('Přihlašuji…');try{await BE.signIn($('#aEmail').value.trim(),$('#aPw').value);aMsg('');await startApp()}catch(err){aMsg(err?.message||'Přihlášení se nepovedlo.',true)}});
 $('#aMagic').onclick=async()=>{const em=$('#aEmail').value.trim();if(!em){aMsg('Vyplň e-mail.',true);return}try{await BE.magic(em);aMsg('Pokud je e-mail pozvaný, přišel ti přihlašovací odkaz.')}catch(err){aMsg(err?.message||'Odeslání se nepovedlo.',true)}};
@@ -1077,7 +1093,7 @@ async function startApp(){if(location.search==='?prihlaseni')history.replaceStat
   ME={id:PROFILE.id,email:PROFILE.email};$('#auth').hidden=true;$('#amWho').textContent=PROFILE.email||'';$('#amAdm').hidden=PROFILE.role!=='admin';
   await loadAiSettings();const l=await listMaps();let last=null;try{last=localStorage.getItem('mm.last')}catch(_){}
   if(!l.length){sampleMap();openMap(M,true);await flush()}
-  try{const v=localStorage.getItem('mm.view');if(v&&v!=='map')showView(v)}catch(_){}status('Uloženo');await showHome()}
+  try{const v=localStorage.getItem('mm.view');if(v&&v!=='map')showView(v)}catch(_){}status('Uloženo');await showHome();if(EMAILMSG){say(EMAILMSG);history.replaceState(null,'',location.pathname)}}
 async function loadAiSettings(){try{AIS=await BE.aiSettings()}catch(_){AIS={}}sample=AIS.chat?(p,o)=>BE.ai(p,o):null;syncUI();if(HOME)renderHome()}
 $('#bOnb').onclick=async()=>{$('#helpSheet').hidden=true;await hideOnb(false);showHome()};
 $('#bHelp').onclick=()=>{$('#helpSheet').hidden=false};
@@ -1087,6 +1103,12 @@ $('#bAcct').onclick=e=>{const m=$('#acctMenu');m.hidden=!m.hidden;m.style.top=($
 document.addEventListener('click',e=>{if(!e.target.closest('#acctMenu'))$('#acctMenu').hidden=true});
 $('#amOut').onclick=async()=>{if(saveT){clearTimeout(saveT);await flush()}await BE.signOut();ME=null;M=newMap();try{localStorage.removeItem('mm.last')}catch(_){}location.reload()};
 $('#amSet').onclick=()=>{$('#acctMenu').hidden=true;openSettings()};
+$('#amAcc').onclick=()=>{$('#acctMenu').hidden=true;$('#acEmail').textContent=ME.email||'';const m=(BE.signInMethods?BE.signInMethods():[]);$('#acProv').textContent=m.includes('google')?' · přihlášení i přes Google':'';
+  for(const id of ['#acPw1','#acPw2','#acEm'])$(id).value='';st('#acPwSt','');st('#acEmSt','');$('#accSheet').hidden=false};
+$('#acPwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('#acPw1').value,b=$('#acPw2').value;if(a.length<10){st('#acPwSt','Heslo musí mít aspoň 10 znaků.','err');return}if(a!==b){st('#acPwSt','Hesla se neshodují.','err');return}
+  st('#acPwSt','Ukládám…');try{await BE.setPassword(a);$('#acPw1').value=$('#acPw2').value='';st('#acPwSt','Heslo změněno. Příště se přihlas novým heslem.','ok')}catch(err){st('#acPwSt',err?.message||'Heslo se nepodařilo změnit.','err')}});
+$('#acEmForm').addEventListener('submit',async e=>{e.preventDefault();const em=$('#acEm').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){st('#acEmSt','Zadej platný e-mail.','err');return}if(em.toLowerCase()===(ME.email||'').toLowerCase()){st('#acEmSt','To je tvá současná adresa.','err');return}
+  st('#acEmSt','Posílám…');try{await BE.changeEmail(em);st('#acEmSt',`Hotovo. Potvrď odkaz v e-mailu na ${ME.email} i na ${em}.`,'ok')}catch(err){st('#acEmSt',err?.message||'Změnu se nepodařilo zahájit.','err')}});
 $('#amAdm').onclick=()=>{$('#acctMenu').hidden=true;openAdmin()};
 
 /* ---------- AI settings ---------- */

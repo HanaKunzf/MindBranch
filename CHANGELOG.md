@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.6.0 – 3. 12. 2026
+- Menu účtu → **Můj účet**: změna hesla a změna e-mailu (potvrzení na starou i novou adresu).
+- Databáze: po změně e-mailu se aktualizuje i profil (trigger `on_auth_user_email_changed`).
+
 ## v1.5.1 – 3. 12. 2026
 - Oprava: na úvodní stránce nebyly vidět hlášky (průběh a výsledek obnovy ze zálohy, chyby, „Mapa upravena“).
 - Výběr souboru pro obnovu přijímá ZIP i podle typu souboru (Safari/Windows).
