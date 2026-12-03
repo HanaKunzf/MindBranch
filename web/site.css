@@ -32,3 +32,12 @@ ol.how{margin:0;padding-left:22px}ol.how li{margin:0 0 8px}
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:600px){.hero{padding:44px 0 32px}.hero p.lead{font-size:18px}.doc table{font-size:14px}}
+.sub{color:var(--muted);max-width:680px;margin:-10px 0 22px}
+form.req{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:680px}
+form.req label{display:grid;gap:6px;font-weight:600;font-size:15px}form.req label span{font-weight:400;color:var(--muted)}
+form.req input,form.req textarea{font:inherit;font-weight:400;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+form.req .full{grid-column:1/-1}form.req .small{font-size:14px;color:var(--muted);margin:0}
+form.req .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+form.req .msg{margin:0;font-weight:600}form.req .msg.ok{color:#2f8a46}form.req .msg.err{color:#d9433b}
+.done{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:680px}
+@media(max-width:600px){form.req{grid-template-columns:1fr}}

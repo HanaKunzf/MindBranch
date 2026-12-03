@@ -23,7 +23,7 @@
 <section class="hero"><div class="wrap">
   <h1>Myšlenkové mapy, které se <em>samy uspořádají</em>.</h1>
   <p class="lead">MindBranch je online aplikace na myšlenkové mapy pro plánování projektů, porad a nápadů. Ty píšeš, mapa se sama přeskupuje. A když chceš, pomůže ti AI – s tvým vlastním klíčem.</p>
-  <div class="cta"><a class="btn pri" href="./?prihlaseni">Přihlásit se</a><a class="btn" href="#jak">Jak získat přístup</a></div>
+  <div class="cta"><a class="btn pri" href="./?prihlaseni">Přihlásit se</a><a class="btn" href="#pozvanka">Požádat o pozvánku</a></div>
   <small>Přístup je zatím jen na pozvánku.</small>
 </div></section>
 
@@ -49,13 +49,18 @@
   <p style="margin-top:20px"><a href="soukromi.html">Zásady ochrany osobních údajů</a></p>
 </div></section>
 
-<section class="block" id="jak"><div class="wrap">
-  <h2>Jak získat přístup</h2>
-  <ol class="how">
-    <li>MindBranch je zatím v uzavřeném provozu – účet vzniká jen na pozvánku od správkyně.</li>
-    <li>Z e-mailu s pozvánkou si nastavíš heslo. Potom se můžeš přihlašovat i přes Google se stejným e-mailem.</li>
-    <li>Po prvním přihlášení najdeš ukázkovou mapu a krátkého průvodce, jak začít.</li>
-  </ol>
+<section class="block" id="pozvanka"><div class="wrap">
+  <h2>Požádat o pozvánku</h2>
+  <p class="sub">MindBranch je zatím v uzavřeném provozu. Napiš nám o sobě – jakmile žádost schválíme, přijde ti e-mail s pozvánkou, kde si nastavíš heslo. Potom se můžeš přihlašovat i přes Google se stejným e-mailem.</p>
+  <form class="req" id="reqForm" novalidate>
+    <label>Jméno<input name="name" maxlength="100" autocomplete="name" required></label>
+    <label>E-mail<input name="email" type="email" maxlength="200" autocomplete="email" required></label>
+    <label class="full">K čemu chceš MindBranch používat? <span>(nepovinné)</span><textarea name="note" maxlength="1000" rows="3"></textarea></label>
+    <label class="hp" aria-hidden="true">Web<input name="website" tabindex="-1" autocomplete="off"></label>
+    <p class="full small">Odesláním souhlasíš se zpracováním údajů podle <a href="soukromi.html">zásad ochrany osobních údajů</a>.</p>
+    <div class="full"><button class="btn pri" type="submit">Odeslat žádost</button></div>
+    <p class="full msg" id="reqMsg" role="status"></p>
+  </form>
 </div></section>
 </main>
 
@@ -63,5 +68,7 @@
   <span>© 2026 MindBranch · Hana Kunzfeldová</span>
   <span><a href="soukromi.html">Ochrana osobních údajů</a> · <a href="./?prihlaseni">Přihlášení</a></span>
 </div></footer>
+<script src="config.js"></script>
+<script src="request.js"></script>
 </body>
 </html>

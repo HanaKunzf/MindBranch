@@ -30,3 +30,6 @@ skip_nonce_check = false
 
 [functions.api]
 verify_jwt = true
+
+[functions.public]
+verify_jwt = false

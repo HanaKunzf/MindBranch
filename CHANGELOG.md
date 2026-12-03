@@ -1,5 +1,16 @@
 # Historie verzí
 
+## v1.7.0 – 3. 12. 2026
+- Na stránce O aplikaci formulář **Požádat o pozvánku** (jméno, e-mail, nepovinná zpráva). Ochrana: skryté pole proti robotům, max. 3 žádosti za hodinu z jedné IP, max. 100 čekajících.
+- Správkyně dostane e-mail s odkazem na stránku `schvalit.html`, kde žádost jedním kliknutím schválí (odejde pozvánka) nebo zamítne. Odkaz platí 30 dní, v databázi je jen jeho otisk.
+- Žádosti jsou i v aplikaci v **Uživatelé a pozvánky** se schválením/zamítnutím.
+- Nová serverová funkce `public` (bez přihlášení; správcovskou část ověřuje sama) a tabulka `invite_requests` bez přístupu z prohlížeče. Vyřízené žádosti se mažou po 90 dnech.
+- Zásady ochrany osobních údajů doplněny o žádosti o pozvánku a Resend.
+
+## v1.6.0 – 3. 12. 2026
+- Menu účtu → **Můj účet**: změna hesla a změna e-mailu (potvrzení na starou i novou adresu).
+- Databáze: po změně e-mailu se aktualizuje i profil (trigger `on_auth_user_email_changed`).
+
 ## v1.5.1 – 3. 12. 2026
 - Oprava: na úvodní stránce nebyly vidět hlášky (průběh a výsledek obnovy ze zálohy, chyby, „Mapa upravena“).
 - Výběr souboru pro obnovu přijímá ZIP i podle typu souboru (Safari/Windows).

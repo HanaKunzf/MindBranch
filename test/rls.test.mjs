@@ -99,5 +99,13 @@ await db.exec(`update public.profiles set disabled=true where id='${A}'`);
 await t('zablokovaný uživatel nevidí ani své mapy', async () => { const r = await as(A, () => db.query('select * from public.maps')); assert.equal(r.rows.length, 0); });
 await t('zablokovaný uživatel nevidí své soubory', async () => { const r = await as(A, () => db.query('select * from storage.objects')); assert.equal(r.rows.length, 0); });
 
+// žádosti o pozvánku: klient nemá přístup vůbec
+await db.exec(readFileSync(new URL('../supabase/migrations/20261203030000_invite_requests.sql', import.meta.url), 'utf8'));
+await db.exec(`insert into public.invite_requests (email, token_hash) values ('x@x.cz','h')`);
+await t('žádosti: anonym nečte', async () => { await denied(as(null, () => db.query('select * from public.invite_requests'))); });
+await t('žádosti: anonym nevloží', async () => { await denied(as(null, () => db.query(`insert into public.invite_requests (email, token_hash) values ('y@y.cz','h')`))); });
+await t('žádosti: přihlášený nečte', async () => { await denied(as(B, () => db.query('select * from public.invite_requests'))); });
+await t('žádosti: jedna čekající na e-mail', async () => { await assert.rejects(db.query(`insert into public.invite_requests (email, token_hash) values ('X@x.cz','h2')`)); });
+
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
