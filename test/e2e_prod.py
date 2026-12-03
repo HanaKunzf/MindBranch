@@ -163,6 +163,31 @@ with sync_playwright() as p:
     pg.locator('#tagMenu [data-tag="audit"]').click(); pg.wait_for_timeout(300)
     check('filtr: výběr z nabídky', '#audit' in pg.inner_text('#tagf'))
     pg.click('#tagfX'); tab(pg, 'Domů')
+    # značky v kartě
+    pg.click('#pMarks [data-k=priority][data-v="2"]'); pg.wait_for_timeout(200)
+    check('značky v kartě: priorita', node(pg, '1 · Základy').get('priority') == 2 and pg.get_attribute('#pMarks [data-k=priority][data-v="2"]', 'aria-pressed') == 'true')
+    pg.click('#pMarks [data-k=progress][data-v="50"]'); pg.click('#pMarks [data-k=clear]'); pg.wait_for_timeout(200)
+    check('značky v kartě: průběh a Bez značek', 'priority' not in node(pg, '1 · Základy') and 'progress' not in node(pg, '1 · Základy'))
+    # hromadný výběr Ctrl+klikem
+    ids = pg.evaluate("['2 · Karta tématu','4 · Zobrazení'].map(t=>Object.values(__mm.M.nodes).find(n=>n.text===t).id)")
+    for i in ids:
+        bx = pg.locator(f'.n[data-id="{i}"] rect.b').bounding_box(); pg.keyboard.down('Control'); pg.mouse.click(bx['x'] + 15, bx['y'] + 8); pg.keyboard.up('Control'); pg.wait_for_timeout(200)
+    check('výběr více: Ctrl+klik označí 3 témata, karta v hromadném režimu', pg.locator('.n rect.sel').count() == 3 and 'Vybráno 3' in pg.inner_text('#pTitle') and pg.locator('#pName').is_hidden())
+    pg.click('#pMarks [data-k=priority][data-v="1"]'); pg.click('#pTagIn'); pg.keyboard.type('Q1'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    three = ['1 · Základy', '2 · Karta tématu', '4 · Zobrazení']
+    check('výběr více: značka a štítek u všech', all(node(pg, t).get('priority') == 1 and 'Q1' in (node(pg, t).get('tags') or []) for t in three))
+    pg.screenshot(path=f'{OUT}/p2d_multi.png')
+    pg.locator('#pTags .tag', has_text='Q1').locator('.tx').click(); pg.wait_for_timeout(200)
+    check('výběr více: odebrání štítku ze všech', all('Q1' not in (node(pg, t).get('tags') or []) for t in three))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    check('Esc zruší výběr', pg.locator('.n rect.sel').count() == 0)
+    tab(pg, 'Domů'); pg.locator('.rb', has_text='Vybrat více').click(); pg.wait_for_timeout(100)
+    for i in ids:
+        bx = pg.locator(f'.n[data-id="{i}"] rect.b').bounding_box(); pg.mouse.click(bx['x'] + 15, bx['y'] + 8); pg.wait_for_timeout(200)
+    check('režim Vybrat více (dotyk): klepnutí přidávají', pg.locator('.n rect.sel').count() == 2)
+    pg.locator('.rb', has_text='Vybrat více').click(); pg.wait_for_timeout(100)
+    check('vypnutí režimu zruší hromadný výběr', pg.locator('.n rect.sel').count() <= 1)
+    bx = pg.locator(f'.n[data-id="{cid}"] rect.b').bounding_box(); pg.mouse.click(bx['x'] + 20, bx['y'] + 10); pg.wait_for_timeout(300)
     pg.screenshot(path=f'{OUT}/p2b_tags.png')
     pg.locator('#pTags .tag', has_text='audit').locator('.tx').click(); pg.wait_for_timeout(200)
     check('štítky: odebrání', node(pg, '1 · Základy').get('tags') == ['EHS'])

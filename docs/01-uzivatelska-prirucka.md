@@ -62,6 +62,8 @@ Na kartě **Značky**:
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
 - **Upozornění** si nastavíš v kalendáři (použije se jeho výchozí). Aplikace sama e-maily ani notifikace neposílá.
 
+- **Značky v kartě:** priorita a průběh jdou nastavit i přímo v kartě tématu.
+- **Více témat najednou:** Ctrl (Mac: ⌘) + klik přidá téma do výběru; na telefonu zapni Domů → Vybrat více a klepej na témata. Karta pak nastaví značky a štítky všem vybraným.
 - **Štítky:** v kartě tématu napiš štítek a stiskni Enter (víc najednou oddělíš čárkou). Klik na štítek zvýrazní v mapě všechna témata se stejným štítkem; přehled všech štítků s počty je v **Zobrazení → Štítek**. Filtr zrušíš křížkem v liště vlevo nahoře.
 
 ## 6. Zobrazení

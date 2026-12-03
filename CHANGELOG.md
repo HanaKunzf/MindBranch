@@ -1,6 +1,8 @@
 # Historie verzí
 
 ## v1.8.0 – 3. 12. 2026
+- **Značky přímo v kartě tématu:** priorita 1–3, průběh 0/50/100 % a Bez značek.
+- **Výběr více témat:** Ctrl/⌘ + klik (na mobilu Domů → Vybrat více). Karta pak hromadně nastaví značky a přidá/odebere štítky u všech vybraných; stejně fungují i tlačítka v záložce Značky. Esc výběr zruší.
 - **Filtr podle štítku:** klik na štítek v kartě nebo Zobrazení → Štítek. Témata se štítkem se zvýrazní, ostatní ztlumí (sbalené větve se rozbalí), v kalendáři a nástěnkách se ostatní skryjí. Filtr zrušíš × v horní liště.
 - **Štítky v kartě tématu:** přidání Enterem nebo čárkou, našeptávání štítků z mapy, odebrání ×/Backspace, barvy podle názvu. V mapě se zobrazí jako `#štítek`, exportují se do Markdownu.
 - Žádost o pozvánku pro e-mail, který už má účet: místo pozvánky přijde na tu adresu připomínka s odkazem na přihlášení a obnovu hesla (nejvýš 1× za 24 h). Formulář dál nic neprozradí.
