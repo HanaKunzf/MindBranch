@@ -504,7 +504,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <details><summary>Import a export</summary><div><ul>
     <li><b>Úvodní stránka</b> (klikni na logo vlevo nahoře): všechny mapy jako dlaždice s ikonou, popisem a datem úpravy. Přes ⋯ u dlaždice změníš název, popis a ikonu, exportuješ nebo smažeš mapu.</li>
     <li><b>Zálohovat vše</b> na úvodní stránce stáhne celý účet: všechny mapy (JSON i čitelné osnovy), přílohy, nastavení a přehled spotřeby AI. API klíče se z bezpečnostních důvodů nezálohují. <b>Obnovit</b> nahraje mapy zpět jako kopie.</li>
-    <li><b>Import</b> na úvodní stránce: MindManager (.mmap), XMind (.xmind), FreeMind (.mm), OPML, Markdown, JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy i plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.</li>
+    <li><b>Import</b> na úvodní stránce: vložení textu (osnova s odsazením nebo odrážkami), MindManager (.mmap), XMind (.xmind), FreeMind (.mm), OPML, Markdown, JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy i plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.</li>
     <li>Export: osnova v Markdownu (do Wordu, Notionu…) nebo JSON jako záloha.</li></ul></div></details>
   <details><summary>Bezpečnost a soukromí</summary><div><ul>
     <li>Do aplikace se dostanou jen pozvaní uživatelé. Každý vidí jen své mapy a soubory – hlídá to přímo databáze.</li>
@@ -525,11 +525,17 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <h4>Osnova (Markdown)</h4>
   <textarea id="mdOut" readonly></textarea>
   <div class="row" style="margin-top:8px"><button class="btn pri" id="cpMd">Kopírovat osnovu</button><button class="btn" id="cpJson">Kopírovat JSON</button></div>
-  <h4>Import</h4>
-  <div class="row" style="margin-bottom:8px"><label class="btn pri">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .json)<input type="file" id="impFile" accept=".mmap,.xmind,.mm,.opml,.md,.txt,.json" hidden></label></div>
-  <textarea id="imp" placeholder="Vlož osnovu s odrážkami (- bod, odsazení = podúroveň) nebo JSON z exportu"></textarea>
-  <p class="hint">Vytvoří novou mapu. Funguje i osnova z Notionu, Wordu nebo z chatu.</p>
-  <div class="row" style="margin-top:8px"><button class="btn pri" id="bImp">Importovat jako novou mapu</button><button class="btn" data-close>Zavřít</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="bOpenImp">Importovat jinou mapu…</button><button class="btn" data-close>Zavřít</button></div>
+</div></div>
+
+<div class="sheet" id="impSheet" hidden><div class="panel">
+  <h2>Import mapy</h2>
+  <h4>Vložit text</h4>
+  <textarea id="imp" placeholder="Vlož osnovu – každý řádek je téma, odsazení (mezery, tabulátor) nebo odrážky - * 1. určují podúroveň. První nadpis # se použije jako název mapy. Lze vložit i JSON z exportu."></textarea>
+  <p class="hint">Vytvoří novou mapu. Funguje osnova z Notionu, Wordu, e-mailu nebo z chatu s AI.</p>
+  <div class="row" style="margin-top:8px"><button class="btn pri" id="bImp">Vytvořit mapu z textu</button></div>
+  <h4>Nebo soubor</h4>
+  <div class="row"><label class="btn">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .txt, .json)<input type="file" id="impFile" accept=".mmap,.xmind,.mm,.opml,.md,.txt,.json" hidden></label><button class="btn" data-close>Zavřít</button></div>
 </div></div>
 
 <script>
@@ -1006,7 +1012,7 @@ async function openFromHome(id){hideHome();if(id!==M.id||isEmpty())await openMap
 $('#home').addEventListener('click',async e=>{const mb=e.target.closest('[data-menu]');if(mb){e.stopPropagation();tileTarget=mb.dataset.menu;const r=mb.getBoundingClientRect(),m=$('#tileMenu');m.hidden=false;
     const del=m.querySelector('[data-m=del]');del.textContent='Smazat mapu';delete del.dataset.sure;const tm=homeList.find(x=>x.id===tileTarget),own=!tm||(tm.role||'owner')==='owner';del.hidden=!own;m.querySelector('[data-m=edit]').hidden=!own;m.querySelector('[data-m=leave]').hidden=own;m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';return}
   const ob=e.target.closest('[data-onb]');if(ob){const k=ob.dataset.onb;if(k==='hide')hideOnb();else if(k==='sample'){const m=homeList.find(x=>x.title===SAMPLE_TITLE);if(m)openFromHome(m.id)}else if(k==='ai')openSettings();else if(k==='new')newBlank();else if(k==='help')$('#helpSheet').hidden=false;return}
-  const a=e.target.closest('[data-h]');if(a){({new:newBlank,ai:newAiMap,media:startMedia,import:()=>$('#impFile').click(),backup:backupAccount,restore:()=>$('#restoreIn').click()})[a.dataset.h]();return}
+  const a=e.target.closest('[data-h]');if(a){({new:newBlank,ai:newAiMap,media:startMedia,import:openImp,backup:backupAccount,restore:()=>$('#restoreIn').click()})[a.dataset.h]();return}
   const t=e.target.closest('[data-o]');if(t)openFromHome(t.dataset.o)});
 $('#home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('tile')){e.preventDefault();e.target.click()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#tileMenu'))$('#tileMenu').hidden=true});
@@ -1032,21 +1038,24 @@ function toMd(){return mdOf(M)}
 function mdOf(M){let s=`# ${M.title}\n\n`;const w=(id,d)=>{const n=M.nodes[id],tags=[n.priority?'P'+n.priority:'',n.progress!=null?n.progress+' %':'',n.due?'do '+n.due+(n.time?' '+n.time:''):'',n.who||'',...(n.tags||[]).map(t=>'#'+t)].filter(Boolean);
   s+='  '.repeat(d)+'- '+n.text+(tags.length?` (${tags.join(', ')})`:'')+'\n';if(n.desc)s+='  '.repeat(d+1)+'> '+n.desc.replace(/\n+/g,' ')+'\n';for(const f of n.files||[])if(f.kind==='link')s+='  '.repeat(d+1)+`> [${f.name}](${f.url})\n`;for(const c of n.children)w(c,d+1)};w(M.root,0);return s}
 function openExp(){$('#mdOut').value=toMd();$('#expSheet').hidden=false}
+function openImp(){$('#expSheet').hidden=true;$('#impSheet').hidden=false;setTimeout(()=>$('#imp').focus(),30)}
+$('#bOpenImp').onclick=openImp;
 async function copy(t,btn){const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Zkopírováno'}catch(_){$('#mdOut').value=t;$('#mdOut').select();btn.textContent='Označeno – zkopíruj Ctrl+C'}setTimeout(()=>btn.textContent=old,1800)}
 $('#cpMd').onclick=e=>copy(toMd(),e.target);$('#cpJson').onclick=e=>copy(JSON.stringify(pack(M),null,1),e.target);
 function fromMd(txt){let title='';const items=[];
   for(const raw of txt.split(/\r?\n/)){if(!raw.trim())continue;const h=raw.match(/^\s*#+\s+(.*)/);if(h){if(!title)title=h[1].trim();continue}
-    const m=raw.match(/^(\s*)(?:[-*+•]|\d+[.)])\s+(.*)$/);if(m)items.push({ind:m[1].replace(/\t/g,'  ').length,text:m[2].trim()})}
-  if(!items.length)throw new Error('Nenašla jsem žádné odrážky.');
+    const m=raw.match(/^([ \t\u00a0]*)(?:(?:[-*+•–◦▪]|\d+[.)]|\[[ xX]\])\s+)?(.*)$/),text=m[2].replace(/^\[[ xX]\]\s+/,'').trim();
+    if(text)items.push({ind:m[1].replace(/\t/g,'    ').replace(/\u00a0/g,' ').length,text:text.slice(0,300)})}
+  if(!items.length)throw new Error('Text neobsahuje žádné řádky.');
   const minInd=Math.min(...items.map(i=>i.ind)),tops=items.filter(i=>i.ind===minInd),one=tops.length===1;
   const m=newMap(one?tops[0].text:(title||'Importovaná mapa'));M=m;const st=[{ind:-1,id:m.root}];
   for(const it of items){if(one&&it===tops[0]){st[0].ind=it.ind;continue}while(st.length>1&&st[st.length-1].ind>=it.ind)st.pop();const id=addNode(st[st.length-1].id,it.text);st.push({ind:it.ind,id})}
   m.title=title||m.nodes[m.root].text;return m}
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const prev=M;say('Importuji '+f.name+'…');
-  try{const m=await importFile(f);hideHome();openMap(m,true);$('#expSheet').hidden=true;say(`Importováno: ${Object.keys(m.nodes).length} témat.`)}catch(err){M=prev;say('Import se nepodařil: '+(err?.message||''),true)}});
+  try{const m=await importFile(f);hideHome();openMap(m,true);$('#expSheet').hidden=true;$('#impSheet').hidden=true;say(`Importováno: ${Object.keys(m.nodes).length} témat.`)}catch(err){M=prev;say('Import se nepodařil: '+(err?.message||''),true)}});
 $('#bImp').onclick=()=>{const t=$('#imp').value.trim();if(!t)return;const prev=M;try{let m;
     if(t.startsWith('{')){const o=JSON.parse(t);if(!o.root||!o.nodes||!o.nodes[o.root])throw new Error('JSON neobsahuje mapu.');m={...o,id:mid(),updated:Date.now()}}else m=fromMd(t);
-    openMap(m,true);$('#expSheet').hidden=true;$('#imp').value='';say('Mapa byla importována.')}catch(e){M=prev;say('Import se nepodařil: '+e.message,true)}};
+    hideHome();openMap(m,true);$('#expSheet').hidden=true;$('#impSheet').hidden=true;$('#imp').value='';say(`Mapa byla vytvořena: ${Object.keys(m.nodes).length} témat.`)}catch(e){M=prev;say('Import se nepodařil: '+e.message,true)}};
 
 /* ---------- views ---------- */
 let VIEW='map',calMonth=null,vFilter='',vd=null,justDragged=false;

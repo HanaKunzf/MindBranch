@@ -296,6 +296,14 @@ with sync_playwright() as p:
     imp('out.opml'); check('OPML import', node(pg, 'B1') and node(pg, 'A')['desc'] == 'pozn')
     imp('free.mm'); check('FreeMind import', node(pg, 'Uzel 1') and 'Poznámka FM' in node(pg, 'Uzel 1')['desc'])
     check('importy se uložily jako nové mapy', len({c['id'] for c in calls(pg, 'saveMap')}) >= 6)
+    # vložení textu z úvodní stránky (bez odrážek, jen odsazení + smíšené odrážky)
+    pg.click('#bHome'); pg.wait_for_timeout(400); pg.click('#home [data-h="import"]'); pg.wait_for_timeout(200)
+    check('Import z úvodní stránky otevře okno s textem', pg.is_visible('#impSheet') and pg.is_visible('#imp'))
+    pg.fill('#imp', '# Testovací plán\nKavárna\n\tCíle\n\t\tVíce rezervací\n\tStruktura\n\t\t- Menu\n\t\t* Kontakt\n\t\t1. O nás\n\t[ ] Úkol ke kontrole')
+    pg.click('#bImp'); pg.wait_for_timeout(500)
+    r = pg.evaluate("(()=>{const M=__mm.M,k=t=>Object.values(M.nodes).find(n=>n.text===t);return {title:M.title,root:M.nodes[M.root].text,n:Object.keys(M.nodes).length,menu:M.nodes[k('Menu').parent].text,rez:M.nodes[k('Více rezervací').parent].text,ukol:M.nodes[k('Úkol ke kontrole').parent].text}})()")
+    check('vložený text: název, kořen a vnoření podle odsazení', r['title'] == 'Testovací plán' and r['root'] == 'Kavárna' and r['n'] == 8 and r['menu'] == 'Struktura' and r['rez'] == 'Cíle' and r['ukol'] == 'Kavárna', r)
+    check('po vložení textu se okno zavře a mapa je otevřená', pg.is_hidden('#impSheet') and pg.is_hidden('#home'))
 
     # ---- úvodní stránka: přehled, úpravy, smazání ----
     pg.click('#bHome'); pg.wait_for_timeout(500)
