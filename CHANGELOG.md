@@ -1,5 +1,8 @@
 # Historie verzí
 
+## v1.3.1 – 3. 12. 2026
+- Favicon s logem aplikace (SVG + ICO), ikona pro plochu iPhonu a Androidu (`site.webmanifest`).
+
 ## v1.3.0 – 3. 12. 2026
 - Nový uživatel dostane výukovou mapu „Začínáme s MindBranch“ (základy, karta s textem a přílohou, úkoly s termíny, zobrazení, AI).
 - Průvodce „Jak začít“ na úvodní stránce: 4 kroky, automaticky odškrtává připojenou AI a vlastní mapu. Jde skrýt a znovu zapnout v Nápovědě.
