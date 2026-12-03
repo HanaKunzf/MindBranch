@@ -2,7 +2,7 @@
 
 Tento dokument popisuje, jak MindBranch chrání data, účty a API klíče uživatelů, jaká rizika řeší, co je odpovědnost správce a kde jsou hranice zabezpečení.
 
-Stav k 2. 12. 2026, verze databázového schématu `20261202000000_init`.
+Stav k 3. 12. 2026 (aplikace v1.8.1), poslední migrace databáze `20261203060000_map_links`.
 
 ---
 
@@ -11,7 +11,7 @@ Stav k 2. 12. 2026, verze databázového schématu `20261202000000_init`.
 | Oblast | Jak je chráněna |
 |---|---|
 | Přístup do aplikace | Jen pozvaní uživatelé. Veřejná registrace je vypnutá. Heslo min. 10 znaků nebo přihlašovací odkaz e-mailem. |
-| Oddělení uživatelů | Pravidla Row Level Security (RLS) přímo v databázi: každý řádek map, příloh i nastavení patří jednomu uživateli a nikdo jiný ho nepřečte ani nezmění. |
+| Oddělení uživatelů | Pravidla Row Level Security (RLS) přímo v databázi: každý řádek map, příloh i nastavení patří jednomu uživateli. Jiný uživatel k mapě získá přístup jen tehdy, když mu ji vlastník nasdílí (čtení nebo úpravy); nepřihlášený jen přes veřejný odkaz, který vlastník vytvořil, a jen ke čtení. |
 | API klíče k AI | Šifrované AES-256-GCM na serveru, vázané na ID uživatele. Do prohlížeče se nikdy nevrátí. Tabulka s klíči je pro klienty zcela nepřístupná. |
 | Přílohy | Soukromé úložiště, složka pro každého uživatele zvlášť, přístup jen přes dočasné podepsané odkazy (platnost 1 hodina). |
 | Volání AI | Jen přes serverovou funkci, která ověří přihlášení, omezí počet a velikost požadavků a nikdy neloguje klíč ani obsah. |
@@ -29,7 +29,10 @@ Všechny body v sekcích 3–7 jsou pokryté automatickými testy (viz kapitola 
 | Hrozba | Opatření |
 |---|---|
 | Cizí člověk se zaregistruje | Registrace vypnutá v Supabase Auth a navíc databázový trigger `invite_only`, který odmítne každý nový účet bez pozvánky (platí, i kdyby někdo registraci v nastavení omylem zapnul). |
-| Přihlášený uživatel se pokusí číst cizí mapy (např. upraveným požadavkem z konzole prohlížeče) | RLS v databázi: dotaz vrátí prázdný výsledek, zápis selže. Nezáleží na tom, co pošle frontend. |
+| Přihlášený uživatel se pokusí číst cizí mapy (např. upraveným požadavkem z konzole prohlížeče) | RLS v databázi: dotaz vrátí prázdný výsledek, zápis selže. Nezáleží na tom, co pošle frontend. Výjimkou jsou jen mapy, které mu vlastník výslovně nasdílel. |
+| Čtenář sdílené mapy se pokusí mapu změnit | Přímý zápis do `maps` má jen vlastník; editor zapisuje přes `apply_map_patch()`, která roli ověří. Čtenáři zápis selže a do kanálu Realtime nesmí vysílat. |
+| Někdo uhodne veřejný odkaz | Token má 256 bitů náhodnosti (uhodnutí je prakticky vyloučené), formát se kontroluje a vlastník ho může kdykoli zrušit nebo vyměnit. Náhled nezpřístupní soubory příloh. |
+| Robot zahltí formulář žádostí o pozvánku | Skryté pole, limit 3 žádosti / hodinu / IP, max. 100 čekajících žádostí, stejná odpověď pro všechny případy. |
 | Uživatel si zkusí povýšit roli na správce | Uživatel smí v profilu měnit jen sloupce `display_name` a `prefs` (oprávnění na úrovni sloupců). Změna role nebo blokace je zakázaná. |
 | Krádež API klíčů z databáze (únik zálohy, chyba v RLS) | Klíče jsou v DB jen jako šifra. Bez tajného klíče `KEY_ENCRYPTION_SECRET`, který je jen v prostředí serverových funkcí, jsou nečitelné. |
 | Podvržení šifry jiného uživatele | Šifra je vázaná na ID vlastníka (AES-GCM „associated data“). Zkopírovaný řádek pod jiným uživatelem nejde dešifrovat. |
@@ -87,10 +90,10 @@ Veřejná registrace je vypnutá (`enable_signup = false` a stejné nastavení v
 
 | Role | Smí |
 |---|---|
-| `member` | Pracovat se svými mapami, přílohami a nastavením AI. |
+| `member` | Pracovat se svými mapami, přílohami a nastavením AI, sdílet své mapy a pracovat na mapách, které mu jiní nasdíleli. |
 | `admin` | Navíc zvát uživatele, blokovat a odblokovat je a měnit roli jiných uživatelů. Sám sebe zablokovat ani degradovat nemůže. |
 
-**Správce nevidí obsah map ani soubory jiných uživatelů.** RLS nemá žádnou výjimku pro správce. Funkce `admin-users` vrací jen e-mail, roli, stav a datum posledního přihlášení.
+**Správce nevidí obsah map ani soubory jiných uživatelů** (pokud mu je sami nenasdílí). RLS nemá žádnou výjimku pro správce. Funkce `admin-users` vrací jen e-mail, roli, stav a datum posledního přihlášení.
 
 ### 3.4 Blokace
 
@@ -117,14 +120,18 @@ Každá tabulka má zapnuté Row Level Security. Pravidla platí pro každý dot
 | Tabulka | Čtení | Zápis | Poznámka |
 |---|---|---|---|
 | `profiles` | jen vlastní řádek | jen `display_name`, `prefs` vlastního řádku | role a blokaci mění jen server |
-| `maps` | jen `owner_id = auth.uid()` a aktivní účet | totéž; vlastníka nelze změnit na jiného | velikost mapy max. ~3 MB |
+| `maps` | vlastník; editor a čtenář sdílené mapy (`map_role()`); vždy jen aktivní účet | přímo jen vlastník (vlastníka nelze změnit); editor jen přes `apply_map_patch()` | velikost mapy max. ~3 MB |
+| `map_shares` | **nikdo z klientů** přímo | **nikdo z klientů** přímo | jen přes funkce `share_map`, `unshare_map`, `list_map_shares`, `my_map_access` (ověřují vlastnictví) |
+| `map_links` | **nikdo z klientů** přímo | **nikdo z klientů** přímo | jen přes `create_map_link`, `get_map_link`, `delete_map_link` (vlastník) a `public_map` (podle tokenu) |
+| `invite_requests` | **nikdo z klientů** | **nikdo z klientů** | jen serverová funkce `public` se service role |
 | `ai_keys` | **nikdo z klientů** | **nikdo z klientů** | přístup jen serverové funkce se service role |
 | `ai_usage` | jen vlastní záznamy | **nikdo z klientů** | zapisuje jen server |
-| `storage.objects` (bucket `attachments`) | jen soubory ve složce `<moje ID>/…` | totéž | bucket je soukromý, limit 50 MB na soubor |
+| `storage.objects` (bucket `attachments`) | vlastní složka `<moje ID>/…` a soubory map, které mi někdo nasdílel | jen vlastní složka | bucket je soukromý, limit 50 MB na soubor |
+| `realtime.messages` (kanály `map:<id>`) | jen uživatelé s přístupem k mapě | vysílat jen vlastník a editor | soukromé kanály Supabase Realtime |
 
 Klient smí z nastavení AI zjistit jen metadata (poskytovatel, model, poslední 4 znaky klíče) přes funkci `get_my_ai_settings()`. Ta běží s právy definujícího účtu, ale vrací výhradně řádky přihlášeného uživatele a nikdy šifru.
 
-Nepřihlášený návštěvník (role `anon`) nemá přístup k žádné tabulce ani funkci aplikace.
+Nepřihlášený návštěvník (role `anon`) nemá přístup k žádné tabulce. Smí volat jen databázovou funkci `public_map(token)` (náhled podle platného tokenu) a serverovou funkci `public` (žádost o pozvánku, schválení odkazem s tokenem).
 
 ---
 
@@ -163,7 +170,7 @@ Kdo má zároveň přístup k databázi **i** k tajnému klíči serverových fu
 ## 6. Přílohy a nahrávky
 
 - Bucket `attachments` je soukromý. Cesta má tvar `<id uživatele>/<id mapy>/<náhodný prefix>-<název souboru>`.
-- Nahrávat, číst a mazat lze jen vlastní složku (RLS na `storage.objects`).
+- Nahrávat a mazat lze jen ve vlastní složce. Číst lze vlastní složku a soubory map, které uživateli někdo nasdílel (RLS na `storage.objects`). Veřejný náhled soubory nezpřístupňuje.
 - Zobrazení a stažení přes podepsaný odkaz s platností 1 hodina. Odkaz se generuje až při otevření karty.
 - Funkce přepisu stahuje soubor serverově a kontroluje, že cesta patří volajícímu a neobsahuje `..`. Přijme jen audio nebo video a ověří velikostní limit poskytovatele **dřív**, než cokoli odešle.
 - Pokud uživatel nahrávku nechce uložit jako přílohu, smaže se hned po zpracování.
@@ -173,7 +180,7 @@ Kdo má zároveň přístup k databázi **i** k tajnému klíči serverových fu
 
 ## 7. Serverové funkce (Edge Functions)
 
-Všechny čtyři operace (`save-ai-key`, `ai-complete`, `transcribe`, `admin-users`, cesty funkce `api`):
+Jsou dvě funkce. **`api`** – operace `save-ai-key`, `ai-complete`, `transcribe`, `admin-users`:
 
 - vyžadují platný JWT (ověřuje brána Supabase i samotná funkce),
 - ověří, že profil existuje a není zablokovaný,
@@ -181,6 +188,13 @@ Všechny čtyři operace (`save-ai-key`, `ai-complete`, `transcribe`, `admin-use
 - odpovídají s CORS hlavičkami jen pro domény v `APP_ORIGIN`, s `Cache-Control: no-store` a `X-Content-Type-Options: nosniff`,
 - při neočekávané chybě vrátí obecnou hlášku bez detailů (nic neprozradí o vnitřku),
 - mají časový limit na volání poskytovatele (2 min, přepis 5 min).
+
+**`public`** (bez ověření JWT na bráně) – `request-invite`, `decide-invite`, `admin-requests`:
+
+- `request-invite` přijme jen jméno, e-mail a nepovinnou zprávu, s limity z kapitoly 3.1b,
+- `decide-invite` vyžaduje platný jednorázový token (v DB jen SHA-256 otisk),
+- `admin-requests` ověří JWT i roli `admin` přímo ve funkci,
+- stejné CORS, `no-store` a obecné chybové hlášky jako `api`.
 
 Limity: 30 AI požadavků / 10 minut / uživatel (počítá se z tabulky `ai_usage`), dotaz max. 30 000 znaků, výstup max. 8 000 tokenů, přepis max. 25 MB (OpenAI) / 18 MB (Gemini).
 
@@ -221,11 +235,11 @@ Toto je technický podklad, ne právní rada. Pro ostrý provoz s cizími uživa
 
 | Sada | Co ověřuje | Výsledek |
 |---|---|---|
-| `test/rls.test.mjs` | Pravidla RLS na skutečném Postgresu (PGlite): izolace map, souborů, klíčů, profilů, zákaz povýšení role, blokace, anonymní přístup | 26/26 |
-| `test/functions.test.ts` | Serverové funkce s falešným poskytovatelem: šifrování, vazba šifry na uživatele, nezveřejnění klíče v chybách, SSRF, limity, přístup k cizím souborům, práva správce | 27/27 |
-| `test/e2e_prod.py` | Aplikace v prohlížeči: přihlášení, pozvánka, ukládání, přílohy, nastavení klíčů, správa uživatelů, nahrávky s odhadem, záloha, importy | 66/66 |
+| `test/rls.test.mjs` | Pravidla RLS na skutečném Postgresu (PGlite): izolace map, souborů, klíčů, profilů, zákaz povýšení role, blokace, anonymní přístup, sdílení (vlastník / editor / čtenář), veřejný odkaz, žádosti o pozvánku | 46/46 |
+| `test/functions.test.ts` | Serverové funkce s falešným poskytovatelem: šifrování, vazba šifry na uživatele, nezveřejnění klíče v chybách, SSRF, limity, přístup k cizím souborům, práva správce, žádosti o pozvánku a jejich schvalování | 35/35 |
+| `test/e2e_prod.py` | Aplikace v prohlížeči se simulovaným backendem: přihlášení, pozvánka, ukládání, přílohy, štítky, značky, výběr více, zobrazení včetně Ganttu a časové osy, nastavení klíčů, správa uživatelů, nahrávky s odhadem, záloha a obnova, importy, mobil | 153/153 |
 
-Spuštění popisuje `docs/04-architektura.md`.
+Spuštění popisuje [dev/06-testy-nasazeni-provoz.md](dev/06-testy-nasazeni-provoz.md).
 
 ---
 
@@ -252,3 +266,5 @@ Spuštění popisuje `docs/04-architektura.md`.
 - [ ] Projekt Supabase je v regionu EU.
 - [ ] Účet správce má silné heslo (ideálně správce hesel).
 - [ ] Uživatelům předáno doporučení: samostatný API klíč a limit útraty.
+- [ ] Funkce `public` je nasazená s `--no-verify-jwt` a má `RESEND_API_KEY` (jinak se žádosti jen ukládají).
+- [ ] Bezpečnostní poradce Supabase (Advisors → Security) nehlásí nic kromě záměrně veřejných funkcí (`public_map`) a funkcí volaných přihlášenými.

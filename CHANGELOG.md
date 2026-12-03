@@ -1,5 +1,17 @@
 # Historie verzí
 
+## v1.8.1 – 3. 12. 2026
+- **Gantt diagram** (Zobrazení → Gantt): úkoly jako pruhy od začátku do konce, milníky ◆, souhrnné čáry nadřazených větví, průběh jako výplň, čára dneška, měřítko Den / Týden / Měsíc, volba „I témata bez termínu“. Přetažením pruhu se posune začátek i konec, tažením za okraj jen jeden z nich (na dotyku za okraje).
+- **Časová osa** (Zobrazení → Časová osa): řádek pro každou hlavní větev, úkoly a milníky seřazené podle data.
+- **Začátek úkolu:** v kartě nová pole *Začátek* a *Konec / termín* (obojí nepovinné). Začátek se přenáší do exportu (Markdown „od“), do kalendáře jako vícedenní událost, z MindManageru (`StartDate`) a AI ho umí nastavit.
+- **Import vložením textu přímo z úvodní stránky:** Import otevře okno *Vložit text* s ukázkou struktury (a tlačítkem „Vložit ukázku do pole“) i výběrem souboru. Dřív bylo vkládání schované v exportu otevřené mapy.
+- Osnova nemusí mít odrážky – stačí řádky odsazené mezerami nebo tabulátorem; rozpoznají se i odrážky `–`, `◦`, `▪` a zaškrtávací `[ ]` z Notionu.
+- **Oprava:** štítky se při uložení a kroku zpět (Ctrl+Z) převáděly na objekty po písmenech. Ukládají se správně jako text; případná poškozená data se při otevření mapy samy opraví (v produkci žádná nebyla).
+- Nápověda v aplikaci doplněná o štítky, značky v kartě, výběr více, sdílení, veřejný odkaz, účet a Gantt; opravené zastaralé informace (viditelnost příloh, upozornění v .ics, obnova ze zálohy).
+- Ukázková mapa nového účtu obsahuje štítek a tip na sdílení.
+- **Dokumentace:** nová [vývojová dokumentace](docs/04-vyvojova-dokumentace.md) (architektura, frontend, databáze, serverové funkce, testy, nasazení, provoz), aktualizované příručky správy a zabezpečení.
+- Bez změn databáze a serverových funkcí.
+
 ## v1.8.0 – 3. 12. 2026
 - **Veřejný odkaz na náhled mapy** (Sdílet → Veřejný odkaz): kdokoli s odkazem uvidí aktuální mapu bez účtu – přibližování, rozbalení karet, zobrazení, filtr štítků – ale nic nezmění. Soubory z příloh v náhledu nejsou. Odkaz jde kdykoli zrušit nebo vyměnit. Databáze: `map_links`, `create_map_link`, `get_map_link`, `delete_map_link`, `public_map`.
 - **Živé sdílení map** s uživateli MindBranch: tlačítko Sdílet v horní liště nebo v menu ⋯ u dlaždice, oprávnění *Může upravovat* / *Jen čtení*. Změny se ostatním objeví do vteřiny, nahoře jsou avatary lidí online a čárkovaně téma, na kterém kdo pracuje. Ukládá se po jednotlivých tématech, takže si spolupracovníci nepřepíšou práci. Příjemce může mapu opustit; sdílené mapy nejsou v záloze příjemce.
