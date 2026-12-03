@@ -183,5 +183,77 @@ await t('neplatné JSON / metoda', async () => {
   assert.equal((await handleAiComplete(new Request('https://x', { method: 'GET', headers: { authorization: 'Bearer jwtA' } }), d)).status, 405);
 });
 
+// ---------- žádosti o pozvánku ----------
+{
+  const { handleRequestInvite, handleDecideInvite, handleAdminRequests, sha256 } = await import('../supabase/functions/_shared/requests.ts');
+  const mkR = () => {
+    const rows: any[] = []; const mails: any[] = []; const invites: string[] = [];
+    const rd: any = {
+      env: { APP_ORIGIN: 'https://mapa.example.cz', APP_URL: 'https://mapa.example.cz', RESEND_API_KEY: 're_test' },
+      fetch: async (url: string, init: any) => { mails.push({ url, body: JSON.parse(init.body), auth: init.headers.authorization }); return new Response('{}', { status: 200 }); },
+      insertRequest: async (r: any) => { const id = crypto.randomUUID(); rows.push({ id, status: 'pending', created_at: new Date().toISOString(), ...r }); return id; },
+      countRecentByIp: async (ip: string) => rows.filter((r) => r.ip_hash === ip).length,
+      countPending: async () => rows.filter((r) => r.status === 'pending').length,
+      hasPending: async (e: string) => rows.some((r) => r.status === 'pending' && r.email === e),
+      userExists: async (e: string) => e === 'clen@x.cz',
+      findByTokenHash: async (h: string) => rows.find((r) => r.token_hash === h) || null,
+      getRequest: async (id: string) => rows.find((r) => r.id === id) || null,
+      listRequests: async () => rows,
+      setStatus: async (id: string, st: string) => { rows.find((r) => r.id === id).status = st; },
+      adminEmails: async () => ['admin@x.cz'],
+      inviteUser: async (e: string) => { invites.push(e); },
+      cleanup: async () => {},
+      adminFromJwt: async (j: string) => j === 'jwtA' ? A : null,
+    };
+    return { rd, rows, mails, invites };
+  };
+  const preq = (body: unknown, ip = '1.2.3.4') => new Request('https://x/public/request-invite', { method: 'POST', headers: { origin: 'https://mapa.example.cz', 'x-forwarded-for': ip, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const tokenFrom = (m: any) => (m.body.html.match(/#t=([A-Za-z0-9_-]+)/) || [])[1];
+
+  await t('žádost: uloží se a správce dostane e-mail s odkazem', async () => {
+    const { rd, rows, mails } = mkR();
+    const r = await J(await handleRequestInvite(preq({ email: 'Nova@X.cz', name: 'Nová', note: 'Plánování projektů <b>' }), rd));
+    assert.equal(r.status, 200); assert.equal(rows.length, 1); assert.equal(rows[0].email, 'nova@x.cz');
+    assert.equal(mails.length, 1); assert.deepEqual(mails[0].body.to, ['admin@x.cz']); assert.equal(mails[0].auth, 'Bearer re_test');
+    assert.ok(mails[0].body.html.includes('https://mapa.example.cz/schvalit.html#t=')); assert.ok(mails[0].body.html.includes('projektů &lt;b&gt;'), 'poznámka musí být escapovaná');
+    assert.notEqual(rows[0].token_hash, tokenFrom(mails[0]), 'v DB je jen otisk tokenu');
+  });
+  await t('žádost: honeypot, neplatný e-mail, chybějící jméno', async () => {
+    const { rd, rows } = mkR();
+    assert.equal((await handleRequestInvite(preq({ email: 'a@x.cz', name: 'A', website: 'spam' }), rd)).status, 200); assert.equal(rows.length, 0);
+    assert.equal((await handleRequestInvite(preq({ email: 'neni-email', name: 'A' }), rd)).status, 400);
+    assert.equal((await handleRequestInvite(preq({ email: 'a@x.cz', name: '' }), rd)).status, 400);
+  });
+  await t('žádost: existující účet ani duplicita se neprozradí', async () => {
+    const { rd, rows } = mkR();
+    assert.equal((await handleRequestInvite(preq({ email: 'clen@x.cz', name: 'C' }), rd)).status, 200); assert.equal(rows.length, 0);
+    await handleRequestInvite(preq({ email: 'd@x.cz', name: 'D' }, '9.9.9.9'), rd);
+    assert.equal((await handleRequestInvite(preq({ email: 'd@x.cz', name: 'D' }, '8.8.8.8'), rd)).status, 200); assert.equal(rows.length, 1);
+  });
+  await t('žádost: limit 3 za hodinu z jedné IP', async () => {
+    const { rd } = mkR();
+    for (let i = 0; i < 3; i++) assert.equal((await handleRequestInvite(preq({ email: `u${i}@x.cz`, name: 'U' }), rd)).status, 200);
+    assert.equal((await handleRequestInvite(preq({ email: 'u9@x.cz', name: 'U' }), rd)).status, 429);
+  });
+  await t('schválení tokenem: náhled, pozvánka, podruhé už ne', async () => {
+    const { rd, rows, mails, invites } = mkR();
+    await handleRequestInvite(preq({ email: 'e@x.cz', name: 'E' }), rd); const tok = tokenFrom(mails[0]);
+    const dq = (b: unknown) => new Request('https://x/public/decide-invite', { method: 'POST', headers: { origin: 'https://mapa.example.cz' }, body: JSON.stringify(b) });
+    const p = await J(await handleDecideInvite(dq({ token: tok, action: 'peek' }), rd)); assert.equal(p.body.email, 'e@x.cz'); assert.equal(rows[0].status, 'pending');
+    assert.equal((await handleDecideInvite(dq({ token: 'x'.repeat(43), action: 'approve' }), rd)).status, 404);
+    assert.equal((await handleDecideInvite(dq({ token: tok, action: 'approve' }), rd)).status, 200);
+    assert.deepEqual(invites, ['e@x.cz']); assert.equal(rows[0].status, 'approved');
+    assert.equal((await handleDecideInvite(dq({ token: tok, action: 'reject' }), rd)).status, 409);
+  });
+  await t('správce v aplikaci: seznam a zamítnutí, člen nesmí', async () => {
+    const { rd, rows } = mkR();
+    await handleRequestInvite(preq({ email: 'f@x.cz', name: 'F' }), rd);
+    const l = await J(await handleAdminRequests(req('jwtA', { action: 'requests' }), rd)); assert.equal(l.body.requests.length, 1);
+    assert.equal((await handleAdminRequests(req('jwtB', { action: 'requests' }), rd)).status, 403);
+    assert.equal((await handleAdminRequests(req(null, { action: 'requests' }), rd)).status, 403);
+    assert.equal((await handleAdminRequests(req('jwtA', { action: 'decide-request', id: rows[0].id, decision: 'reject' }), rd)).status, 200); assert.equal(rows[0].status, 'rejected');
+  });
+}
+
 console.log(`\nFunkce: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

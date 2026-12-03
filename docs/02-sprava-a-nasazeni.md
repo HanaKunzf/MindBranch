@@ -134,6 +134,12 @@ Bez vlastního SMTP doručuje Supabase e-maily jen členům týmu projektu – p
 4. **Supabase → Authentication → Emails → SMTP Settings → Enable custom SMTP:** sender `noreply@mindbranch.cz`, název `MindBranch`, host `smtp.resend.com`, port `465`, username `resend`, password = API klíč.
 5. **Authentication → Emails → Templates:** vlož české šablony ze `supabase/templates/` (Invite user, Magic link, Reset password, Change email) a předměty z `supabase/config.toml`.
 
+## 5d. Žádosti o pozvánku z webu
+
+- Funkce `public` (nasazení s `--no-verify-jwt`) přijímá žádosti z formuláře na `o-aplikaci.html`.
+- E-mail správcům posílá přes Resend API: v Supabase → Edge Functions → **Secrets** přidej `RESEND_API_KEY` (samostatný klíč z Resend, Sending access). Volitelně `MAIL_FROM` (výchozí `MindBranch <noreply@mindbranch.cz>`).
+- Bez klíče se žádosti jen ukládají – uvidíš je v aplikaci v Uživatelé a pozvánky.
+
 ## 6. První správce
 
 1. V Supabase: **Authentication → Users → Invite user** a pozvi sama sebe.

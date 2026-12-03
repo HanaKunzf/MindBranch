@@ -1,5 +1,5 @@
 """E2E testy produkční verze se simulovaným backendem (stejné rozhraní jako Supabase BE)."""
-import sys, os, re
+import json, sys, os, re
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,7 +48,7 @@ window.__MM_BACKEND = {
     if (prompt.includes('Create a mind map')) return {text: '{"root":"Výlet","children":[{"text":"Doprava","children":[{"text":"Vlak"}]},{"text":"Jídlo"}]}', provider: 'anthropic', model: 'm', usage: {}};
     return {text: '{"message":"Hotovo","ops":[]}', usage: {}}; },
   async transcribe(b) { log('transcribe', b); return {text: 'Dobrý den, na poradě jsme se dohodli objednat ochranné brýle a audit bude v březnu.', provider: S.keys.transcribe.provider, model: S.keys.transcribe.model, usage: {seconds: b.duration}}; },
-  async admin(b) { log('admin', b); if (b.action === 'list') return {users: [{id: 'u1', email: 'hana@example.cz', role: 'admin', disabled: false, confirmed: true, last_sign_in_at: new Date().toISOString()}, {id: '22222222-2222-2222-2222-222222222222', email: 'petr@example.cz', role: 'member', disabled: b._dis || false, confirmed: false}]}; return {ok: true}; },
+  async admin(b) { log('admin', b); if (b.action === 'requests') return {requests: S.reqDone ? [] : [{id: '33333333-3333-3333-3333-333333333333', email: 'petra@example.cz', name: 'Petra', note: 'Plánování akcí', status: 'pending', created_at: new Date().toISOString()}]}; if (b.action === 'decide-request') { S.reqDone = true; save(); return {ok: true}; } if (b.action === 'list') return {users: [{id: 'u1', email: 'hana@example.cz', role: 'admin', disabled: false, confirmed: true, last_sign_in_at: new Date().toISOString()}, {id: '22222222-2222-2222-2222-222222222222', email: 'petr@example.cz', role: 'member', disabled: b._dis || false, confirmed: false}]}; return {ok: true}; },
   async usage() { return [{kind: 'chat', provider: 'anthropic', input_tokens: 1000000, output_tokens: 100000, ok: true}, {kind: 'transcribe', provider: 'openai', seconds: 600, ok: true}]; },
 };
 })();
@@ -91,6 +91,34 @@ with sync_playwright() as p:
     ctx, pg = cfg_page(URL + '?prihlaseni')
     check('s ?prihlaseni se ukáže přihlášení', 'index.html' in pg.url and pg.locator('#auth').is_visible())
     ctx.close()
+    # žádost o pozvánku
+    sent = []
+    ctx = b.new_context(viewport={'width': 1280, 'height': 900})
+    ctx.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body='window.MINDMAPA_CONFIG={supabaseUrl:"https://x.supabase.co",supabaseAnonKey:"sb_publishable_test1234567890"};'))
+    ctx.route('**/functions/v1/public/request-invite', lambda r: (sent.append(json.loads(r.request.post_data)), r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body='{"ok":true}')))
+    pg = ctx.new_page(); pg.goto(f'file://{ROOT}/web/o-aplikaci.html'); pg.wait_for_timeout(400)
+    pg.click('#reqForm button'); pg.wait_for_timeout(200)
+    check('žádost: bez jména se neodešle', not sent and 'jméno' in pg.inner_text('#reqMsg'))
+    pg.fill('#reqForm [name=name]', 'Petra'); pg.fill('#reqForm [name=email]', 'petra@example.cz'); pg.fill('#reqForm [name=note]', 'Plánování akcí'); pg.click('#reqForm button'); pg.wait_for_timeout(500)
+    check('žádost o pozvánku odeslána a potvrzena', sent and sent[0]['email'] == 'petra@example.cz' and sent[0]['website'] == '' and 'dorazila' in pg.inner_text('#pozvanka'))
+    pg.screenshot(path=f'{OUT}/site_request_done.png')
+    ctx.close()
+    # schválení z e-mailu
+    acts = []
+    def dec(r):
+        bd = json.loads(r.request.post_data); acts.append(bd['action'])
+        body = {'email': 'petra@example.cz', 'name': 'Petra', 'note': 'Plánování akcí', 'status': 'pending', 'created_at': '2026-12-03T10:00:00Z'} if bd['action'] == 'peek' else {'ok': True, 'status': 'approved', 'email': 'petra@example.cz'}
+        r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(body))
+    ctx = b.new_context(viewport={'width': 390, 'height': 844})
+    ctx.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body='window.MINDMAPA_CONFIG={supabaseUrl:"https://x.supabase.co",supabaseAnonKey:"sb_publishable_test1234567890"};'))
+    ctx.route('**/functions/v1/public/decide-invite', dec)
+    pg = ctx.new_page(); pg.goto(f'file://{ROOT}/web/schvalit.html#t=' + 'A' * 43); pg.wait_for_timeout(500)
+    check('schválení: náhled bez automatické akce', acts == ['peek'] and 'Petra' in pg.inner_text('#box'))
+    pg.screenshot(path=f'{OUT}/site_approve.png')
+    pg.click('#ok'); pg.wait_for_timeout(400)
+    check('schválení: po kliknutí odejde pozvánka', acts == ['peek', 'approve'] and 'pozvánka odešla' in pg.inner_text('#box'))
+    ctx.close()
+
     ctx, pg = cfg_page(URL + '#access_token=x&type=invite')
     check('odkaz z pozvánky se nepřesměruje', 'index.html' in pg.url)
     ctx.close()
@@ -284,6 +312,9 @@ with sync_playwright() as p:
     # ---- správa uživatelů ----
     pg.click('#bAcct'); pg.click('#amAdm'); pg.wait_for_timeout(400)
     check('seznam uživatelů', pg.locator('#admList tr').count() == 2 and 'Pozván' in pg.inner_text('#admList'))
+    check('správa: čekající žádost o pozvánku', pg.locator('#reqBox').is_visible() and 'petra@example.cz' in pg.inner_text('#reqList'))
+    pg.locator('#reqList button', has_text='Schválit').click(); pg.wait_for_timeout(400)
+    check('správa: schválení žádosti v aplikaci', any(c.get('action') == 'decide-request' and c.get('decision') == 'approve' for c in calls(pg, 'admin')) and pg.locator('#reqBox').is_hidden())
     pg.fill('#invEmail', 'novy@example.cz'); pg.click('#invForm button'); pg.wait_for_timeout(300)
     check('pozvánka odeslána', any(c.get('action') == 'invite' and c.get('email') == 'novy@example.cz' for c in calls(pg, 'admin')) and 'odeslána' in pg.inner_text('#admSt'))
     pg.locator('#admList button', has_text='Zablokovat').click(); pg.wait_for_timeout(300)

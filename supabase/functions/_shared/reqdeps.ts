@@ -1,0 +1,53 @@
+// Napojení žádostí o pozvánku na Supabase (funkce „public“).
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import type { ReqDeps } from './requests.ts';
+
+const env: Record<string, string | undefined> = {
+  SUPABASE_URL: Deno.env.get('SUPABASE_URL'),
+  SUPABASE_SERVICE_ROLE_KEY: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
+  APP_ORIGIN: Deno.env.get('APP_ORIGIN'),
+  APP_URL: Deno.env.get('APP_URL'),
+  RESEND_API_KEY: Deno.env.get('RESEND_API_KEY'),
+  MAIL_FROM: Deno.env.get('MAIL_FROM'),
+};
+const admin = createClient(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+
+let cfgAt = 0;
+export async function refreshConfig() {
+  if (Date.now() - cfgAt < 60000) return;
+  const { data, error } = await admin.rpc('get_server_config');
+  if (!error && data) {
+    if (!Deno.env.get('APP_ORIGIN')) env.APP_ORIGIN = data.app_origin || undefined;
+    if (!Deno.env.get('APP_URL')) env.APP_URL = data.app_url || undefined;
+    cfgAt = Date.now();
+  }
+}
+// deno-lint-ignore no-explicit-any
+const must = (r: { data: any; error: any }): any => { if (r.error) throw r.error; return r.data; };
+const RQ = 'id, email, name, note, status, created_at, decided_at';
+
+export const reqDeps: ReqDeps = {
+  env,
+  fetch: (i, init) => fetch(i, init),
+  async insertRequest(row) { return must(await admin.from('invite_requests').insert(row).select('id').single()).id; },
+  async countRecentByIp(ip, since) { const { count } = await admin.from('invite_requests').select('id', { count: 'exact', head: true }).eq('ip_hash', ip).gte('created_at', since); return count ?? 0; },
+  async countPending() { const { count } = await admin.from('invite_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'); return count ?? 0; },
+  async hasPending(email) { const { count } = await admin.from('invite_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending').ilike('email', email); return (count ?? 0) > 0; },
+  async userExists(email) { const { count } = await admin.from('profiles').select('id', { count: 'exact', head: true }).ilike('email', email); return (count ?? 0) > 0; },
+  // deno-lint-ignore no-explicit-any
+  async findByTokenHash(hash) { const { data } = await admin.from('invite_requests').select(RQ).eq('token_hash', hash).maybeSingle(); return data as any; },
+  // deno-lint-ignore no-explicit-any
+  async getRequest(id) { const { data } = await admin.from('invite_requests').select(RQ).eq('id', id).maybeSingle(); return data as any; },
+  async listRequests() { return must(await admin.from('invite_requests').select(RQ).order('created_at', { ascending: false }).limit(100)); },
+  async setStatus(id, status, by) { must(await admin.from('invite_requests').update({ status, decided_at: new Date().toISOString(), decided_by: by }).eq('id', id)); },
+  // deno-lint-ignore no-explicit-any
+  async adminEmails() { const r: any[] = must(await admin.from('profiles').select('email').eq('role', 'admin').eq('disabled', false)); return r.map((x) => x.email).filter(Boolean); },
+  async inviteUser(email, redirectTo) { must(await admin.auth.admin.inviteUserByEmail(email, redirectTo ? { redirectTo } : undefined)); },
+  async cleanup(before) { await admin.from('invite_requests').delete().neq('status', 'pending').lt('decided_at', before); },
+  async adminFromJwt(jwt) {
+    const { data, error } = await admin.auth.getUser(jwt);
+    if (error || !data?.user) return null;
+    const { data: p } = await admin.from('profiles').select('role, disabled').eq('id', data.user.id).maybeSingle();
+    return p && p.role === 'admin' && !p.disabled ? data.user.id : null;
+  },
+};

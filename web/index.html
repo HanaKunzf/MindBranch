@@ -161,6 +161,7 @@ body.at-home .brand{display:block}
 .icg button[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card)}
 #mtDesc{font:inherit;font-size:16px;min-height:90px}
 @media(max-width:600px){.hh h1{font-size:25px}.tiles{grid-template-columns:minmax(0,1fr)}.tile{min-height:0}}
+.card.req{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;background:var(--card)}
 .ag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ag li button{width:100%;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);border-radius:8px;background:transparent;padding:10px 12px;min-height:44px}
 .ag .d{font-weight:700;white-space:nowrap}.ag .late .d{color:#d9433b}
@@ -394,6 +395,7 @@ body.at-home .brand{display:block}
 
 <div class="sheet" id="admSheet" hidden><div class="panel">
   <h2>Uživatelé a pozvánky</h2>
+  <div id="reqBox" hidden><h3 style="margin:0 0 8px">Žádosti o pozvánku</h3><div id="reqList"></div></div>
   <form class="row" id="invForm" style="margin-bottom:12px"><input id="invEmail" type="email" placeholder="e-mail@firma.cz" required style="flex:1;min-width:200px"><button class="btn pri" type="submit">Pozvat</button></form>
   <div class="st" id="admSt"></div>
   <table class="ut2"><thead><tr><th>Uživatel</th><th>Role</th><th>Stav</th><th>Poslední přihlášení</th><th></th></tr></thead><tbody id="admList"></tbody></table>
@@ -1016,7 +1018,7 @@ addEventListener('resize',()=>{if(VIEW==='cal')renderView()})}
 
 /* ---------- backend (Supabase) ---------- */
 function makeSupabaseBE(cfg){
-  let sb=null,session=null;const fnUrl=n=>`${cfg.supabaseUrl.replace(/\/+$/,'')}/functions/v1/api/${n}`;
+  let sb=null,session=null;const fnUrl=n=>`${cfg.supabaseUrl.replace(/\/+$/,'')}/functions/v1/${n.includes('/')?n:'api/'+n}`;
   const loadLib=()=>new Promise((ok,ko)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js';sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=()=>ko(new Error('Nepodařilo se načíst knihovnu Supabase.'));document.head.append(sc)});
   const E=(r,msg)=>{if(r.error)throw{code:r.error.code||r.status,message:msg||r.error.message};return r.data};
   async function fn(name,body,signal){const {data:{session:s}}=await sb.auth.getSession();if(!s)throw{code:401,message:'Přihlášení vypršelo.'};
@@ -1052,7 +1054,7 @@ function makeSupabaseBE(cfg){
     saveKey:(b)=>fn('save-ai-key',b),
     ai:(prompt,o={})=>fn('ai-complete',{prompt,max_tokens:o.max_tokens,test:o.test},o.signal),
     transcribe:(b,signal)=>fn('transcribe',b,signal),
-    admin:(b)=>fn('admin-users',b),
+    admin:(b)=>fn(b.action==='requests'||b.action==='decide-request'?'public/admin-requests':'admin-users',b),
     async usage(days=30){return E(await sb.from('ai_usage').select('kind,provider,model,input_tokens,output_tokens,seconds,ok,created_at').gte('created_at',new Date(Date.now()-days*864e5).toISOString()).limit(5000))},
   }}
 const CFG=window.MINDMAPA_CONFIG||{};
@@ -1156,7 +1158,12 @@ async function loadUsage(){const el=$('#uSum');el.textContent='Načítám…';tr
 
 /* ---------- admin ---------- */
 async function openAdmin(){$('#admSheet').hidden=false;await renderAdmin()}
-async function renderAdmin(){const tb=$('#admList');tb.innerHTML='<tr><td colspan="5" class="hint">Načítám…</td></tr>';
+async function renderRequests(){const box=$('#reqBox'),el=$('#reqList');try{const {requests}=await BE.admin({action:'requests'});const p=(requests||[]).filter(r=>r.status==='pending');box.hidden=!p.length;el.innerHTML='';
+  for(const r of p){const d=document.createElement('div');d.className='card req';d.innerHTML=`<b></b> <span class="hint"></span><p class="hint" style="white-space:pre-wrap;margin:4px 0 8px"></p>`;d.querySelector('b').textContent=r.name||'(bez jména)';d.querySelector('span').textContent=`${r.email} · ${new Date(r.created_at).toLocaleDateString('cs-CZ')}`;d.querySelector('p').textContent=r.note||'';
+    const row=document.createElement('div');row.className='row';const ok=document.createElement('button');ok.className='btn pri';ok.type='button';ok.textContent='Schválit a pozvat';ok.onclick=()=>reqAct(r.id,'approve');const no=document.createElement('button');no.className='btn';no.type='button';no.textContent='Zamítnout';no.onclick=()=>reqAct(r.id,'reject');row.append(ok,no);d.append(row);el.append(d)}}
+  catch(_){box.hidden=true}}
+async function reqAct(id,decision){try{await BE.admin({action:'decide-request',id,decision});st('#admSt',decision==='approve'?'Pozvánka odeslána.':'Žádost zamítnuta.','ok');renderRequests();renderAdmin()}catch(e){st('#admSt',e?.message||'Nepovedlo se.','err')}}
+async function renderAdmin(){renderRequests();const tb=$('#admList');tb.innerHTML='<tr><td colspan="5" class="hint">Načítám…</td></tr>';
   try{const {users}=await BE.admin({action:'list'});tb.innerHTML='';const f=d=>d?new Date(d).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
     for(const u of users){const tr=document.createElement('tr');const me=u.id===ME.id;const state=u.disabled?'Zablokován':!u.confirmed&&!u.last_sign_in_at?'Pozván':'Aktivní';
       const cells=[u.email||'',u.role==='admin'?'Správce':'Člen',state,f(u.last_sign_in_at)];cells.forEach((c,i)=>{const td=document.createElement('td');td.textContent=c;td.dataset.l=['Uživatel','Role','Stav','Poslední přihlášení'][i];tr.append(td)});
