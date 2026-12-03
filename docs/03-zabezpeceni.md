@@ -58,6 +58,7 @@ Veřejná registrace je vypnutá (`enable_signup = false` a stejné nastavení v
 ### 3.2 Přihlášení a relace
 
 - Heslo nebo jednorázový odkaz e-mailem (magic link). Obnova hesla odkazem e-mailem.
+- Volitelně Google (OAuth 2.0 / OpenID Connect přes Supabase Auth). Aplikace nevidí heslo ke Googlu ani Google tokeny, dostane jen vlastní relaci Supabase. Google identita se připojí jen k existujícímu účtu se stejným ověřeným e-mailem; nový účet přes Google nevznikne (vypnutá registrace + trigger `invite_only`). Zrušení přístupu: blokace účtu v aplikaci platí i pro Google přihlášení.
 - Hesla ukládá Supabase Auth (GoTrue) jako bcrypt hash. Aplikace heslo nikdy nevidí ani neukládá.
 - Relace je JWT s krátkou platností, automaticky obnovovaná. Uložená je v prohlížeči (localStorage) a při odhlášení se smaže.
 - Supabase Auth má vestavěné omezení počtu pokusů o přihlášení a odeslání e-mailů.

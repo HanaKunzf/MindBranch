@@ -1,5 +1,10 @@
 # Historie verzí
 
+## v1.2.0 – 3. 12. 2026
+- Přihlášení přes Google („Pokračovat přes Google“). Tlačítko se zobrazí jen tehdy, když je Google zapnutý v Supabase.
+- Přístup zůstává jen na pozvánku: Google se připojí k pozvanému účtu se stejným e-mailem, účet bez pozvánky dostane srozumitelnou hlášku.
+- Návod na nastavení Google OAuth v příručce správce.
+
 ## v1.1.0 – 3. 12. 2026
 - Nová úvodní stránka „Moje mapy“ (klik na logo, zobrazí se i po přihlášení): mapy jako dlaždice s ikonou, názvem, popisem a časem poslední úpravy.
 - Ke každé mapě lze nastavit popis (max. 500 znaků) a ikonu z 18 možností; vyhledávání bez diakritiky a řazení.

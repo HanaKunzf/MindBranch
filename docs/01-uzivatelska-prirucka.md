@@ -10,6 +10,7 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 
 - Do aplikace se dostaneš jen na pozvánku. Z e-mailu klikni na odkaz a nastav si heslo (aspoň 10 znaků).
 - Příště se přihlásíš e-mailem a heslem, nebo si necháš poslat přihlašovací odkaz.
+- **Pokračovat přes Google** (pokud ho správce zapnul): funguje jen pro Google účet se **stejným e-mailem, na který přišla pozvánka**. Pozvánku nejdřív přijmi (nastav heslo), pak už stačí Google.
 - Zapomenuté heslo obnovíš odkazem na přihlašovací obrazovce.
 - Na sdíleném počítači se vždy odhlas: ikona účtu vpravo nahoře → **Odhlásit**.
 
