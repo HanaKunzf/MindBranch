@@ -88,16 +88,18 @@ with sync_playwright() as p:
     check('špatné heslo -> chyba', 'Nesprávný' in pg.inner_text('#aMsg'))
     pg.fill('#aPw', 'spravneheslo1'); pg.click('#fLogin button[type=submit]'); pg.wait_for_timeout(900)
     check('přihlášení -> úvodní stránka s dlaždicemi', pg.locator('#auth').is_hidden() and pg.locator('#home').is_visible() and pg.locator('.tile[data-o]').count() == 1)
-    check('první mapa se uloží (s popisem a ikonou)', len(calls(pg, 'saveMap')) >= 1 and 'Ukázka' in pg.inner_text('.tile[data-o]'))
+    check('první mapa se uloží (s popisem a ikonou)', len(calls(pg, 'saveMap')) >= 1 and 'Začínáme s MindBranch' in pg.inner_text('.tile[data-o]'))
     check('úvodní stránka: skrytý pás karet a AI panel', pg.locator('.ribbon').is_hidden() and pg.locator('.dock').is_hidden() and pg.locator('.tab[data-tab="Soubor"]').count() == 0)
+    check('průvodce Jak začít se 4 kroky', pg.locator('.onb').is_visible() and pg.locator('.steps li').count() == 4)
     pg.screenshot(path=f'{OUT}/p0_home.png')
-    pg.locator('.tile[data-o]').first.click(); pg.wait_for_timeout(600)
+    check('ukázka: 6 větví s termíny, kartou a přílohou', pg.evaluate("(()=>{const n=Object.values(JSON.parse(sessionStorage.getItem('__mock')).maps)[0].nodes;const v=Object.values(n);return v.filter(x=>x.parent&&!n[x.parent].parent).length===6&&v.some(x=>x.due)&&v.some(x=>x.files&&x.files.length)&&v.some(x=>x.open&&x.desc)})()"))
+    pg.click('[data-onb=sample]'); pg.wait_for_timeout(600)
     check('klik na dlaždici otevře mapu', pg.locator('#home').is_hidden() and pg.locator('.n').count() > 10)
     check('správce vidí menu Uživatelé', pg.evaluate("!document.getElementById('amAdm').hidden"))
     # autosave
     n0 = len(calls(pg, 'saveMap'))
-    pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='Cíle').id")
-    cid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='Cíle').id")
+    pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
+    cid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
     box = pg.locator(f'.n[data-id="{cid}"] rect.b').bounding_box(); pg.mouse.click(box['x'] + 20, box['y'] + 10); pg.wait_for_timeout(300)
     pg.keyboard.press('Tab'); pg.keyboard.press('Control+a'); pg.keyboard.type('Nový cíl'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1400)
     check('automatické ukládání po změně', len(calls(pg, 'saveMap')) > n0 and pg.inner_text('#save') == 'Uloženo')
@@ -126,21 +128,21 @@ with sync_playwright() as p:
     check('po uložení klíče funguje AI vstup', pg.inner_text('#send') == 'Pošli' and pg.locator('#prompt').is_enabled())
 
     # ---- přílohy ----
-    nid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='Cíle').id")
+    nid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
     box = pg.locator(f'.n[data-id="{nid}"] rect.b').bounding_box(); pg.mouse.click(box['x'] + 20, box['y'] + 10); pg.wait_for_timeout(300)
     rb(pg, 'Karta', 'Domů')
     pg.set_input_files('#pUp', files=[{'name': 'Smlouva.docx', 'mimeType': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'buffer': b'PK' + b'0' * 2000}]); pg.wait_for_timeout(500)
-    f = node(pg, 'Cíle')['files'][0]
+    f = node(pg, '1 · Základy')['files'][0]
     check('Word soubor nahrán do úložiště', f['path'].startswith('u1/') and f['name'] == 'Smlouva.docx')
     href = pg.locator('#pFiles a').first.get_attribute('href') or ''
     check('odkaz na přílohu je podepsaná https adresa', href.startswith('https://storage.example.com/signed/'))
     # termín + ics
-    pg.fill('#pDue', '2027-02-15'); pg.fill('#pTime', '09:00'); pg.select_option('#pRem', '30'); pg.click('#pTitle'); pg.wait_for_timeout(300)
+    pg.fill('#pDue', '2027-02-15'); pg.fill('#pTime', '09:00'); pg.click('#pTitle'); pg.wait_for_timeout(300)
     with pg.expect_download() as dl:
         pg.click('#calI')
     ics = open(dl.value.path(), encoding='utf-8', newline='').read()
-    check('.ics: začátek, konec a upozornění', 'DTSTART:20270215T090000' in ics and 'DTEND:20270215T100000' in ics and 'TRIGGER:-PT30M' in ics and 'SUMMARY:Cíle' in ics, ics[:300])
-    check('.ics: CRLF a název souboru', '\r\n' in ics and dl.value.suggested_filename == 'Cile.ics')
+    check('.ics: začátek a konec, bez připomínky', 'DTSTART:20270215T090000' in ics and 'DTEND:20270215T100000' in ics and 'VALARM' not in ics and pg.locator('#pRem').count() == 0 and 'SUMMARY:1 · Základy' in ics, ics[:300])
+    check('.ics: CRLF a název souboru', '\r\n' in ics and dl.value.suggested_filename == '1-Zaklady.ics')
     pg.click('#pClose')
 
     # ---- AI generování ----
@@ -194,6 +196,9 @@ with sync_playwright() as p:
 
     # ---- úvodní stránka: přehled, úpravy, smazání ----
     pg.click('#bHome'); pg.wait_for_timeout(500)
+    check('průvodce: AI krok a vlastní mapa odškrtnuté', pg.locator('.steps li.done').count() == 2)
+    pg.click('.onb [data-onb=hide]'); pg.wait_for_timeout(300)
+    check('průvodce jde skrýt (uloží se do nastavení)', pg.locator('.onb').count() == 0 and calls(pg, 'savePrefs')[-1].get('onboardDone') is True)
     cnt = pg.locator('.tile[data-o]').count()
     check('logo otevře úvodní stránku se všemi mapami', pg.locator('#home').is_visible() and cnt >= 5 and pg.locator('.tile.cur').count() == 1)
     check('vyhledávání a řazení (víc než 3 mapy)', pg.locator('#hQ').is_visible())
