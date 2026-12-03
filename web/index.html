@@ -166,6 +166,13 @@ body.at-home .brand{display:block}
 .tag{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 9px;border-radius:999px;font-size:13px;font-weight:600;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);border:1px solid color-mix(in srgb,var(--tc) 35%,transparent)}
 .tag .tx{border:0;background:transparent;color:inherit;font-size:15px;line-height:1;width:22px;height:22px;border-radius:50%;cursor:pointer}
 .tag .tx:hover{background:color-mix(in srgb,var(--tc) 22%,transparent)}
+.n.dim,.e.dim{opacity:.18;transition:opacity .2s}
+.n.tmatch .b{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 60%,transparent))}
+#vw .thide{display:none!important}#vw .tdim{opacity:.35}
+#tagf{position:fixed;z-index:6;left:12px;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:4px 4px 4px 12px;font-size:14px;box-shadow:var(--shadow)}
+#tagf[hidden]{display:none}#tagf svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2}#tagf span{color:var(--muted)}#tagf .ib{height:30px;min-width:30px;font-size:18px}
+#tagMenu button{display:flex;align-items:center;gap:8px}#tagMenu button[aria-checked=true]{background:var(--hov)}#tagMenu small{color:var(--muted);margin-left:auto}
+.tag .tl{border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer}
 .card.req{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;background:var(--card)}
 .ag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ag li button{width:100%;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);border-radius:8px;background:transparent;padding:10px 12px;min-height:44px}
@@ -298,6 +305,8 @@ body.at-home .brand{display:block}
 <div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amAcc">Můj účet</button><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amOut">Odhlásit</button></div>
 <section id="vw" hidden aria-live="polite"></section>
 <section id="home" hidden aria-label="Moje mapy"></section>
+<div class="menu" id="tagMenu" hidden role="menu" aria-label="Filtr podle štítku"></div>
+<div id="tagf" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/></svg>Filtr <b></b> · <span></span><button type="button" class="ib" id="tagfX" aria-label="Zrušit filtr">×</button></div>
 <div class="menu" id="tileMenu" hidden role="menu"><button data-m="open" role="menuitem">Otevřít</button><button data-m="edit" role="menuitem">Upravit název, popis a ikonu</button><button data-m="export" role="menuitem">Exportovat</button><button data-m="del" class="danger" role="menuitem">Smazat mapu</button></div>
 <div id="cv"><svg id="svg" aria-label="MindBranch"><g id="world"><g id="edges"></g><g id="nodes"></g></g></svg></div>
 
@@ -498,6 +507,7 @@ const uid=()=>Math.random().toString(36).slice(2,8);
 const mid=()=>crypto.randomUUID();
 const mctx=document.createElement('canvas').getContext('2d');
 const I={ // ribbon icons (24px)
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
  sub:'<rect x="2" y="9" width="9" height="6" rx="2"/><path d="M11 12h3c2 0 2-5 4-5h4M18 12h4"/>',top:'<rect x="3" y="4" width="10" height="6" rx="2"/><rect x="3" y="14" width="10" height="6" rx="2"/><path d="M17 17h5M19.5 14.5v5"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',del:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
  fold:'<rect x="3" y="9" width="7" height="6" rx="2"/><path d="M10 12h4"/><circle cx="18" cy="12" r="3.5"/><path d="M16.5 12h3"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
@@ -588,7 +598,7 @@ function marker(n,x){let s='';
   return s}
 function renderStructure(){const vis=visible();let eh='',nh='';
   for(const id of vis){const n=M.nodes[id],sh=n._sh,c=colorOf(id),s=ST[n._st],dir=T[id].dir,w=n.w,h=n.h;
-    if(n.parent)eh+=`<path class="e" data-e="${id}" stroke="${c}" stroke-width="${depth(id)===1?3:2}"/>`;
+    const dm=tagDim(id);if(n.parent)eh+=`<path class="e${dm}" data-e="${id}" stroke="${c}" stroke-width="${depth(id)===1?3:2}"/>`;
     let body='';const cs=n._sh;
     if(cs==='root')body=`<rect class="b" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" fill="var(--root)"/>`;
     else if(cs==='box')body=`<rect class="b" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="8" style="fill:color-mix(in srgb,${c} ${n._card&&n._st==='line'?6:15}%,var(--card))" stroke="${c}" stroke-width="1.5"/>`;
@@ -610,7 +620,7 @@ function renderStructure(){const vis=visible();let eh='',nh='';
     let tog='';if(n.parent&&n.children.length){const [gx,gy]=dir===0?[0,h/2+11]:[dir*(w/2+11),sh==='line'?h/2:0];
       tog=`<g class="tog" data-t="${id}" transform="translate(${gx},${gy})"><circle r="9" fill="var(--card)" stroke="${c}" stroke-width="1.5"/><path d="M-4 0h8${n.collapsed?'M0 -4v8':''}" stroke="var(--ink)" stroke-width="1.6"/></g>`}
     const sl=sel===id?`<rect class="sel" x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="${sh==='root'?17:sh==='box'?11:7}"/>`:'';
-    nh+=`<g class="n" data-id="${id}">${sl}${body}${mk}${t}${cb}${xp}${tog}</g>`}
+    nh+=`<g class="n${dm}" data-id="${id}">${sl}${body}${mk}${t}${cb}${xp}${tog}</g>`}
   gE.innerHTML=eh;gN.innerHTML=nh;elN={};elE={};
   gN.querySelectorAll('.n').forEach(g=>elN[g.dataset.id]=g);gE.querySelectorAll('.e').forEach(p=>elE[p.dataset.e]=p);applyFrame()}
 function edgePath(pid,id){const P=M.nodes[pid],C=M.nodes[id],a=cur[pid],b=cur[id];if(!a||!b||!T[id])return'';const dir=T[id].dir;
@@ -740,14 +750,14 @@ const RIB={
  'Domů':[['Vložit',[['sub','Podtéma',()=>addChild(),1],['top','Téma',()=>addSib(),1]]],['Úpravy',[['edit','Přejmenovat',()=>startEdit(sel,true),1],['del','Odstranit',delSel,1],['fold','Sbalit větev',()=>fold(),1]]],['Karta',[['card','Karta',()=>toggleProps(true),1],['expand','Rozbalit',()=>toggleOpen(sel),1]]],['Mapa',[['fit','Vycentrovat',fit]]]],
  'Značky':[['Priorita',[['p1','Priorita 1',()=>togglePri(1),1],['p2','Priorita 2',()=>togglePri(2),1],['p3','Priorita 3',()=>togglePri(3),1]]],['Průběh úkolu',[['g0','0 %',()=>toggleProg(0),1],['g50','50 %',()=>toggleProg(50),1],['g100','Hotovo',()=>toggleProg(100),1]]],['',[['clear','Bez značek',()=>commit(()=>{delete M.nodes[sel].priority;delete M.nodes[sel].progress}),1],['cal','Termín',()=>{toggleProps(true);$('#pDue').focus()},1]]]],
  'Návrh':[['Rozvržení',[['map','Mapa',()=>setLayout('map'),0,'map',1],['right','Vpravo',()=>setLayout('right'),0,'right',1],['org','Organigram',()=>setLayout('org'),0,'org',1]]],['Formát',[['color','Barva větve',b=>showPop(b),1]]]],
- 'Zobrazení':[['Zobrazení',[['map','Mapa',()=>showView('map'),0,'v:map'],['outline','Osnova',()=>showView('outline'),0,'v:outline'],['calv','Kalendář',()=>showView('cal'),0,'v:cal'],['prio','Priority',()=>showView('prio'),0,'v:prio'],['board','Stav úkolů',()=>showView('board'),0,'v:board'],['matrix','Matice',()=>showView('matrix'),0,'v:matrix']]],['Úrovně mapy',[['l1','Úroveň 1',()=>showLevel(1),0,null,1],['l2','Úroveň 2',()=>showLevel(2),0,null,1],['all','Vše',()=>showLevel(0),0,null,1]]],['Lupa',[['zin','Přiblížit',()=>zoom(1.2),0,null,1],['zout','Oddálit',()=>zoom(1/1.2),0,null,1],['fit','Celá mapa',fit,0,null,1]]]],
+ 'Zobrazení':[['Zobrazení',[['map','Mapa',()=>showView('map'),0,'v:map'],['outline','Osnova',()=>showView('outline'),0,'v:outline'],['calv','Kalendář',()=>showView('cal'),0,'v:cal'],['prio','Priority',()=>showView('prio'),0,'v:prio'],['board','Stav úkolů',()=>showView('board'),0,'v:board'],['matrix','Matice',()=>showView('matrix'),0,'v:matrix']]],['Filtr',[['tag','Štítek',e=>openTagMenu(e),0,'tagf']]],['Úrovně mapy',[['l1','Úroveň 1',()=>showLevel(1),0,null,1],['l2','Úroveň 2',()=>showLevel(2),0,null,1],['all','Vše',()=>showLevel(0),0,null,1]]],['Lupa',[['zin','Přiblížit',()=>zoom(1.2),0,null,1],['zout','Oddálit',()=>zoom(1/1.2),0,null,1],['fit','Celá mapa',fit,0,null,1]]]],
  'AI':[['Témata',[['spark','Nápady',()=>aiExpand(sel),1],['steps','Rozdělit na kroky',()=>aiOps('Rozděl vybrané téma na konkrétní kroky (podtémata) v logickém pořadí.'),1]]],['Mapa',[['risk','Najít rizika',()=>aiOps('Přidej hlavní větev Rizika s nejdůležitějšími riziky této mapy, každé s krátkým opatřením jako podtématem.')],['group','Uspořádat',()=>aiOps('Uspořádej mapu logičtěji: seskup podobná témata, sjednoť názvy, nic důležitého nemaž.')],['newai','Nová mapa z AI',newAiMap]]],['Nahrávka',[['media','Z audia / videa',startMedia]]]]};
 let tab='Domů';
 $('#tabs').innerHTML=Object.keys(RIB).map(t=>`<button class="tab" role="tab" data-tab="${t}" aria-selected="${t===tab}">${t}</button>`).join('');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));renderRibbon()});
 function btnIcon(k){if(/^p\d$/.test(k))return`<span class="mk" style="background:${PRI[k[1]-1]}">${k[1]}</span>`;
   if(/^g\d+$/.test(k))return`<svg class="i" viewBox="-12 -12 24 24" style="stroke:none">${marker({progress:+k.slice(1)},-9)}</svg>`;return ic(k)}
-function isOn(k){if(!k||!M)return false;return k.startsWith('v:')?VIEW===k.slice(2):(M.layout||'map')===k}
+function isOn(k){if(!k||!M)return false;if(k==='tagf')return!!TAGF;return k.startsWith('v:')?VIEW===k.slice(2):(M.layout||'map')===k}
 function renderRibbon(){let h='';RIB[tab].forEach((g,gi)=>{h+=`<div class="grp"><div>`;g[1].forEach((b,bi)=>{const on=isOn(b[4]);h+=`<button class="rb${on?' on':''}" data-g="${gi}" data-b="${bi}" data-need="${b[3]?1:0}">${btnIcon(b[0])}<span>${b[1]}</span></button>`});h+=`</div><span>${g[0]}</span></div>`});
   $('#ribbon').innerHTML=h;syncUI()}
 $('#ribbon').addEventListener('click',e=>{const b=e.target.closest('.rb');if(!b||b.disabled)return;RIB[tab][b.dataset.g][1][b.dataset.b][2](b)});
@@ -784,9 +794,20 @@ function syncProps(){const p=$('#props');p.hidden=!propsOpen||!sel||!M.nodes[sel
   if(!$('#upHint').dataset.busy)$('#upHint').textContent='Libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video…). Soubory jsou soukromé, vidíš je jen ty.';
   syncCal(n)}
 /* ---------- štítky ---------- */
+let TAGF=null;
+const hasTagF=id=>{const n=M.nodes[id];return!!(n&&(n.tags||[]).some(t=>t.toLowerCase()===TAGF))};
+function tagDim(id){if(!TAGF)return'';if(hasTagF(id))return' tmatch';for(const k of M.nodes[id].children||[])if(subHas(k))return'';return' dim'}
+function subHas(id){if(hasTagF(id))return true;for(const k of M.nodes[id].children||[])if(subHas(k))return true;return false}
+function setTagF(t){TAGF=t?t.toLowerCase():null;if(TAGF){let open=false;for(const n of Object.values(M.nodes))if(hasTagF(n.id)){let p=M.nodes[n.parent];while(p){if(p.collapsed){p.collapsed=false;open=true}p=M.nodes[p.parent]}}if(open)changed()}
+  syncTagF();refresh(true);renderRibbon();if(VIEW!=='map')renderView()}
+function syncTagF(){const el=$('#tagf');if(!el)return;if(!TAGF||!M){el.hidden=true;return}const name=allTags().find(t=>t.toLowerCase()===TAGF)||TAGF;const c=Object.values(M.nodes).filter(n=>hasTagF(n.id)).length;
+  el.hidden=false;el.style.top=(topH()+10)+'px';el.querySelector('b').textContent='#'+name;el.querySelector('span').textContent=c===1?'1 téma':c>1&&c<5?`${c} témata`:`${c} témat`}
+function openTagMenu(e){const m=$('#tagMenu'),tags=allTags();const cnt=t=>Object.values(M.nodes).filter(n=>(n.tags||[]).some(x=>x.toLowerCase()===t.toLowerCase())).length;
+  m.innerHTML=tags.length?tags.map(t=>`<button type="button" role="menuitemradio" aria-checked="${t.toLowerCase()===TAGF}" data-tag="${esc(t)}"><span class="tag" style="--tc:${tagCol(t)}">${esc(t)}</span> <small>${cnt(t)}</small></button>`).join('')+(TAGF?'<button type="button" data-tag="">Zrušit filtr</button>':''):'<p class="hint" style="padding:8px 10px;margin:0">V mapě zatím nejsou žádné štítky. Přidáš je v kartě tématu.</p>';
+  const anchor=(e&&e.getBoundingClientRect?e:$('header'));setTimeout(()=>{const r=anchor.getBoundingClientRect();m.hidden=false;m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px'},0)}
 const tagCol=t=>{let h=0;for(const c of t.toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 const allTags=()=>{const m=new Map();for(const x of Object.values(M.nodes))for(const t of x.tags||[])if(!m.has(t.toLowerCase()))m.set(t.toLowerCase(),t);return[...m.values()].sort((a,b)=>a.localeCompare(b,'cs'))};
-function renderTags(n){const box=$('#pTags');box.innerHTML='';(n.tags||[]).forEach((t,i)=>{const c=document.createElement('span');c.className='tag';c.style.setProperty('--tc',tagCol(t));c.textContent=t;
+function renderTags(n){const box=$('#pTags');box.innerHTML='';(n.tags||[]).forEach((t,i)=>{const c=document.createElement('span');c.className='tag';c.style.setProperty('--tc',tagCol(t));const lb=document.createElement('button');lb.type='button';lb.className='tl';lb.textContent=t;lb.title='Zvýraznit v mapě všechna témata se štítkem '+t;lb.onclick=()=>setTagF(TAGF===t.toLowerCase()?null:t);c.append(lb);
     const x=document.createElement('button');x.type='button';x.className='tx';x.setAttribute('aria-label','Odebrat štítek '+t);x.textContent='×';x.onclick=()=>commit(()=>{n.tags.splice(i,1);if(!n.tags.length)delete n.tags});c.append(x);box.append(c)});
   const dl=$('#tagList');const have=new Set((n.tags||[]).map(t=>t.toLowerCase()));dl.innerHTML='';for(const t of allTags())if(!have.has(t.toLowerCase())){const o=document.createElement('option');o.value=t;dl.append(o)}}
 function addTag(raw){if(!sel)return;const n=M.nodes[sel];const parts=String(raw).split(',').map(t=>t.replace(/^#/,'').trim().replace(/\s+/g,' ').slice(0,30)).filter(Boolean);if(!parts.length)return;
@@ -942,6 +963,9 @@ $('#mtSave').onclick=async()=>{if(!metaId)return;const title=$('#mtTitle').value
   try{await BE.updateMapMeta(metaId,{title,description,icon});if(M&&M.id===metaId){M.title=title;M.description=description;M.icon=icon;syncUI()}
     const m=homeList.find(x=>x.id===metaId);if(m)Object.assign(m,{title,description,icon,updated_at:new Date().toISOString()});$('#metaSheet').hidden=true;renderHome();say('Mapa upravena.')}
   catch(err){say('Uložení se nepovedlo: '+(err?.message||''),true)}};
+$('#tagMenu').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b)return;$('#tagMenu').hidden=true;setTagF(b.dataset.tag||null)});
+document.addEventListener('click',e=>{if(!e.target.closest('#tagMenu'))$('#tagMenu').hidden=true});
+$('#tagfX').onclick=()=>setTagF(null);
 $('#bHome').onclick=()=>{if(ME)showHome()};
 addEventListener('resize',()=>{if(HOME)$('#home').style.top=$('header').getBoundingClientRect().bottom+'px'});
 function newBlank(){hideHome();openMap(newMap(),true);select(M.root);startEdit(M.root,true)}
@@ -1008,7 +1032,7 @@ function vMatrix(){const lim=ymd(new Date(Date.now()+7*864e5)),items=order().fil
   let h=vHead()+'<p class="hint vhint">Důležité = priorita 1–2. Naléhavé = termín do 7 dnů nebo po termínu. Zobrazují se nedokončená témata s prioritou nebo termínem.</p><div class="mx">';
   for(const [t,sub,f,c] of Q){const its=items.filter(f);h+=`<section class="col ${c}"><h3>${t} <small>${its.length}</small></h3><p class="hint">${sub}</p>${its.map(n=>itemHTML(n)).join('')}</section>`}return h+'</div>'}
 function renderView(){const v=$('#vw');if(VIEW==='map'||!M)return;const st=v.scrollTop,bx=v.querySelector('.bd')?.scrollLeft||0;v.style.top=topH()+'px';
-  v.innerHTML=({outline:vOutline,cal:vCal,prio:()=>vBoard(PRIO_COLS,'prio'),board:()=>vBoard(PROG_COLS,'prog'),matrix:vMatrix})[VIEW]();v.scrollTop=st;const b=v.querySelector('.bd');if(b)b.scrollLeft=bx}
+  v.innerHTML=({outline:vOutline,cal:vCal,prio:()=>vBoard(PRIO_COLS,'prio'),board:()=>vBoard(PROG_COLS,'prog'),matrix:vMatrix})[VIEW]();v.scrollTop=st;const b=v.querySelector('.bd');if(b)b.scrollLeft=bx;if(TAGF)v.querySelectorAll('[data-id]').forEach(el=>{if(!hasTagF(el.dataset.id))el.classList.add(VIEW==='outline'?'tdim':'thide')})}
 function vDrop(spec,id){const i=spec.indexOf(':'),k=spec.slice(0,i),v=spec.slice(i+1),n=M.nodes[id];if(!n)return;const had=!!n.gcal;let msg='';
   if(k==='day'){if(n.due===v)return;commit(()=>{n.due=v;delete n.gcal});msg=`Termín přesunut na ${fmtDate(v)}`+(had?' – v Google Kalendáři ho uprav ručně.':'.')}
   else if(k==='undated'){if(!n.due)return;commit(()=>{delete n.due;delete n.time;delete n.gcal});msg='Termín odebrán.'}
@@ -1091,7 +1115,7 @@ async function flush(){saveT=0;if(!ME||!M)return;if(saving){dirty=true;return}sa
 addEventListener('beforeunload',e=>{if(saving||saveT){e.preventDefault();e.returnValue=''}});
 async function listMaps(){try{return await BE.listMaps()}catch(e){say('Mapy se nepodařilo načíst: '+(e?.message||''),true);return[]}}
 function saveNow(){if(!ME||!M||!saveT)return;clearTimeout(saveT);saveT=0;const snapM=pack(M);BE.saveMap(snapM).catch(e=>say(`Mapu „${snapM.title}“ se nepodařilo uložit: ${e?.message||''}`,true))}
-function openMap(m,isNew){saveNow();M={...m,layout:m.layout||'map',nodes:JSON.parse(JSON.stringify(m.nodes))};sel=null;undo=[];redo=[];cur={};propsOpen=false;refresh(true);fit();renderRibbon();if(isNew){M.updated=Date.now();clearTimeout(saveT);flush()}try{localStorage.setItem('mm.last',M.id)}catch(_){}}
+function openMap(m,isNew){saveNow();TAGF=null;syncTagF();M={...m,layout:m.layout||'map',nodes:JSON.parse(JSON.stringify(m.nodes))};sel=null;undo=[];redo=[];cur={};propsOpen=false;refresh(true);fit();renderRibbon();if(isNew){M.updated=Date.now();clearTimeout(saveT);flush()}try{localStorage.setItem('mm.last',M.id)}catch(_){}}
 async function openMapById(id){if(saveT){clearTimeout(saveT);await flush()}const m=await BE.loadMap(id);if(m)openMap(m);else say('Mapa nebyla nalezena.',true)}
 async function delMap(id){try{await BE.deleteMap(id)}catch(e){say('Smazání se nepovedlo: '+(e?.message||''),true);return}
   if(id===M.id){clearTimeout(saveT);saveT=0;M=newMap();cur={};undo=[];redo=[]}homeList=homeList.filter(m=>m.id!==id);if(HOME)renderHome();else showHome();say('Mapa smazána.')}

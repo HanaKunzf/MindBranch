@@ -62,6 +62,8 @@ Na kartě **Značky**:
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
 - **Upozornění** si nastavíš v kalendáři (použije se jeho výchozí). Aplikace sama e-maily ani notifikace neposílá.
 
+- **Štítky:** v kartě tématu napiš štítek a stiskni Enter (víc najednou oddělíš čárkou). Klik na štítek zvýrazní v mapě všechna témata se stejným štítkem; přehled všech štítků s počty je v **Zobrazení → Štítek**. Filtr zrušíš křížkem v liště vlevo nahoře.
+
 ## 6. Zobrazení
 
 Karta **Zobrazení**:

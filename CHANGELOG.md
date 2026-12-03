@@ -1,6 +1,7 @@
 # Historie verzí
 
 ## v1.8.0 – 3. 12. 2026
+- **Filtr podle štítku:** klik na štítek v kartě nebo Zobrazení → Štítek. Témata se štítkem se zvýrazní, ostatní ztlumí (sbalené větve se rozbalí), v kalendáři a nástěnkách se ostatní skryjí. Filtr zrušíš × v horní liště.
 - **Štítky v kartě tématu:** přidání Enterem nebo čárkou, našeptávání štítků z mapy, odebrání ×/Backspace, barvy podle názvu. V mapě se zobrazí jako `#štítek`, exportují se do Markdownu.
 - Žádost o pozvánku pro e-mail, který už má účet: místo pozvánky přijde na tu adresu připomínka s odkazem na přihlášení a obnovu hesla (nejvýš 1× za 24 h). Formulář dál nic neprozradí.
 - Skryté pole proti robotům už nevyplňují prohlížeče automaticky.
