@@ -161,6 +161,11 @@ body.at-home .brand{display:block}
 .icg button[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card)}
 #mtDesc{font:inherit;font-size:16px;min-height:90px}
 @media(max-width:600px){.hh h1{font-size:25px}.tiles{grid-template-columns:minmax(0,1fr)}.tile{min-height:0}}
+.tagbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)}
+.tagbox input{flex:1;min-width:120px;border:0!important;outline:0;background:transparent;padding:4px!important;height:auto!important}
+.tag{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 9px;border-radius:999px;font-size:13px;font-weight:600;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);border:1px solid color-mix(in srgb,var(--tc) 35%,transparent)}
+.tag .tx{border:0;background:transparent;color:inherit;font-size:15px;line-height:1;width:22px;height:22px;border-radius:50%;cursor:pointer}
+.tag .tx:hover{background:color-mix(in srgb,var(--tc) 22%,transparent)}
 .card.req{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;background:var(--card)}
 .ag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ag li button{width:100%;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);border-radius:8px;background:transparent;padding:10px 12px;min-height:44px}
@@ -315,6 +320,9 @@ body.at-home .brand{display:block}
   <h3><span id="pTitle">Karta tématu</span><button class="ib" id="pClose" aria-label="Zavřít kartu"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h3>
   <label>Název<input id="pName" maxlength="120"></label>
   <label>Doplňující text<textarea id="pDesc" placeholder="Podrobnosti, souvislosti, odkazy… V mapě je text sbalený, rozbalíš ho šipkou u tématu."></textarea></label>
+  <div class="sec">Štítky</div>
+  <div class="tagbox"><span id="pTags"></span><input id="pTagIn" list="tagList" placeholder="Přidat štítek a Enter" maxlength="30" aria-label="Nový štítek" autocomplete="off"></div>
+  <datalist id="tagList"></datalist>
   <div class="sec">Přílohy</div>
   <ul class="files" id="pFiles"></ul>
   <div class="row"><label class="btn" id="upLbl">Přidat soubor<input type="file" id="pUp" multiple hidden></label><button class="btn" id="pLinkB" type="button">Přidat odkaz</button></div>
@@ -539,7 +547,7 @@ const ST={root:{s:20,w:700,lh:26,px:24,py:14,max:280},box:{s:15,w:600,lh:20,px:1
 const fmtDate=d=>{const [y,m,dd]=d.split('-');return`${+dd}. ${+m}.`};
 const todayStr=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const late=n=>n.due&&n.due<todayStr()&&n.progress!==100;
-function meta(n){return[n.due?fmtDate(n.due)+(n.time?' '+n.time:''):'',n.who||''].filter(Boolean).join(' · ')}
+function meta(n){return[n.due?fmtDate(n.due)+(n.time?' '+n.time:''):'',n.who||'',(n.tags||[]).map(t=>'#'+t).join(' ')].filter(Boolean).join(' · ')}
 function wrapText(t,font,max){mctx.font=font;const out=[];for(const para of String(t).split(/\n/)){if(!para.trim()){out.push('');continue}let line='';
   for(let w of para.split(/\s+/)){while(mctx.measureText(w).width>max&&w.length>4){let k=w.length-1;while(k>1&&mctx.measureText(w.slice(0,k)).width>max)k--;if(line){out.push(line);line=''}out.push(w.slice(0,k));w=w.slice(k)}
     const tt=line?line+' '+w:w;if(line&&mctx.measureText(tt).width>max){out.push(line);line=w}else line=tt}out.push(line)}return out}
@@ -634,7 +642,7 @@ function ensureVisible(id){const t=T[id];if(!t)return;const n=M.nodes[id],p=toSc
   let dx=0,dy=0;if(p.x-mx<0)dx=mx-p.x;const pr=$('#props'),R=(!pr.hidden&&innerWidth>700)?pr.getBoundingClientRect().left-10:innerWidth;if(p.x+mx>R)dx=R-mx-p.x;if(p.y<top)dy=top-p.y;if(p.y>bot)dy=bot-p.y;if(dx||dy){view.x+=dx;view.y+=dy;setView()}}
 
 /* ---------- history + mutations ---------- */
-const KEYS=['side','color','collapsed','priority','progress','desc','files','open','due','time','dur','remind','who','gcal'];
+const KEYS=['side','color','collapsed','priority','progress','desc','files','open','due','time','dur','remind','who','gcal','tags'];
 function strip(nodes){const o={};for(const id in nodes){const n=nodes[id];if(n.note&&!n.desc)n.desc=n.note;o[id]={id:n.id,text:n.text,parent:n.parent,children:[...n.children]};for(const k of KEYS){const v=n[k];if(v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))o[id][k]=Array.isArray(v)?v.map(x=>({...x})):v}}return o}
 const snap=()=>JSON.stringify({title:M.title,root:M.root,layout:M.layout,nodes:strip(M.nodes)});
 function commit(fn){undo.push(snap());if(undo.length>100)undo.shift();redo=[];fn();changed()}
@@ -765,6 +773,7 @@ function syncProps(){const p=$('#props');p.hidden=!propsOpen||!sel||!M.nodes[sel
   $('#pTitle').textContent=n.text;const set=(s,v)=>{if(document.activeElement!==$(s))$(s).value=v};
   set('#pName',n.text);set('#pDesc',n.desc||'');set('#pDue',n.due||'');set('#pTime',n.time||'');set('#pWho',n.who||'');set('#pDur',String(n.dur||60));
   $('#pDur').disabled=!n.time;
+  renderTags(n);
   const ul=$('#pFiles');ul.innerHTML='';(n.files||[]).forEach((f,i)=>{const li=document.createElement('li'),u=fileUrl(f);
     if(f.type&&f.type.startsWith('image/')&&safeUrl(u)){const im=document.createElement('img');im.src=u;im.alt='';li.append(im)}else{const d=document.createElement('span');d.className='fi';d.textContent=f.kind==='link'?'URL':(f.name.split('.').pop()||'').slice(0,4).toUpperCase();li.append(d)}
     const a=document.createElement('a');a.textContent=f.name;if(safeUrl(u)){a.href=u;a.target='_blank';a.rel='noopener noreferrer'}li.append(a);
@@ -774,6 +783,16 @@ function syncProps(){const p=$('#props');p.hidden=!propsOpen||!sel||!M.nodes[sel
   $('#pLinkRow').hidden=!linkOpen;
   if(!$('#upHint').dataset.busy)$('#upHint').textContent='Libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video…). Soubory jsou soukromé, vidíš je jen ty.';
   syncCal(n)}
+/* ---------- štítky ---------- */
+const tagCol=t=>{let h=0;for(const c of t.toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const allTags=()=>{const m=new Map();for(const x of Object.values(M.nodes))for(const t of x.tags||[])if(!m.has(t.toLowerCase()))m.set(t.toLowerCase(),t);return[...m.values()].sort((a,b)=>a.localeCompare(b,'cs'))};
+function renderTags(n){const box=$('#pTags');box.innerHTML='';(n.tags||[]).forEach((t,i)=>{const c=document.createElement('span');c.className='tag';c.style.setProperty('--tc',tagCol(t));c.textContent=t;
+    const x=document.createElement('button');x.type='button';x.className='tx';x.setAttribute('aria-label','Odebrat štítek '+t);x.textContent='×';x.onclick=()=>commit(()=>{n.tags.splice(i,1);if(!n.tags.length)delete n.tags});c.append(x);box.append(c)});
+  const dl=$('#tagList');const have=new Set((n.tags||[]).map(t=>t.toLowerCase()));dl.innerHTML='';for(const t of allTags())if(!have.has(t.toLowerCase())){const o=document.createElement('option');o.value=t;dl.append(o)}}
+function addTag(raw){if(!sel)return;const n=M.nodes[sel];const parts=String(raw).split(',').map(t=>t.replace(/^#/,'').trim().replace(/\s+/g,' ').slice(0,30)).filter(Boolean);if(!parts.length)return;
+  const known=new Map(allTags().map(t=>[t.toLowerCase(),t]));commit(()=>{n.tags=n.tags||[];for(let t of parts){t=known.get(t.toLowerCase())||t;if(n.tags.length<10&&!n.tags.some(x=>x.toLowerCase()===t.toLowerCase()))n.tags.push(t)}})}
+$('#pTagIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addTag(e.target.value);e.target.value=''}else if(e.key==='Backspace'&&!e.target.value&&sel&&(M.nodes[sel].tags||[]).length){const n=M.nodes[sel];commit(()=>{n.tags.pop();if(!n.tags.length)delete n.tags})}});
+$('#pTagIn').addEventListener('change',e=>{if(e.target.value.trim()){addTag(e.target.value);e.target.value=''}});
 const saveField=(s,k,fn)=>$(s).addEventListener('change',e=>{if(!sel)return;let v=e.target.value.trim();v=fn?fn(v):(v||null);const cur=M.nodes[sel][k];if((cur??null)!==(v??null))setProp(k,v)});
 saveField('#pName','text',v=>v||M.nodes[sel].text);saveField('#pDesc','desc');saveField('#pDue','due');saveField('#pWho','who');
 saveField('#pTime','time');saveField('#pDur','dur',v=>+v||60);
@@ -928,7 +947,7 @@ addEventListener('resize',()=>{if(HOME)$('#home').style.top=$('header').getBound
 function newBlank(){hideHome();openMap(newMap(),true);select(M.root);startEdit(M.root,true)}
 function newAiMap(){hideHome();openMap(newMap(),true);syncUI();$('#prompt').focus();say(sample?'Napiš téma a AI vytvoří celou mapu.':'Nejdřív si v Nastavení AI ulož svůj klíč.',!sample);if(!sample)openSettings()}
 function toMd(){return mdOf(M)}
-function mdOf(M){let s=`# ${M.title}\n\n`;const w=(id,d)=>{const n=M.nodes[id],tags=[n.priority?'P'+n.priority:'',n.progress!=null?n.progress+' %':'',n.due?'do '+n.due+(n.time?' '+n.time:''):'',n.who||''].filter(Boolean);
+function mdOf(M){let s=`# ${M.title}\n\n`;const w=(id,d)=>{const n=M.nodes[id],tags=[n.priority?'P'+n.priority:'',n.progress!=null?n.progress+' %':'',n.due?'do '+n.due+(n.time?' '+n.time:''):'',n.who||'',...(n.tags||[]).map(t=>'#'+t)].filter(Boolean);
   s+='  '.repeat(d)+'- '+n.text+(tags.length?` (${tags.join(', ')})`:'')+'\n';if(n.desc)s+='  '.repeat(d+1)+'> '+n.desc.replace(/\n+/g,' ')+'\n';for(const f of n.files||[])if(f.kind==='link')s+='  '.repeat(d+1)+`> [${f.name}](${f.url})\n`;for(const c of n.children)w(c,d+1)};w(M.root,0);return s}
 function openExp(){$('#mdOut').value=toMd();$('#expSheet').hidden=false}
 async function copy(t,btn){const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Zkopírováno'}catch(_){$('#mdOut').value=t;$('#mdOut').select();btn.textContent='Označeno – zkopíruj Ctrl+C'}setTimeout(()=>btn.textContent=old,1800)}

@@ -1,5 +1,12 @@
 # Historie verzí
 
+## v1.8.0 – 3. 12. 2026
+- **Štítky v kartě tématu:** přidání Enterem nebo čárkou, našeptávání štítků z mapy, odebrání ×/Backspace, barvy podle názvu. V mapě se zobrazí jako `#štítek`, exportují se do Markdownu.
+- Žádost o pozvánku pro e-mail, který už má účet: místo pozvánky přijde na tu adresu připomínka s odkazem na přihlášení a obnovu hesla (nejvýš 1× za 24 h). Formulář dál nic neprozradí.
+- Skryté pole proti robotům už nevyplňují prohlížeče automaticky.
+- Hledání e-mailů v databázi bere `%` a `_` doslova.
+- Dokumentace zabezpečení doplněna o žádosti o pozvánku a odesílání e-mailů.
+
 ## v1.7.0 – 3. 12. 2026
 - Na stránce O aplikaci formulář **Požádat o pozvánku** (jméno, e-mail, nepovinná zpráva). Ochrana: skryté pole proti robotům, max. 3 žádosti za hodinu z jedné IP, max. 100 čekajících.
 - Správkyně dostane e-mail s odkazem na stránku `schvalit.html`, kde žádost jedním kliknutím schválí (odejde pozvánka) nebo zamítne. Odkaz platí 30 dní, v databázi je jen jeho otisk.

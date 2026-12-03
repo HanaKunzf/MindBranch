@@ -56,7 +56,7 @@
     <label>Jméno<input name="name" maxlength="100" autocomplete="name" required></label>
     <label>E-mail<input name="email" type="email" maxlength="200" autocomplete="email" required></label>
     <label class="full">K čemu chceš MindBranch používat? <span>(nepovinné)</span><textarea name="note" maxlength="1000" rows="3"></textarea></label>
-    <label class="hp" aria-hidden="true">Web<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div hidden aria-hidden="true"><input name="mb_trap" tabindex="-1" autocomplete="off"></div>
     <p class="full small">Odesláním souhlasíš se zpracováním údajů podle <a href="soukromi.html">zásad ochrany osobních údajů</a>.</p>
     <div class="full"><button class="btn pri" type="submit">Odeslat žádost</button></div>
     <p class="full msg" id="reqMsg" role="status"></p>

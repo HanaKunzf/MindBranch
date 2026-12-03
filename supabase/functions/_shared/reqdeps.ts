@@ -25,6 +25,8 @@ export async function refreshConfig() {
 // deno-lint-ignore no-explicit-any
 const must = (r: { data: any; error: any }): any => { if (r.error) throw r.error; return r.data; };
 const RQ = 'id, email, name, note, status, created_at, decided_at';
+// ilike bez zástupných znaků: % a _ v e-mailu se berou doslova
+const lit = (s: string) => s.replace(/[\\%_]/g, (c) => '\\' + c);
 
 export const reqDeps: ReqDeps = {
   env,
@@ -32,8 +34,8 @@ export const reqDeps: ReqDeps = {
   async insertRequest(row) { return must(await admin.from('invite_requests').insert(row).select('id').single()).id; },
   async countRecentByIp(ip, since) { const { count } = await admin.from('invite_requests').select('id', { count: 'exact', head: true }).eq('ip_hash', ip).gte('created_at', since); return count ?? 0; },
   async countPending() { const { count } = await admin.from('invite_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'); return count ?? 0; },
-  async hasPending(email) { const { count } = await admin.from('invite_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending').ilike('email', email); return (count ?? 0) > 0; },
-  async userExists(email) { const { count } = await admin.from('profiles').select('id', { count: 'exact', head: true }).ilike('email', email); return (count ?? 0) > 0; },
+  async hasPending(email) { const { count } = await admin.from('invite_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending').ilike('email', lit(email)); return (count ?? 0) > 0; },
+  async userExists(email) { const { count } = await admin.from('profiles').select('id', { count: 'exact', head: true }).ilike('email', lit(email)); return (count ?? 0) > 0; },
   // deno-lint-ignore no-explicit-any
   async findByTokenHash(hash) { const { data } = await admin.from('invite_requests').select(RQ).eq('token_hash', hash).maybeSingle(); return data as any; },
   // deno-lint-ignore no-explicit-any
@@ -44,6 +46,8 @@ export const reqDeps: ReqDeps = {
   async adminEmails() { const r: any[] = must(await admin.from('profiles').select('email').eq('role', 'admin').eq('disabled', false)); return r.map((x) => x.email).filter(Boolean); },
   async inviteUser(email, redirectTo) { must(await admin.auth.admin.inviteUserByEmail(email, redirectTo ? { redirectTo } : undefined)); },
   async cleanup(before) { await admin.from('invite_requests').delete().neq('status', 'pending').lt('decided_at', before); },
+  async noticeSentSince(email, since) { const { count } = await admin.from('invite_requests').select('id', { count: 'exact', head: true }).eq('status', 'existing').ilike('email', lit(email)).gte('created_at', since); return (count ?? 0) > 0; },
+  async logNotice(email, ip) { must(await admin.from('invite_requests').insert({ email, token_hash: 'notice', ip_hash: ip, status: 'existing', decided_at: new Date().toISOString() })); },
   async adminFromJwt(jwt) {
     const { data, error } = await admin.auth.getUser(jwt);
     if (error || !data?.user) return null;
