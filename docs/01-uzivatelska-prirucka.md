@@ -127,6 +127,13 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 - **Úvodní stránka → Import:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy a plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
 - **⋯ u dlaždice → Exportovat:** osnova v Markdownu (vložíš do Wordu, Notionu, e-mailu) nebo JSON. Import osnovy funguje i vložením textu.
 
+## 8b. Sdílení a spolupráce
+
+- **Sdílet** (ikona vpravo nahoře v otevřené mapě nebo ⋯ u dlaždice): zadej e-mail uživatele MindBranch a zvol *Může upravovat* nebo *Jen čtení*.
+- Kdo má mapu otevřenou, vidí změny ostatních hned. Nahoře jsou kolečka s iniciálami lidí online, téma, na kterém zrovna pracují, má čárkovaný rámeček.
+- Sdílené mapy uvidíš na úvodní stránce se štítkem „Sdílí …“. Přes ⋯ je můžeš opustit. Smazat je může jen vlastník.
+- Krok zpět (Ctrl+Z) se po změně od kolegy vynuluje, aby se omylem nevrátila jeho práce.
+
 ## 9. Záloha účtu
 
 **Úvodní stránka → Zálohovat vše** nebo účet → **Záloha účtu (ZIP)** stáhne jeden soubor se vším:

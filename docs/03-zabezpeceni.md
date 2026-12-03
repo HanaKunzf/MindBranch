@@ -67,6 +67,13 @@ Veřejná registrace je vypnutá (`enable_signup = false` a stejné nastavení v
 - Systémové e-maily (pozvánka, přihlašovací odkaz, nové heslo, změna e-mailu) odesílá Supabase Auth přes SMTP služby Resend z `noreply@mindbranch.cz` (doména ověřená přes SPF a DKIM).
 - Oznámení o žádostech posílá funkce `public` přes Resend API; klíč je jen v tajných proměnných funkce (`RESEND_API_KEY`).
 
+### 3.1d Sdílení map
+
+- Sdílet lze jen s existujícími aktivními uživateli; o přístupu rozhoduje funkce `map_role()` (vlastník / editor / čtenář) použitá v pravidlech RLS.
+- Čtenář mapu jen čte; zápis jde výhradně přes `apply_map_patch()`, která roli ověří. Smazat mapu a sdílet ji může jen vlastník.
+- Živé změny a přítomnost běží přes soukromé kanály Supabase Realtime `map:<id>`; pravidla na `realtime.messages` pustí do kanálu jen lidi s přístupem a vysílat změny jen vlastníka a editory.
+- Přílohy sdílené mapy čtou všichni s přístupem (podepsané odkazy na 1 hodinu); nahrávat může každý jen do své složky.
+
 ### 3.2 Přihlášení a relace
 
 - Heslo nebo jednorázový odkaz e-mailem (magic link). Obnova hesla odkazem e-mailem.

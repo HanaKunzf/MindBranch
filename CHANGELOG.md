@@ -1,6 +1,8 @@
 # Historie verzí
 
 ## v1.8.0 – 3. 12. 2026
+- **Živé sdílení map** s uživateli MindBranch: tlačítko Sdílet v horní liště nebo v menu ⋯ u dlaždice, oprávnění *Může upravovat* / *Jen čtení*. Změny se ostatním objeví do vteřiny, nahoře jsou avatary lidí online a čárkovaně téma, na kterém kdo pracuje. Ukládá se po jednotlivých tématech, takže si spolupracovníci nepřepíšou práci. Příjemce může mapu opustit; sdílené mapy nejsou v záloze příjemce.
+- Databáze: `map_shares`, funkce `map_role`, `apply_map_patch`, `share_map`, `unshare_map`, `list_map_shares`, `my_map_access`; přístup k přílohám sdílené mapy; soukromé Realtime kanály `map:<id>` chráněné pravidly.
 - **Značky přímo v kartě tématu:** priorita 1–3, průběh 0/50/100 % a Bez značek.
 - **Výběr více témat:** Ctrl/⌘ + klik (na mobilu Domů → Vybrat více). Karta pak hromadně nastaví značky a přidá/odebere štítky u všech vybraných; stejně fungují i tlačítka v záložce Značky. Esc výběr zruší.
 - **Filtr podle štítku:** klik na štítek v kartě nebo Zobrazení → Štítek. Témata se štítkem se zvýrazní, ostatní ztlumí (sbalené větve se rozbalí), v kalendáři a nástěnkách se ostatní skryjí. Filtr zrušíš × v horní liště.

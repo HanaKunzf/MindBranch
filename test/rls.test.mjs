@@ -107,5 +107,52 @@ await t('žádosti: anonym nevloží', async () => { await denied(as(null, () =>
 await t('žádosti: přihlášený nečte', async () => { await denied(as(B, () => db.query('select * from public.invite_requests'))); });
 await t('žádosti: jedna čekající na e-mail', async () => { await assert.rejects(db.query(`insert into public.invite_requests (email, token_hash) values ('X@x.cz','h2')`)); });
 
+// sdílení map
+await db.exec(readFileSync(new URL('../supabase/migrations/20261203050000_map_shares.sql', import.meta.url), 'utf8'));
+const C = '33333333-3333-3333-3333-333333333333';
+await db.exec(`update public.profiles set disabled=false; insert into auth.users values ('${C}','c@x.cz');`);
+await db.exec(`update public.maps set data='{"root":"r","nodes":{"r":{"id":"r","text":"Kořen","children":["a"]},"a":{"id":"a","text":"A","parent":"r","children":[]}}}' where id='${mapA}'`);
+await t('sdílení: B mapu A zatím nevidí', async () => { const r = await as(B, () => db.query(`select id from public.maps where id='${mapA}'`)); assert.equal(r.rows.length, 0); });
+await t('sdílení: B nesmí sdílet cizí mapu', async () => { await assert.rejects(as(B, () => db.query(`select public.share_map('${mapA}', 'b@x.cz', 'editor')`))); });
+await t('sdílení: A nasdílí B ke čtení, neznámý e-mail → not_found', async () => {
+  const r = await as(A, () => db.query(`select public.share_map('${mapA}', 'B@x.cz', 'viewer') ok, public.share_map('${mapA}', 'nikdo@x.cz', 'viewer') nf`));
+  assert.equal(r.rows[0].ok, 'ok'); assert.equal(r.rows[0].nf, 'not_found');
+});
+await t('sdílení: B mapu vidí, C ne', async () => {
+  assert.equal((await as(B, () => db.query(`select id from public.maps where id='${mapA}'`))).rows.length, 1);
+  assert.equal((await as(C, () => db.query(`select id from public.maps where id='${mapA}'`))).rows.length, 0);
+});
+await t('sdílení: čtenář nesmí měnit', async () => {
+  await assert.rejects(as(B, () => db.query(`select public.apply_map_patch('${mapA}', '{"x":{"id":"x"}}', '{}', '{}')`)));
+  const r = await as(B, () => db.query(`update public.maps set title='hack' where id='${mapA}' returning id`)); assert.equal(r.rows.length, 0);
+});
+await t('sdílení: editor mění po tématech, ostatní témata zůstanou', async () => {
+  await as(A, () => db.query(`select public.share_map('${mapA}', 'b@x.cz', 'editor')`));
+  await as(B, () => db.query(`select public.apply_map_patch('${mapA}', '{"b":{"id":"b","text":"Od B","parent":"r","children":[]}}', '{}', '{"title":"Nový název"}')`));
+  await as(A, () => db.query(`select public.apply_map_patch('${mapA}', '{"a":{"id":"a","text":"A2","parent":"r","children":[]}}', '{}', '{}')`));
+  const r = await db.query(`select title, data from public.maps where id='${mapA}'`);
+  assert.equal(r.rows[0].title, 'Nový název'); assert.equal(r.rows[0].data.nodes.b.text, 'Od B'); assert.equal(r.rows[0].data.nodes.a.text, 'A2');
+  await as(B, () => db.query(`select public.apply_map_patch('${mapA}', '{}', '{b}', '{}')`));
+  assert.ok(!(await db.query(`select data from public.maps where id='${mapA}'`)).rows[0].data.nodes.b);
+});
+await t('sdílení: editor nemůže přímo přepsat mapu ani ji smazat', async () => {
+  assert.equal((await as(B, () => db.query(`update public.maps set data='{}' where id='${mapA}' returning id`))).rows.length, 0);
+  await as(B, () => db.query(`delete from public.maps where id='${mapA}'`)); assert.equal((await db.query(`select count(*)::int c from public.maps where id='${mapA}'`)).rows[0].c, 1);
+});
+await t('sdílení: tabulku sdílení klient nečte', async () => { await denied(as(B, () => db.query('select * from public.map_shares'))); });
+await t('sdílení: seznam lidí vidí členové, cizí ne', async () => {
+  assert.equal((await as(B, () => db.query(`select * from public.list_map_shares('${mapA}')`))).rows.length, 2);
+  assert.equal((await as(C, () => db.query(`select * from public.list_map_shares('${mapA}')`))).rows.length, 0);
+});
+await t('sdílení: přílohy sdílené mapy vidí příjemce, cizí ne', async () => {
+  await db.exec(`insert into storage.objects (bucket_id, name) values ('attachments', '${A}/${mapA}/plan.pdf')`);
+  assert.equal((await as(B, () => db.query(`select name from storage.objects where name like '%plan.pdf'`))).rows.length, 1);
+  assert.equal((await as(C, () => db.query(`select name from storage.objects where name like '%plan.pdf'`))).rows.length, 0);
+});
+await t('sdílení: B opustí mapu, pak ji nevidí', async () => {
+  await as(B, () => db.query(`select public.unshare_map('${mapA}', '${B}')`));
+  assert.equal((await as(B, () => db.query(`select id from public.maps where id='${mapA}'`))).rows.length, 0);
+});
+
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
