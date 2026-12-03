@@ -8,6 +8,8 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 
 ## 1. Přihlášení
 
+> Nový účet dostane ukázkovou mapu **Začínáme s MindBranch** a na úvodní stránce průvodce **Jak začít** (4 kroky). Průvodce skryješ křížkem a vrátíš v Nápovědě.
+
 - Do aplikace se dostaneš jen na pozvánku. Z e-mailu klikni na odkaz a nastav si heslo (aspoň 10 znaků).
 - Příště se přihlásíš e-mailem a heslem, nebo si necháš poslat přihlašovací odkaz.
 - **Pokračovat přes Google** (pokud ho správce zapnul): funguje jen pro Google účet se **stejným e-mailem, na který přišla pozvánka**. Pozvánku nejdřív přijmi (nastav heslo), pak už stačí Google.
@@ -55,8 +57,9 @@ Na kartě **Značky**:
 
 - **Název a doplňující text.** V mapě je text schovaný. Šipkou u tématu kartu rozbalíš přímo v mapě a uvidíš celý text i přílohy.
 - **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory jsou soukromé.
-- **Termín:** datum, čas (nepovinný), délka, připomínka, kdo zodpovídá. Po termínu se datum zbarví červeně.
-- **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře, i s upozorněním.
+- **Termín:** datum, čas (nepovinný), délka, kdo zodpovídá. Po termínu se datum zbarví červeně.
+- **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
+- **Upozornění** si nastavíš v kalendáři (použije se jeho výchozí). Aplikace sama e-maily ani notifikace neposílá.
 
 ## 6. Zobrazení
 

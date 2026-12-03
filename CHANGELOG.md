@@ -1,5 +1,10 @@
 # Historie verzí
 
+## v1.3.0 – 3. 12. 2026
+- Nový uživatel dostane výukovou mapu „Začínáme s MindBranch“ (základy, karta s textem a přílohou, úkoly s termíny, zobrazení, AI).
+- Průvodce „Jak začít“ na úvodní stránce: 4 kroky, automaticky odškrtává připojenou AI a vlastní mapu. Jde skrýt a znovu zapnout v Nápovědě.
+- Odebrána volba „Připomenout“ u termínu – fungovala jen v .ics; upozornění si každý nastaví ve svém kalendáři.
+
 ## v1.2.1 – 3. 12. 2026
 - Oprava: ochrana `invite_only` blokovala i samotné pozvánky (Supabase doplní `invited_at` až po vložení uživatele). Kontrola teď běží až na konci transakce.
 
