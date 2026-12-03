@@ -131,7 +131,7 @@ Výchozí `web/_headers` povoluje spojení na `*.supabase.co`. Přísnější ve
 | Zablokovat nebo odblokovat | tamtéž (data zůstanou) |
 | Udělat dalšího správce | tamtéž |
 | Úplně smazat uživatele | Supabase → Authentication → Users → Delete. Soubory ve Storage → attachments → složka s ID uživatele |
-| Zálohy | Každý uživatel: Soubor → Zálohovat vše (ZIP). Celý projekt: Supabase → Database → Backups (u placených tarifů denní) nebo `npx supabase db dump` |
+| Zálohy | Každý uživatel: úvodní stránka → Zálohovat vše. Celý projekt: Supabase → Database → Backups (u placených tarifů denní) nebo `npx supabase db dump` |
 | Přehled využití AI | tabulka `ai_usage` (počty a tokeny, bez obsahu) |
 | Aktualizace aplikace | nahraj nové `web/`, spusť `tools/csp.mjs`, případně `db push` a `functions deploy` |
 

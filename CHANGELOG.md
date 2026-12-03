@@ -1,5 +1,11 @@
 # Historie verzí
 
+## v1.1.0 – 3. 12. 2026
+- Nová úvodní stránka „Moje mapy“ (klik na logo, zobrazí se i po přihlášení): mapy jako dlaždice s ikonou, názvem, popisem a časem poslední úpravy.
+- Ke každé mapě lze nastavit popis (max. 500 znaků) a ikonu z 18 možností; vyhledávání bez diakritiky a řazení.
+- Záložka „Soubor“ zrušena – nová mapa, import, záloha a obnova jsou na úvodní stránce, export a smazání v menu ⋯ u dlaždice.
+- Databáze: sloupce `maps.description` a `maps.icon` (migrace `20261203000000_map_description_icon.sql`).
+
 ## v1.0.3 – 2. 12. 2026
 - Šifrovací klíč se generuje přímo v databázi do Supabase Vault a adresa webu je v privátní tabulce – žádné ruční zadávání tajemství.
 - Databázový trigger `invite_only`: nový účet vznikne jen z pozvánky.
