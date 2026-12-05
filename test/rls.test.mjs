@@ -178,5 +178,39 @@ await t('odkaz: výměna zneplatní starý, zrušení vypne náhled', async () =
   assert.equal((await as(null, () => db.query(`select public.public_map('${t2}') j`))).rows[0].j, null);
 });
 
+// ---- ukázková mapa ----
+const SAMPLE_SQL = readFileSync(new URL('../supabase/migrations/20261205090000_sample_map.sql', import.meta.url), 'utf8');
+await db.exec('create schema if not exists private;');
+await db.exec(readFileSync(new URL('../supabase/migrations/20261203000000_map_description_icon.sql', import.meta.url), 'utf8'));
+await db.exec(SAMPLE_SQL);
+const SAMPLE = 'Začínáme s MindBranch';
+await t('ukázka: existující účty ji dostaly jednou', async () => {
+  const r = await db.query(`select owner_id, count(*)::int c from public.maps where title=$1 group by 1`, [SAMPLE]);
+  const users = (await db.query('select count(*)::int c from public.profiles')).rows[0].c;
+  assert.equal(r.rows.length, users); assert.ok(r.rows.every(x => x.c === 1));
+  await db.exec(SAMPLE_SQL);
+  assert.equal((await db.query(`select count(*)::int c from public.maps where title=$1`, [SAMPLE])).rows[0].c, users, 'opakované spuštění nesmí duplikovat');
+});
+await t('ukázka: platná struktura, strany a data pro všechna zobrazení', async () => {
+  const m = (await db.query(`select data, icon, description from public.maps where owner_id=$1 and title=$2`, [A, SAMPLE])).rows[0];
+  const N = m.data.nodes, root = N[m.data.root];
+  assert.equal(Object.keys(N).length, 50); assert.equal(root.parent, null); assert.equal(root.children.length, 7);
+  assert.deepEqual(root.children.map(id => N[id].side), ['r', 'r', 'r', 'r', 'l', 'l', 'l']);
+  for (const n of Object.values(N)) { for (const c of n.children) assert.equal(N[c].parent, n.id); }
+  const all = Object.values(N), iso = /^\d{4}-\d{2}-\d{2}$/;
+  assert.ok(all.filter(n => n.start && n.due).length >= 10 && all.every(n => (!n.due || iso.test(n.due)) && (!n.start || iso.test(n.start))), 'pruhy Ganttu');
+  assert.ok(all.some(n => n.due && !n.start && n.time), 'milník / událost v kalendáři');
+  assert.ok([1, 2, 3].every(p => all.some(n => n.priority === p)) && [0, 50, 100].every(p => all.some(n => n.progress === p)), 'priority a průběh');
+  assert.ok(all.some(n => n.tags?.length) && all.some(n => n.files?.length) && all.some(n => n.open), 'štítky, příloha, rozbalená karta');
+  assert.equal(m.icon, 'bulb'); assert.ok(m.description.length > 10);
+  const p = (await db.query('select prefs from public.profiles where id=$1', [A])).rows[0].prefs; assert.equal(p.sampleSeeded, true);
+});
+await t('ukázka: nový účet ji dostane automaticky', async () => {
+  const D = '44444444-4444-4444-4444-444444444444';
+  await db.exec(`insert into auth.users values ('${D}','d@x.cz')`);
+  const r = await as(D, () => db.query('select title from public.maps')); assert.deepEqual(r.rows.map(x => x.title), [SAMPLE]);
+});
+await t('ukázka: uživatel nemůže volat create_sample_map', async () => { await denied(as(A, () => db.query(`select public.create_sample_map('${B}')`))); });
+
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
