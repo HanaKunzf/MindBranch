@@ -1,5 +1,8 @@
 # Historie verzí
 
+## v1.8.2 – 3. 12. 2026
+- **Oprava:** ve veřejném náhledu a u map sdílených jen pro čtení šly rozbalit sbalené větve (a přepínat Úroveň 1 / 2 / Vše). Změna je jen místní pro prohlížejícího, nic se neukládá a vlastníkovi se mapa nemění.
+
 ## v1.8.1 – 3. 12. 2026
 - **Gantt diagram** (Zobrazení → Gantt): úkoly jako pruhy od začátku do konce, milníky ◆, souhrnné čáry nadřazených větví, průběh jako výplň, čára dneška, měřítko Den / Týden / Měsíc, volba „I témata bez termínu“. Přetažením pruhu se posune začátek i konec, tažením za okraj jen jeden z nich (na dotyku za okraje).
 - **Časová osa** (Zobrazení → Časová osa): řádek pro každou hlavní větev, úkoly a milníky seřazené podle data.

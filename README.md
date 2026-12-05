@@ -39,4 +39,4 @@ npm run test:functions   # serverové funkce (Node 22+)
 npm run test:e2e         # aplikace v prohlížeči (Playwright + Chromium)
 ```
 
-Stav při vydání v1.8.1: RLS 46/46, funkce 35/35, E2E 153/153.
+Stav při vydání v1.8.2: RLS 46/46, funkce 35/35, E2E 156/156.

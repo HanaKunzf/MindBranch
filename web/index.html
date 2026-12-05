@@ -799,10 +799,12 @@ function addSib(id=sel){if(!id)return;const n=M.nodes[id];if(!n.parent)return ad
   commit(()=>{nid=addNode(n.parent,'Nové téma',P.children.indexOf(id)+1);if(n.side)M.nodes[nid].side=n.side});sel=nid;renderStructure();ensureVisible(nid);startEdit(nid,true)}
 function delSel(){if(!sel||sel===M.root)return;const n=M.nodes[sel],P=M.nodes[n.parent],i=P.children.indexOf(sel);
   commit(()=>removeNode(sel));sel=P.children[Math.min(i,P.children.length-1)]||P.id;renderStructure();syncUI()}
-function fold(id=sel){if(!id||id===M.root||!M.nodes[id]?.children.length)return;commit(()=>{M.nodes[id].collapsed=!M.nodes[id].collapsed})}
+// Sbalení a úrovně jsou u map jen ke čtení (sdílené pro čtení, veřejný náhled) jen místní – nic se neukládá ani nevysílá.
+function viewEdit(fn){if(RO()){fn();refresh()}else commit(fn)}
+function fold(id=sel){if(!id||id===M.root||!M.nodes[id]?.children.length)return;viewEdit(()=>{M.nodes[id].collapsed=!M.nodes[id].collapsed})}
 function toggleOpen(id){const n=M.nodes[id];if(!n||!n._x)return;n.open=!n.open;sel=id;changed();ensureVisible(id)}
 function setProp(k,v){if(!sel)return;commit(()=>{if(v==null)delete M.nodes[sel][k];else M.nodes[sel][k]=v})}
-function showLevel(L){commit(()=>{for(const id in M.nodes){const n=M.nodes[id],d=depth(id);n.collapsed=L&&d===L&&n.children.length?true:false}});fit()}
+function showLevel(L){viewEdit(()=>{for(const id in M.nodes){const n=M.nodes[id],d=depth(id);n.collapsed=L&&d===L&&n.children.length?true:false}});fit()}
 function setLayout(l){if(M.layout===l)return;commit(()=>{M.layout=l});fit()}
 
 /* ---------- inline edit ---------- */
