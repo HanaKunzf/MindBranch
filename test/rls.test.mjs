@@ -194,7 +194,7 @@ await t('ukázka: existující účty ji dostaly jednou', async () => {
 await t('ukázka: platná struktura, strany a data pro všechna zobrazení', async () => {
   const m = (await db.query(`select data, icon, description from public.maps where owner_id=$1 and title=$2`, [A, SAMPLE])).rows[0];
   const N = m.data.nodes, root = N[m.data.root];
-  assert.equal(Object.keys(N).length, 50); assert.equal(root.parent, null); assert.equal(root.children.length, 7);
+  assert.equal(Object.keys(N).length, 53); assert.equal(root.parent, null); assert.equal(root.children.length, 7);
   assert.deepEqual(root.children.map(id => N[id].side), ['r', 'r', 'r', 'r', 'l', 'l', 'l']);
   for (const n of Object.values(N)) { for (const c of n.children) assert.equal(N[c].parent, n.id); }
   const all = Object.values(N), iso = /^\d{4}-\d{2}-\d{2}$/;
