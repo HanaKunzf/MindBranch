@@ -1,5 +1,11 @@
 # Historie verzí
 
+## v1.9.0 – 5. 12. 2026
+- **Ukázková mapa pro každý účet ze serveru:** nový účet ji dostane hned při vzniku (i když se ještě nepřihlásil), existující účty bez ní ji dostaly jednorázově. Dřív ji vytvářel jen prohlížeč při prvním přihlášení.
+- **Rozšířená ukázka (50 témat)** se vším, co potřebují zobrazení: větev *5 · Ukázkový projekt: nový web* s fázemi, úkoly se začátkem a koncem, milníky a průběhem (Gantt, Časová osa), úkoly s časem a délkou (Kalendář), všechny priority a stavy (nástěnky, Matice), štítky, zodpovědní, příloha, rozbalená karta. Termíny se počítají od dne vytvoření.
+- **Časová osa** ukazuje v každé větvi jen nejvyšší témata s termínem (fáze a milníky); podúkoly zůstávají v Ganttu.
+- DB: migrace `20261205090000_sample_map` (funkce `create_sample_map`, trigger `profiles_sample_map`), šablona v `SAMPLE_TREE` + generátor `tools/sample-sql.mjs`.
+
 ## v1.8.2 – 3. 12. 2026
 - **Oprava:** ve veřejném náhledu a u map sdílených jen pro čtení šly rozbalit sbalené větve (a přepínat Úroveň 1 / 2 / Vše). Změna je jen místní pro prohlížejícího, nic se neukládá a vlastníkovi se mapa nemění.
 
