@@ -10,16 +10,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="./"><img src="favicon.svg" alt="">MindBranch</a>
-  <a class="btn" href="./?prihlaseni">Přihlásit se</a>
+  <div class="tact"><button class="tt" type="button" data-theme-toggle></button><a class="btn" href="./?prihlaseni">Přihlásit se</a></div>
 </div></header>
 
 <main class="doc">
 <h1>Zásady ochrany osobních údajů</h1>
-<p class="meta">Platné od 3. 12. 2026</p>
+<p class="meta">Platné od 5. 12. 2026 (doplněn přístup správkyně, zamčené mapy a dvoufázové ověření)</p>
 
 <p>Tyto zásady popisují, jaké osobní údaje aplikace MindBranch (dále „aplikace“) zpracovává, proč, jak dlouho a jaká máš práva. Aplikace je v uzavřeném provozu: účet vzniká jen na pozvánku a je zdarma.</p>
 
@@ -66,7 +67,9 @@
 </ul>
 
 <h2>7. Zabezpečení</h2>
-<p>Přístup jen na pozvánku, šifrované spojení (HTTPS), oddělení dat jednotlivých uživatelů přímo v databázi, API klíče šifrované algoritmem AES-256-GCM, soukromé úložiště příloh s časově omezenými odkazy a bezpečnostní hlavičky prohlížeče. Podrobný popis je v <a href="https://github.com/HanaKunzf/MindBranch/blob/main/docs/03-zabezpeceni.md">technické dokumentaci zabezpečení</a>.</p>
+<p>Přístup jen na pozvánku, šifrované spojení (HTTPS), šifrování dat na serveru (AES-256), oddělení dat jednotlivých uživatelů přímo v databázi, API klíče šifrované algoritmem AES-256-GCM, soukromé úložiště příloh s časově omezenými odkazy, volitelné dvoufázové ověření přihlášení a bezpečnostní hlavičky prohlížeče. Podrobný popis je v <a href="https://github.com/HanaKunzf/MindBranch/blob/main/docs/03-zabezpeceni.md">technické dokumentaci zabezpečení</a>.</p>
+<p><b>Kdo může vidět obsah tvých map.</b> V aplikaci vidíš své mapy jen ty a lidé, se kterými je sdílíš (případně kdokoli s veřejným odkazem, pokud ho vytvoříš). Správkyně aplikace v aplikaci cizí mapy nevidí. Jako provozovatelka má ale <b>technický přístup k databázi</b>, stejně jako provozovatelé jiných cloudových služeb. Zavazuje se, že obsah tvých map ani přílohy nebude číst ani zpřístupňovat, s výjimkou tvé výslovné žádosti (např. při řešení chyby) nebo povinnosti stanovené zákonem. Přístup k administraci je chráněn dvoufázovým ověřením.</p>
+<p><b>Zamčené mapy.</b> Citlivou mapu můžeš zamknout vlastním heslem. Obsah mapy i přílohy se pak šifrují už v tvém prohlížeči (AES-256-GCM, klíč odvozený z hesla) a na server se ukládá jen šifra. Bez hesla takovou mapu nepřečte nikdo – ani správkyně, ani provozovatel serveru. Heslo neukládáme, proto ho <b>nelze obnovit: zapomeneš-li ho, obsah mapy je nenávratně ztracen</b>. Zamčenou mapu nelze sdílet ani posílat AI službám; zámek můžeš kdykoli zrušit. Název a popis mapy zůstávají nezašifrované.</p>
 
 <h2>8. Tvá práva</h2>
 <p>Máš právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a právo vznést námitku proti zpracování na základě oprávněného zájmu. Kopii všech svých dat si kdykoli stáhneš sama/sám přes <b>Zálohovat vše</b> v aplikaci. Pro ostatní požadavky napiš na kontakt výše – odpovíme do 30 dnů.</p>

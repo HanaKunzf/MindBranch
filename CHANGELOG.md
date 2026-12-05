@@ -1,5 +1,15 @@
 # Historie verzí
 
+## v1.10.0 – 5. 12. 2026
+- **Zamčené mapy (heslo):** citlivou mapu jde zašifrovat heslem přímo v prohlížeči (AES-256-GCM, klíč z hesla PBKDF2 600 000×). Obsah ani přílohy pak bez hesla nepřečte nikdo – ani správkyně, ani provozovatel serveru. **Zapomenuté heslo nejde obnovit.** Zamčenou mapu nejde sdílet, mít veřejný odkaz ani použít AI; zámek jde kdykoli vypnout (Domů → Zámek) a pak vše zase funguje. Název a popis mapy zůstávají viditelné.
+- **Dvoufázové ověření (2FA):** Můj účet → zapnout, naskenovat QR kód v ověřovací aplikaci, potvrdit kódem. Při přihlášení se pak vyžaduje kód. Vynucuje ho i databáze a serverové funkce. Správce může 2FA zrušit uživateli, který ztratil telefon.
+- **Prohlídka aplikace:** průvodce ve 14 krocích na ukázkové mapě (karta, značky, Gantt, časová osa, kalendář, nástěnky, AI, sdílení, účet…). Dá se přeskočit a spustit znovu z Nápovědy.
+- **Světlý / tmavý vzhled** nebo podle systému – v menu účtu, v Můj účet i na webu.
+- **Klikací karty Začínáme** na úvodní stránce (prohlídka, ukázka, AI, nová mapa, účet).
+- **Nová úvodní stránka webu:** modernější design, animovaná ukázka mapy a Ganttu, hover a scroll animace, sekce Bezpečnost a soukromí.
+- **Upřímné texty o soukromí:** nápověda, zásady i web nově uvádějí, že správkyně má k nezamčeným datům technický přístup, a doporučují zámek a 2FA.
+- DB: migrace `20261205100000_mfa_locked_maps` (`mfa_ok()`, 2FA v RLS, pojistky zamčených map). Funkce: kontrola `aal2`, akce `mfa-reset`.
+
 ## v1.9.0 – 5. 12. 2026
 - **Ukázková mapa pro každý účet ze serveru:** nový účet ji dostane hned při vzniku (i když se ještě nepřihlásil), existující účty bez ní ji dostaly jednorázově. Dřív ji vytvářel jen prohlížeč při prvním přihlášení.
 - **Rozšířená ukázka (53 témat)** se vším, co potřebují zobrazení: větev *5 · Ukázkový projekt: stěhování* s fázemi, úkoly se začátkem a koncem, milníky a průběhem (Gantt, Časová osa), úkoly s časem a délkou (Kalendář), všechny priority a stavy (nástěnky, Matice), štítky, zodpovědní, příloha, rozbalená karta. Termíny se počítají od dne vytvoření.

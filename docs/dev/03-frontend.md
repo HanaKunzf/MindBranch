@@ -228,11 +228,33 @@ Export: Markdown osnova (`mdOf` – značky, štítky, `od`/`do`, text, odkazy) 
 
 **Záloha účtu** (`backupAccount`) – ZIP: `manifest.json` (`format: mindbranch-backup`, `version: 1`), `mapy/<název>.json` + `.md` (jen mapy, kde je uživatel vlastník), `prilohy/<mapa>/<soubor>`, `profil.json`, `nastaveni-ai.json` (bez klíčů), `spotreba-ai.csv`, `CTI-ME.txt`. **Obnova** (`restoreBackup`) vytvoří kopie map s novými ID a nahraje přílohy znovu.
 
+## 3.14b Zamčené mapy (modul `lk*`)
+
+- `LOCKS: Map<mapId, {dek, meta}>` – odemčené klíče jen v paměti. `M.lock` = mapa je zamčená.
+- `lkWrap(pw, dek)` / `lkUnwrap(pw, meta)` – PBKDF2-SHA256 (`LK_ITER = 600000`) → KEK, `wrapKey` AES-GCM. `lkSealMap(id, root, nodes)` → `{v, kdf, iter, salt, wiv, wk, iv, ct}`; `lkOpenMap(enc, pw)` → `{root, nodes, dek}`.
+- Přílohy: `lkEncFile` / `lkDecFile` (`[IV 12 B][šifra]`), záznam souboru `enc:true`, cesta s `.enc`; `openEncFile(f, okno)` stáhne, dešifruje a otevře `blob:`. `lkConvertFiles(toEnc, dek)` při zamčení / odemčení přešifruje všechny přílohy a vrátí staré cesty ke smazání.
+- Ukládání: `flush` i `saveNow` u zamčené mapy volají `lkSealMap` – **nikdy neukládej `pack(M)` zamčené mapy přímo**. `BE.saveMap` posílá `data: {enc}`.
+- Otevření: `openMapById` → cache v `LOCKS`, jinak `askUnlock(m)` (Promise nad `#unlockSheet`); zrušení vrátí na úvodní stránku.
+- Blokace: `lockBlock(co)` v `ask()` (všechna AI), `runMedia` (mimo režim `new`), `openShare`. Zamknout nejde mapu se sdílením nebo veřejným odkazem (kontrola v UI i v DB).
+- UI: `openLock()` → `#lockSheet` (`#lkOn` zamknout, `#lkOff` změnit heslo / odemknout dvojklikem). Záloha ukládá zamčené mapy jako šifru (`locked_maps` v manifestu).
+
+## 3.14c Dvoufázové ověření
+
+- `BE.mfaState()` → `{factors, current, next}`, `mfaEnroll()` (smaže neověřené faktory, vrátí QR + secret), `mfaVerify(factorId, code)`, `mfaUnenroll(factorId)`.
+- `startApp`: když `next === 'aal2'` a `current !== 'aal2'`, zobrazí `showAuth('mfa')` (formulář `#fMfa`) a aplikaci pustí až po ověření.
+- Můj účet: `render2fa()`, sekce `#ac2…`. Správa uživatelů: štítek „2FA“ a tlačítko *Zrušit 2FA* (`admin-users` / `mfa-reset`).
+
+## 3.14d Vzhled a prohlídka
+
+- **Vzhled:** `theme.js` (v `<head>` všech stránek) nastaví `data-theme` na `<html>` z `localStorage['mb.theme']` (`system` = atribut chybí). CSS používá `color-scheme` + `light-dark()`. V aplikaci `applyTheme(t, save)` – uloží i do `profiles.prefs.theme`; přepínač v menu účtu (`#amTheme`) a v Můj účet (`[name=acTheme]`). Na webu tlačítko `[data-theme-toggle]`.
+- **Prohlídka:** pole `TOUR` (krok = `{t, d, tab?, sel?, view?, before?}`), `startTour` / `showStep` / `endTour`. Zvýraznění `#tourSpot`, bublina `#tourBub`, klávesy Esc / šipky. Nabídka `#tourOffer` jednou za relaci (`sessionStorage['mb.tourAsked']`) v ukázkové mapě, dokud není `prefs.tourDone`. Znovu: Nápověda → *Spustit prohlídku aplikace*.
+- **Onboarding:** karty `li.clk[data-onb]` (`tour`, `sample`, `ai`, `new`, `acc`) – klik i Enter/mezerník.
+
 ## 3.15 Veřejné stránky
 
 - `o-aplikaci.html` + `request.js`: formulář žádosti (`name`, `email`, `note`, skryté pole `mb_trap`) → `POST public/request-invite`.
 - `schvalit.html` + `approve.js`: token z `#t=…`, nejdřív `peek` (náhled žádosti), schválení / zamítnutí až po kliknutí.
-- Sdílejí `site.css`; jsou statické, bez supabase-js.
+- Sdílejí `site.css` a `theme.js`; `o-aplikaci.html` navíc `site.js` (scroll animace `.rv` → `.in` přes IntersectionObserver, lepivá hlavička; respektuje `prefers-reduced-motion`). Jsou statické, bez supabase-js.
 
 ## 3.16 Jak přidat…
 

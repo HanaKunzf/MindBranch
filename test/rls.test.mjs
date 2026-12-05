@@ -9,6 +9,9 @@ create schema auth; create schema storage;
 grant usage on schema public, auth, storage to anon, authenticated, service_role;
 create table auth.users (id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+grant execute on function auth.jwt() to anon, authenticated, service_role;
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid, status text);
 grant execute on function auth.uid() to anon, authenticated, service_role;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint);
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
@@ -211,6 +214,32 @@ await t('ukázka: nový účet ji dostane automaticky', async () => {
   const r = await as(D, () => db.query('select title from public.maps')); assert.deepEqual(r.rows.map(x => x.title), [SAMPLE]);
 });
 await t('ukázka: uživatel nemůže volat create_sample_map', async () => { await denied(as(A, () => db.query(`select public.create_sample_map('${B}')`))); });
+
+// ---- 2FA a zamčené mapy ----
+await db.exec(readFileSync(new URL('../supabase/migrations/20261205100000_mfa_locked_maps.sql', import.meta.url), 'utf8'));
+const aal = (v) => db.exec(`select set_config('request.jwt.claims', '${v ? JSON.stringify({ aal: v }) : ''}', false)`);
+await t('2FA: bez faktoru stačí běžné přihlášení', async () => { await aal('aal1'); assert.ok((await as(A, () => db.query('select id from public.maps'))).rows.length > 0); });
+await t('2FA: s ověřeným faktorem a bez kódu (aal1) databáze mapy nevydá', async () => {
+  await db.exec(`insert into auth.mfa_factors (user_id, status) values ('${A}', 'verified')`); await aal('aal1');
+  assert.equal((await as(A, () => db.query('select id from public.maps'))).rows.length, 0);
+  assert.equal((await as(A, () => db.query(`select public.map_role('${mapA}') r`))).rows[0].r, null);
+});
+await t('2FA: po zadání kódu (aal2) vše funguje', async () => {
+  await aal('aal2'); assert.ok((await as(A, () => db.query('select id from public.maps'))).rows.length > 0);
+  assert.equal((await as(A, () => db.query(`select public.map_role('${mapA}') r`))).rows[0].r, 'owner');
+  await db.exec(`delete from auth.mfa_factors where user_id='${A}'`); await aal(null);
+});
+let lockedId;
+await t('zámek: zamčenou mapu nejde sdílet ani zveřejnit', async () => {
+  lockedId = (await as(A, () => db.query(`insert into public.maps (title, data) values ('Tajná', '{"enc":{"v":1,"ct":"x"}}') returning id`))).rows[0].id;
+  await assert.rejects(as(A, () => db.query(`select public.share_map('${lockedId}', 'b@x.cz', 'viewer')`)), /Zamčenou mapu/);
+  await assert.rejects(as(A, () => db.query(`select public.create_map_link('${lockedId}')`)), /Zamčenou mapu/);
+});
+await t('zámek: sdílenou mapu nejde zamknout', async () => {
+  const id = (await as(A, () => db.query(`insert into public.maps (title, data) values ('Sdílená', '{"root":"r","nodes":{}}') returning id`))).rows[0].id;
+  await as(A, () => db.query(`select public.share_map('${id}', 'b@x.cz', 'viewer')`));
+  await assert.rejects(as(A, () => db.query(`update public.maps set data='{"enc":{"v":1}}' where id='${id}'`)), /Nejdřív sdílení zruš/);
+});
 
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
