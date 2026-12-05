@@ -8,13 +8,15 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 
 ## 1. Přihlášení
 
-> Nový účet dostane ukázkovou mapu **Začínáme s MindBranch** a na úvodní stránce průvodce **Jak začít** (4 kroky). Průvodce skryješ křížkem a vrátíš v Nápovědě.
+> Nový účet dostane ukázkovou mapu **Začínáme s MindBranch** (s ukázkovým projektem stěhování) a na úvodní stránce průvodce **Jak začít** s pěti klikacími kroky. Při prvním otevření ukázky aplikace nabídne **prohlídku**, která krok za krokem představí všechny funkce. Prohlídku jde přeskočit (✕ nebo Esc) a spustit znovu v Nápovědě. Průvodce Jak začít skryješ křížkem a vrátíš v Nápovědě.
 
 - Do aplikace se dostaneš jen na pozvánku. Z e-mailu klikni na odkaz a nastav si heslo (aspoň 10 znaků).
 - Příště se přihlásíš e-mailem a heslem, nebo si necháš poslat přihlašovací odkaz.
 - **Pokračovat přes Google** (pokud ho správce zapnul): funguje jen pro Google účet se **stejným e-mailem, na který přišla pozvánka**. Pozvánku nejdřív přijmi (nastav heslo), pak už stačí Google.
 - Zapomenuté heslo obnovíš odkazem na přihlašovací obrazovce.
-- **Můj účet** (ikona účtu vpravo nahoře): změna hesla a e-mailu. Při změně e-mailu přijde potvrzení na starou i novou adresu – e-mail se změní, až potvrdíš oba odkazy.
+- **Můj účet** (ikona účtu vpravo nahoře): změna hesla a e-mailu, vzhled a dvoufázové ověření. Při změně e-mailu přijde potvrzení na starou i novou adresu – e-mail se změní, až potvrdíš oba odkazy.
+- **Dvoufázové ověření (2FA):** Můj účet → *Zapnout dvoufázové ověření* → v ověřovací aplikaci (Google Authenticator, Microsoft Authenticator, 1Password…) naskenuj QR kód → zadej šestimístný kód. Od té doby po heslu (nebo Googlu) zadáváš kód z aplikace. Ověření vyžaduje i databáze – kdo zná jen heslo, k mapám se nedostane. Ztratíš-li telefon, požádej správkyni: v *Uživatelé a pozvánky* ti 2FA zruší a ty si ho zapneš znovu.
+- **Vzhled:** světlý, tmavý nebo podle nastavení systému – v Můj účet, nebo rychle v menu účtu (*Vzhled: …*). Volba se pamatuje v prohlížeči i v účtu.
 - Na sdíleném počítači se vždy odhlas: ikona účtu vpravo nahoře → **Odhlásit**.
 
 ## 2. Obrazovka
@@ -170,6 +172,18 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 - **Veřejný odkaz pro náhled** (v dialogu Sdílet, jen vlastník): mapu uvidí kdokoli s odkazem, i bez účtu – jen ke čtení, bez souborů z příloh. Odkaz můžeš zrušit nebo vyměnit (starý pak přestane platit).
 - Krok zpět (Ctrl+Z) se po změně od kolegy vynuluje, aby se omylem nevrátila jeho práce.
 
+## 8c. Zamčené mapy (ochrana heslem)
+
+Pro mapy s citlivými údaji: **Domů → Zámek** (nebo ⋯ u dlaždice → *Zámek heslem…*).
+
+- Obsah mapy i nahrané soubory se zašifrují **přímo v tvém prohlížeči** (AES-256-GCM, klíč odvozený z hesla – PBKDF2, 600 000 iterací). Na server jde jen šifra. Bez hesla mapu nepřečte nikdo – ani správkyně aplikace, ani provozovatel serveru, ani AI.
+- **Zapomeneš-li heslo, mapa je nenávratně ztracená.** Heslo se nikde neukládá a obnovit nejde – ani přes správkyni. Zamknutí proto vyžaduje potvrzení, že tomu rozumíš. Heslo (aspoň 10 znaků) si ulož do správce hesel.
+- **Zamčenou mapu nejde sdílet** (ani veřejným odkazem) a **nefungují u ní funkce AI** (generování, nápady, úpravy, mapa z nahrávky do této mapy). Sdílenou mapu nejde zamknout – nejdřív zruš sdílení a veřejný odkaz.
+- **Zámek můžeš kdykoli zrušit:** Domů → Zámek → *Zrušit zámek*. Mapa i přílohy se uloží znovu nešifrovaně a sdílení i AI zase fungují. Ve stejném okně změníš heslo.
+- Při otevření zamčené mapy (na dlaždici je 🔒) zadáš heslo. Aplikace si ho pamatuje jen do zavření nebo obnovení stránky.
+- Název a popis mapy zůstávají viditelné, ať ji na úvodní stránce poznáš – nepiš do nich nic citlivého.
+- V záloze účtu je zamčená mapa jako zašifrovaný `.json` (bez čitelné osnovy). Po obnově ji otevřeš původním heslem; její přílohy fungují, dokud existují v původní mapě.
+
 ## 9. Záloha účtu
 
 **Úvodní stránka → Zálohovat vše** nebo účet → **Záloha účtu (ZIP)** stáhne jeden soubor se vším, co patří tobě (mapy, které ti někdo nasdílel, zálohuje jejich vlastník):
@@ -184,7 +198,7 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 
 ## 10. Časté otázky
 
-**Vidí správkyně moje mapy?** Ne. Pravidla v databázi nemají pro správce výjimku. Správkyně vidí jen e-mail, roli a datum přihlášení.
+**Vidí správkyně moje mapy?** V aplikaci ne – pravidla v databázi nemají pro správce výjimku a správkyně v aplikaci vidí jen e-mail, roli a datum přihlášení. Jako provozovatelka má ale technický přístup k databázi (stejně jako provozovatelé Miro, Notionu nebo Google Docs). Obsah map bez tvé žádosti nečte. Chceš-li jistotu, že mapu nepřečte nikdo, **zamkni ji heslem** (kapitola 8c).
 
 **Kdo vidí moji mapu?** Jen ty, lidé, se kterými ji sdílíš, a kdokoli s veřejným odkazem, pokud jsi ho vytvořila. Sdílení i odkaz můžeš kdykoli zrušit.
 

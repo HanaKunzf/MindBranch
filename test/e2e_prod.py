@@ -13,25 +13,29 @@ def check(name, cond, info=''):
 
 MOCK = r"""
 (() => {
-const S = JSON.parse(sessionStorage.getItem('__mock') || 'null') || {logged: %LOGGED%, role: '%ROLE%', maps: {}, prefs: {}, keys: {}, users: [], files: {}, shares: {}};
+const S = JSON.parse(localStorage.getItem('__mock') || 'null') || {logged: %LOGGED%, role: '%ROLE%', maps: {}, prefs: {}, keys: {}, users: [], files: {}, shares: {}};
 S.shares = S.shares || {}; window.__S = S;
-const save = () => sessionStorage.setItem('__mock', JSON.stringify(S));
+const save = () => localStorage.setItem('__mock', JSON.stringify(S));
 window.__calls = [];
 const log = (n, a) => { window.__calls.push([n, a]); };
 const err = (m, code) => { throw {code: code || 400, message: m}; };
 window.__MM_BACKEND = {
   async init(cb) { window.__authcb = cb; return S.logged ? {id: 'u1', email: 'hana@example.cz'} : null; },
   async signIn(e, p) { log('signIn', e); if (p !== 'spravneheslo1') err('Nesprávný e-mail nebo heslo.'); S.logged = true; save(); },
-  async providers() { return {google: true, email: true}; }, async google() { log('google'); },
+  async providers() { return {google: true, email: true}; },
+  async mfaState() { const m = S.mfa || {}; return {current: m.aal || 'aal1', next: m.on ? 'aal2' : 'aal1', totp: m.on ? [{id: 'f1', status: 'verified'}] : []}; },
+  async mfaEnroll() { log('mfaEnroll'); S.mfa = {...(S.mfa || {}), pending: true}; save(); return {id: 'f1', qr: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', secret: 'JBSWY3DPEHPK3PXP'}; },
+  async mfaVerify(id, code) { log('mfaVerify', code); if (code !== '123456') err('Kód nesouhlasí.'); S.mfa = {on: true, aal: 'aal2'}; save(); },
+  async mfaUnenroll(id) { log('mfaUnenroll', id); S.mfa = {}; save(); }, async google() { log('google'); },
   async magic(e) { log('magic', e); }, async reset(e) { log('reset', e); },
   async changeEmail(e) { log('changeEmail', e); }, signInMethods() { return ['email', 'google']; },
   async setPassword(p) { log('setPassword', p.length); S.logged = true; save(); },
   async signOut() { log('signOut'); S.logged = false; save(); },
   async getProfile() { return {id: 'u1', email: 'hana@example.cz', role: S.role, disabled: false, prefs: S.prefs}; },
   async savePrefs(p) { log('savePrefs', p); S.prefs = p; save(); },
-  async listMaps() { return Object.values(S.maps).sort((a, b) => b.t - a.t).map(m => ({id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', updated_at: new Date(m.t).toISOString(), role: m.role || 'owner', owner_email: m.owner_email || '', share_count: (S.shares[m.id] || []).length})); },
-  async loadMap(id) { const m = S.maps[id]; return m ? {role: m.role || 'owner', shareCount: (S.shares[m.id] || []).length, id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', layout: m.layout, root: m.root, nodes: m.nodes, updated: m.t} : null; },
-  async saveMap(m) { log('saveMap', {id: m.id, title: m.title, n: Object.keys(m.nodes).length}); S.maps[m.id] = {...m, t: Date.now()}; save(); },
+  async listMaps() { return Object.values(S.maps).sort((a, b) => b.t - a.t).map(m => ({id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', updated_at: new Date(m.t).toISOString(), role: m.role || 'owner', locked: m.enc ? 1 : null, owner_email: m.owner_email || '', share_count: (S.shares[m.id] || []).length})); },
+  async loadMap(id) { const m = S.maps[id]; return m ? {role: m.role || 'owner', shareCount: (S.shares[m.id] || []).length, id: m.id, title: m.title, description: m.description || '', icon: m.icon || 'map', layout: m.layout, root: m.root, nodes: m.nodes, enc: m.enc || null, updated: m.t} : null; },
+  async saveMap(m) { log('saveMap', {id: m.id, title: m.title, n: Object.keys(m.nodes || {}).length, enc: !!m.enc}); const x = {...m, t: Date.now()}; if (x.enc) { delete x.root; delete x.nodes; } S.maps[m.id] = x; save(); },
   async updateMapMeta(id, x) { log('updateMapMeta', {id, ...x}); Object.assign(S.maps[id], x, {t: Date.now()}); save(); },
   async patchMap(id, up, del, meta) { log('patchMap', {id, up: Object.keys(up), del, meta}); const m = S.maps[id]; for (const k of del) delete m.nodes[k]; Object.assign(m.nodes, up); if (meta.title) m.title = meta.title; m.t = Date.now(); save(); },
   async publicMap(t) { log('publicMap', t); if (!t.startsWith('a')) return null; return {title: 'Veřejná mapa', layout: 'map', updated_at: new Date().toISOString(), data: {root: 'r', nodes: {r: {id: 'r', text: 'Projekt Vánoce', parent: null, children: ['k', 'g']}, k: {id: 'k', text: 'Karta s textem', parent: 'r', children: [], desc: 'Tajný plán večírku', open: false, tags: ['akce']}, g: {id: 'g', text: 'Sbalená větev', parent: 'r', children: ['g1'], collapsed: true}, g1: {id: 'g1', text: 'Skrytý úkol', parent: 'g', children: []}}}}; },
@@ -43,9 +47,9 @@ window.__MM_BACKEND = {
   async unshare(id, uid) { log('unshare', {id, uid}); S.shares[id] = (S.shares[id] || []).filter(x => x.user_id !== uid); save(); },
   live(id, h) { const L = {id, h, sent: [], tracked: []}; window.__live = L; setTimeout(() => h.status('SUBSCRIBED'), 10); return {send: p => L.sent.push(p), track: st => L.tracked.push(st), close: () => { L.closed = true; }}; },
   async deleteMap(id) { log('deleteMap', id); delete S.maps[id]; save(); },
-  async upload(f, mapId) { log('upload', {name: f.name, size: f.size, mapId}); const path = 'u1/' + mapId + '/x-' + f.name; S.files[path] = f.size; save(); return {path}; },
+  async upload(f, mapId) { log('upload', {name: f.name, size: f.size, mapId}); const path = 'u1/' + mapId + '/x' + Math.random().toString(36).slice(2, 6) + '-' + f.name; S.files[path] = f.size; if (f.size < 200000) { const u = new Uint8Array(await f.arrayBuffer()); let b = ''; for (const c of u) b += String.fromCharCode(c); (S.blobs = S.blobs || {})[path] = btoa(b); } save(); return {path}; },
   async removeFile(p) { log('removeFile', p); delete S.files[p]; save(); },
-  async downloadFile(p) { log('downloadFile', p); return new Blob(['OBSAH:' + p], {type: 'application/octet-stream'}); },
+  async downloadFile(p) { log('downloadFile', p); const d = (S.blobs || {})[p]; return d ? new Blob([Uint8Array.from(atob(d), c => c.charCodeAt(0))]) : new Blob(['OBSAH:' + p], {type: 'application/octet-stream'}); },
   async signedUrl(p) { return 'https://storage.example.com/signed/' + encodeURIComponent(p) + '?token=abc'; },
   async aiSettings() { return S.keys; },
   async saveKey(b) { log('saveKey', b); if (b.action === 'delete') { delete S.keys[b.purpose]; save(); return {ok: true}; }
@@ -66,6 +70,7 @@ window.__MM_BACKEND = {
 
 def page_with(b, logged=True, role='admin', url=URL, viewport=None, mobile=False, mock=True):
     ctx = b.new_context(viewport=viewport or {'width': 1280, 'height': 800}, accept_downloads=True, has_touch=mobile, is_mobile=mobile)
+    ctx.add_init_script("try{sessionStorage.setItem('mb.tourAsked','1')}catch(e){}")
     if mock: ctx.add_init_script(MOCK.replace('%LOGGED%', 'true' if logged else 'false').replace('%ROLE%', role))
     ctx.route('**/jszip.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=JSZIP))
     pg = ctx.new_page(); errs = []
@@ -146,9 +151,9 @@ with sync_playwright() as p:
     check('přihlášení -> úvodní stránka s dlaždicemi', pg.locator('#auth').is_hidden() and pg.locator('#home').is_visible() and pg.locator('.tile[data-o]').count() == 1)
     check('první mapa se uloží (s popisem a ikonou)', len(calls(pg, 'saveMap')) >= 1 and 'Začínáme s MindBranch' in pg.inner_text('.tile[data-o]'))
     check('úvodní stránka: skrytý pás karet a AI panel', pg.locator('.ribbon').is_hidden() and pg.locator('.dock').is_hidden() and pg.locator('.tab[data-tab="Soubor"]').count() == 0)
-    check('průvodce Jak začít se 4 kroky', pg.locator('.onb').is_visible() and pg.locator('.steps li').count() == 4)
+    check('průvodce Jak začít s 5 klikacími kroky', pg.locator('.onb').is_visible() and pg.locator('.steps li.clk').count() == 5)
     pg.screenshot(path=f'{OUT}/p0_home.png')
-    check('ukázka: 7 větví s termíny, pruhy Ganttu, kartou a přílohou', pg.evaluate("(()=>{const n=Object.values(JSON.parse(sessionStorage.getItem('__mock')).maps)[0].nodes;const v=Object.values(n);return v.filter(x=>x.parent&&!n[x.parent].parent).length===7&&v.filter(x=>x.start&&x.due).length>=10&&v.some(x=>x.due)&&v.some(x=>x.files&&x.files.length)&&v.some(x=>x.open&&x.desc)})()"))
+    check('ukázka: 7 větví s termíny, pruhy Ganttu, kartou a přílohou', pg.evaluate("(()=>{const n=Object.values(JSON.parse(localStorage.getItem('__mock')).maps)[0].nodes;const v=Object.values(n);return v.filter(x=>x.parent&&!n[x.parent].parent).length===7&&v.filter(x=>x.start&&x.due).length>=10&&v.some(x=>x.due)&&v.some(x=>x.files&&x.files.length)&&v.some(x=>x.open&&x.desc)})()"))
     pg.click('[data-onb=sample]'); pg.wait_for_timeout(600)
     check('klik na dlaždici otevře mapu', pg.locator('#home').is_hidden() and pg.locator('.n').count() > 10)
     check('správce vidí menu Uživatelé', pg.evaluate("!document.getElementById('amAdm').hidden"))
@@ -230,7 +235,7 @@ with sync_playwright() as p:
     pg.keyboard.press('Control+z'); pg.wait_for_timeout(200)
     check('Gantt: Ctrl+Z vrátí změnu', node(pg, 'Připravit podklady')['due'] == n2['due'])
     pg.wait_for_timeout(1500)
-    check('štítky přežijí Ctrl+Z i uložení jako text (oprava v1.8.1)', node(pg, 'Úkol bez termínu').get('tags') == ['nápad'] and pg.evaluate("Object.values(JSON.parse(sessionStorage.getItem('__mock')).maps).every(m=>Object.values(m.nodes).every(n=>(n.tags||[]).every(t=>typeof t==='string')))"))
+    check('štítky přežijí Ctrl+Z i uložení jako text (oprava v1.8.1)', node(pg, 'Úkol bez termínu').get('tags') == ['nápad'] and pg.evaluate("Object.values(JSON.parse(localStorage.getItem('__mock')).maps).every(m=>Object.values(m.nodes).every(n=>(n.tags||[]).every(t=>typeof t==='string')))"))
     pg.click('#pClose'); pg.click('#vw [data-tls="day"]'); pg.wait_for_timeout(200)
     check('Gantt: měřítko Den', pg.get_attribute('#vw [data-tls="day"]', 'aria-pressed') == 'true' and pg.locator('#vw .tld span').count() > 20)
     pg.click('#vw #tlAll'); pg.wait_for_timeout(200)
@@ -416,21 +421,21 @@ with sync_playwright() as p:
 
     # ---- záloha účtu ----
     import zipfile, json as _json
-    nmaps = pg.evaluate("Object.values(JSON.parse(sessionStorage.getItem('__mock')).maps).filter(m=>!m.role||m.role==='owner').length")
+    nmaps = pg.evaluate("Object.values(JSON.parse(localStorage.getItem('__mock')).maps).filter(m=>!m.role||m.role==='owner').length")
     with pg.expect_download() as dl:
         pg.click('#bHome'); pg.wait_for_timeout(400); pg.click('#home [data-h=backup]')
     z = zipfile.ZipFile(dl.value.path()); names = z.namelist(); man = _json.loads(z.read('manifest.json'))
     check('záloha: ZIP s manifestem a všemi mapami', man['format'] == 'mindbranch-backup' and man['maps'] == nmaps and len([n for n in names if n.startswith('mapy/') and n.endswith('.json')]) == nmaps, (man, nmaps))
     check('záloha: čitelné osnovy .md', len([n for n in names if n.endswith('.md')]) == nmaps)
     att = [n for n in names if n.startswith('prilohy/')]
-    check('záloha: přílohy (Word, nahrávka)', any(n.endswith('Smlouva.docx') for n in att) and any(n.endswith('porada.wav') for n in att) and z.read([n for n in att if n.endswith('Smlouva.docx')][0]).startswith(b'OBSAH:'))
+    check('záloha: přílohy (Word, nahrávka)', any(n.endswith('Smlouva.docx') for n in att) and any(n.endswith('porada.wav') for n in att) and len(z.read([n for n in att if n.endswith('Smlouva.docx')][0])) > 0)
     ai = z.read('nastaveni-ai.json').decode()
     check('záloha: bez API klíčů', 'sk-' not in ai and 'wxyz' not in ai and 'anthropic' in ai)
     check('záloha: spotřeba CSV a čti-mě', 'spotreba-ai.csv' in names and 'CTI-ME.txt' in names and dl.value.suggested_filename.startswith('mindbranch-zaloha-'))
     open('/tmp/zaloha.zip', 'wb').write(open(dl.value.path(), 'rb').read())
     up0 = len(calls(pg, 'upload'))
     pg.set_input_files('#restoreIn', '/tmp/zaloha.zip'); pg.wait_for_timeout(2500)
-    nm2 = pg.evaluate("Object.keys(JSON.parse(sessionStorage.getItem('__mock')).maps).length")
+    nm2 = pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('__mock')).maps).length")
     check('obnova: mapy přidány jako kopie', nm2 == nmaps * 2 + 1, (nmaps, nm2))
     check('obnova: přílohy znovu nahrány', len(calls(pg, 'upload')) - up0 >= 2 and 'Obnoveno' in pg.inner_text('#msg'))
     check('obnova na úvodní stránce: hláška je vidět a dlaždice přibyly', pg.locator('#home').is_visible() and pg.locator('#msg').is_visible() and pg.locator('.tile[data-o]').count() == nm2)
@@ -518,6 +523,123 @@ with sync_playwright() as p:
     ctx.close()
 
     # ---- mobil ----
+    # ---- prohlídka aplikace a vzhled ----
+    ctx, pg, errs = page_with(b, logged=True)
+    pg.evaluate("sessionStorage.removeItem('mb.tourAsked')"); pg.click('.onb li[data-onb=sample]'); pg.wait_for_timeout(1500)
+    check('prohlídka: při prvním otevření ukázky nabídka (jde odmítnout)', pg.locator('#tourOffer').is_visible())
+    pg.click('#toNo'); pg.wait_for_timeout(300)
+    check('prohlídka: Teď ne skryje nabídku a zapamatuje si to', pg.locator('#tourOffer').is_hidden() and calls(pg, 'savePrefs')[-1].get('tourDone') is True)
+    pg.click('#bHome'); pg.wait_for_timeout(500)
+    check('Jak začít: 5 klikacích karet včetně prohlídky', pg.locator('.onb li.clk[data-onb]').count() == 5 and pg.locator('.onb li[data-onb=tour]').count() == 1)
+    pg.click('.onb li[data-onb=tour]'); pg.wait_for_timeout(900)
+    check('prohlídka: spustí se v ukázkové mapě', pg.locator('#tour').is_visible() and pg.inner_text('#tourN') == '1 / 14' and 'Vítej' in pg.inner_text('#tourT') and pg.evaluate("__mm.M.title") == 'Začínáme s MindBranch')
+    seen = []
+    for i in range(13):
+        pg.click('#tourNext'); pg.wait_for_timeout(450); seen.append(pg.inner_text('#tourT'))
+    check('prohlídka: projde všechny kroky (Gantt, Časová osa, Kalendář, AI, Sdílení…)', all(k in seen for k in ['Gantt', 'Časová osa', 'Kalendář', 'AI s vlastním klíčem', 'Sdílení', 'Všechny mapy']), seen)
+    pg.screenshot(path=f'{OUT}/p11_tour_last.png')
+    pg.click('#tourNext'); pg.wait_for_timeout(400)
+    check('prohlídka: Hotovo ukončí a vrátí mapu', pg.locator('#tour').is_hidden() and pg.locator('#vw').is_hidden())
+    pg.click('#bHelp'); pg.click('#bTour'); pg.wait_for_timeout(700); pg.click('#tourNext'); pg.wait_for_timeout(400)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    check('prohlídka: znovu z Nápovědy, Esc ji přeskočí', pg.locator('#tour').is_hidden())
+    pg.click('#bAcct'); pg.click('#amTheme'); pg.wait_for_timeout(200)
+    t1 = pg.evaluate("document.documentElement.dataset.theme||'system'")
+    pg.click('#amTheme'); pg.wait_for_timeout(200)
+    t2 = pg.evaluate("document.documentElement.dataset.theme||'system'")
+    pg.reload(); pg.wait_for_timeout(900)
+    check('vzhled: přepínání světlý → tmavý, pamatuje si ho i po obnovení', t1 == 'light' and t2 == 'dark' and pg.evaluate("document.documentElement.dataset.theme") == 'dark', (t1, t2))
+    pg.screenshot(path=f'{OUT}/p11_dark_home.png')
+    pg.click('#bAcct'); pg.click('#amAcc'); pg.wait_for_timeout(200); pg.check('[name=acTheme][value=system]'); pg.wait_for_timeout(200)
+    check('vzhled: Můj účet → podle systému', pg.evaluate("!document.documentElement.dataset.theme"))
+    check('žádné JS chyby (prohlídka, vzhled)', not errs, errs)
+    ctx.close()
+    # ---- dvoufázové ověření ----
+    ctx, pg, errs = page_with(b, logged=True)
+    pg.click('#bAcct'); pg.click('#amAcc'); pg.wait_for_timeout(300)
+    check('2FA: v Můj účet vypnuto s vysvětlením', 'Vypnuto' in pg.inner_text('#ac2State') and 'Authenticator' in pg.inner_text('#ac2Info'))
+    pg.click('#ac2On'); pg.wait_for_timeout(300)
+    check('2FA: QR kód a klíč pro aplikaci', pg.locator('#ac2Enroll').is_visible() and pg.inner_text('#ac2Secret') == 'JBSWY3DPEHPK3PXP' and pg.get_attribute('#ac2Qr', 'src').startswith('data:image/svg'))
+    pg.fill('#ac2Code', '000000'); pg.click('#ac2Form button[type=submit]'); pg.wait_for_timeout(300)
+    bad = pg.inner_text('#ac2St')
+    pg.fill('#ac2Code', '123456'); pg.click('#ac2Form button[type=submit]'); pg.wait_for_timeout(400)
+    check('2FA: špatný kód odmítnut, správný zapne', 'nesouhlasí' in bad and 'Zapnuto' in pg.inner_text('#ac2State') and pg.locator('#ac2Off').is_visible())
+    pg.evaluate("(()=>{window.__S.mfa.aal='aal1';localStorage.setItem('__mock',JSON.stringify(window.__S))})()"); pg.wait_for_timeout(500)
+    pg.reload(); pg.wait_for_load_state('load'); pg.wait_for_timeout(1000)
+    try: pg.wait_for_selector('#fMfa', state='visible', timeout=5000)
+    except Exception: pass
+    check('2FA: po přihlášení chce kód, aplikace se nespustí', pg.locator('#fMfa').is_visible() and pg.locator('#home').is_hidden() and 'Dvoufázové' in pg.inner_text('#aSub'))
+    pg.fill('#aCode', '111111'); pg.click('#fMfa button[type=submit]'); pg.wait_for_timeout(300)
+    check('2FA: špatný kód při přihlášení', 'nesouhlasí' in pg.inner_text('#aMsg') and pg.locator('#fMfa').is_visible())
+    pg.fill('#aCode', '123456'); pg.click('#fMfa button[type=submit]'); pg.wait_for_timeout(900)
+    check('2FA: správný kód pustí do aplikace', pg.locator('#auth').is_hidden() and pg.locator('#home').is_visible())
+    pg.click('#bAcct'); pg.click('#amAcc'); pg.wait_for_timeout(300); pg.click('#ac2Disable'); pg.click('#ac2Disable'); pg.wait_for_timeout(300)
+    check('2FA: vypnutí (s potvrzením)', 'Vypnuto' in pg.inner_text('#ac2State'))
+    check('žádné JS chyby (2FA)', not errs, errs)
+    ctx.close()
+    # ---- zamčené mapy ----
+    ctx, pg, errs = page_with(b, logged=True)
+    pg.click('.tile[data-o]'); pg.wait_for_timeout(700)
+    mid = pg.evaluate("__mm.M.id")
+    nid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='Připravit podklady').id")
+    pg.evaluate(f"__mm.sel='{nid}'"); pg.evaluate("toggleProps(true)"); pg.wait_for_timeout(200)
+    pg.set_input_files('#pUp', files=[{'name': 'tajne.txt', 'mimeType': 'text/plain', 'buffer': b'PRISNE TAJNY OBSAH'}]); pg.wait_for_timeout(600)
+    tab(pg, 'Domů'); rb(pg, 'Zámek', 'Domů'); pg.wait_for_timeout(200)
+    check('zámek: dialog s varováním o ztrátě dat, sdílení a AI', pg.locator('#lockSheet').is_visible() and 'nenávratně ztracená' in pg.inner_text('#lkOn') and 'nejde sdílet' in pg.inner_text('#lkOn') and 'kdykoli zrušit' in pg.inner_text('#lkOn'))
+    pg.fill('#lkPw', 'kratke'); pg.fill('#lkPw2', 'kratke'); pg.click('#lkDo')
+    e1 = pg.inner_text('#lkSt')
+    pg.fill('#lkPw', 'dlouheheslo123'); pg.fill('#lkPw2', 'dlouheheslo123'); pg.click('#lkDo')
+    e2 = pg.inner_text('#lkSt')
+    check('zámek: kontrola délky hesla a potvrzení rizika', 'aspoň 10' in e1 and 'Potvrď' in e2)
+    pg.check('#lkAck'); pg.click('#lkDo'); pg.wait_for_timeout(4000)
+    stored = pg.evaluate(f"JSON.stringify(JSON.parse(localStorage.getItem('__mock')).maps['{mid}'])")
+    check('zámek: uloženo jen jako šifra (žádný text témat)', '"enc"' in stored and 'Připravit podklady' not in stored and 'Stěhovací den' not in stored and '"nodes"' not in stored)
+    f = pg.evaluate(f"__mm.M.nodes['{nid}'].files[0]")
+    blob_txt = pg.evaluate(f"(async()=>{{const p=__mm.M.nodes['{nid}'].files[0].path;return atob(window.__S.blobs[p])}})()")
+    check('zámek: příloha přešifrovaná (.enc, bez původního obsahu)', f.get('enc') and f['path'].endswith('.enc') and 'TAJNY' not in blob_txt)
+    check('zámek: tlačítko Zámek zapnuté, mapa dál otevřená', pg.locator('#lockSheet').is_hidden() and 'Připravit podklady' in pg.evaluate("document.getElementById('nodes').textContent"))
+    pg.evaluate(f"__mm.sel='{nid}'"); pg.evaluate("toggleProps(true)"); pg.wait_for_timeout(200)
+    with ctx.expect_page() as np:
+        pg.click('#pFiles a')
+    newp = np.value; newp.wait_for_timeout(800)
+    check('zámek: zašifrovaná příloha se otevře dešifrovaná', 'PRISNE TAJNY OBSAH' in (newp.evaluate("document.body?document.body.innerText:''") or ''))
+    newp.close()
+    pg.click('#bShare'); pg.wait_for_timeout(300)
+    check('zámek: sdílení zablokované s vysvětlením', pg.locator('#shareSheet').is_hidden() and 'Zamčenou mapu nejde sdílet' in pg.inner_text('#msg'))
+    r = pg.evaluate("(async()=>{const x=await __mm.ask('test');return [x, document.getElementById('msg').textContent]})()")
+    check('zámek: AI zablokovaná s vysvětlením', r[0] is None and 'AI u zamčené mapy nejde' in r[1], r)
+    pg.wait_for_timeout(600); pg.reload(); pg.wait_for_timeout(1200)
+    if pg.locator('#unlockSheet').is_visible(): pg.click('#ulCancel'); pg.wait_for_timeout(400)
+    if pg.locator('#home').is_hidden(): pg.click('#bHome'); pg.wait_for_timeout(400)
+    check('zámek: dlaždice s označením zamčené mapy', '🔒 Zamčená heslem' in pg.inner_text('#home'))
+    pg.click(f'.tile[data-o="{mid}"]'); pg.wait_for_timeout(500)
+    check('zámek: otevření chce heslo', pg.locator('#unlockSheet').is_visible())
+    pg.fill('#ulPw', 'spatneheslo1'); pg.click('#ulGo'); pg.wait_for_timeout(2500)
+    check('zámek: špatné heslo odmítnuto', 'Nesprávné heslo' in pg.inner_text('#ulSt') and pg.locator('#unlockSheet').is_visible())
+    pg.fill('#ulPw', 'dlouheheslo123'); pg.click('#ulGo'); pg.wait_for_timeout(2500)
+    check('zámek: správné heslo mapu otevře', pg.locator('#unlockSheet').is_hidden() and 'Připravit podklady' in pg.evaluate("document.getElementById('nodes').textContent"))
+    tab(pg, 'Domů'); rb(pg, 'Zámek', 'Domů'); pg.wait_for_timeout(200)
+    pg.fill('#lkNew', 'noveheslo4567'); pg.fill('#lkNew2', 'noveheslo4567'); pg.click('#lkChange'); pg.wait_for_timeout(2500)
+    check('zámek: změna hesla', 'změněné' in pg.inner_text('#lkSt'))
+    pg.click('#lockSheet [data-close]'); pg.wait_for_timeout(600); pg.reload(); pg.wait_for_timeout(1200)
+    if not pg.locator('#unlockSheet').is_visible():
+        if pg.locator('#home').is_hidden(): pg.click('#bHome'); pg.wait_for_timeout(400)
+        pg.click(f'.tile[data-o="{mid}"]'); pg.wait_for_timeout(400)
+    pg.fill('#ulPw', 'dlouheheslo123'); pg.click('#ulGo'); pg.wait_for_timeout(2500)
+    old_ok = pg.locator('#unlockSheet').is_hidden()
+    pg.fill('#ulPw', 'noveheslo4567'); pg.click('#ulGo'); pg.wait_for_timeout(2500)
+    check('zámek: staré heslo neplatí, nové ano', not old_ok and pg.locator('#unlockSheet').is_hidden())
+    tab(pg, 'Domů'); rb(pg, 'Zámek', 'Domů'); pg.wait_for_timeout(200)
+    pg.click('#lkRemove'); pg.click('#lkRemove'); pg.wait_for_timeout(4000)
+    stored = pg.evaluate(f"JSON.stringify(JSON.parse(localStorage.getItem('__mock')).maps['{mid}'])")
+    f = pg.evaluate(f"__mm.M.nodes['{nid}'].files[0]")
+    blob_txt = pg.evaluate(f"(async()=>{{const p=__mm.M.nodes['{nid}'].files[0].path;return atob(window.__S.blobs[p])}})()")
+    check('zámek zrušen: mapa i příloha zase otevřené', '"enc"' not in stored and 'Připravit podklady' in stored and not f.get('enc') and blob_txt == 'PRISNE TAJNY OBSAH')
+    pg.click('#bShare'); pg.wait_for_timeout(300)
+    check('zámek zrušen: sdílení zase funguje', pg.locator('#shareSheet').is_visible())
+    pg.screenshot(path=f'{OUT}/p10_unlocked.png')
+    check('žádné JS chyby (zamčené mapy)', not errs, errs)
+    ctx.close()
     ctx, pg, errs = page_with(b, logged=True, viewport={'width': 390, 'height': 844}, mobile=True)
     check('mobil: úvodní stránka, dlaždice na šířku', pg.locator('#home').is_visible() and pg.evaluate("document.querySelector('.tile').getBoundingClientRect().right<=390"))
     pg.screenshot(path=f'{OUT}/p7a_mobile_home.png')

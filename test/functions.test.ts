@@ -16,7 +16,7 @@ function mkDeps() {
   const d: Deps & any = {
     env: { KEY_ENCRYPTION_SECRET: SECRET, APP_ORIGIN: 'https://mapa.example.cz', APP_URL: 'https://mapa.example.cz' },
     fetch: async (url: string, init: any) => { calls.push({ url, init }); const r = reply(url, init); return new Response(typeof r.body === 'string' ? r.body : JSON.stringify(r.body), { status: r.status }); },
-    getUser: async (jwt: string) => jwt === 'jwtA' ? { id: A } : jwt === 'jwtB' ? { id: B } : null,
+    getUser: async (jwt: string) => jwt === 'jwtA' ? { id: A } : jwt === 'jwtB' ? { id: B } : jwt === 'jwtM1' ? { id: A, mfa: true, aal: 'aal1' } : jwt === 'jwtM2' ? { id: A, mfa: true, aal: 'aal2' } : null,
     getProfile: async (uid: string) => profiles[uid] || null,
     getKey: async (uid: string, p: string) => keys.get(uid + p) || null,
     upsertKey: async (row: KeyRow) => { keys.set(row.user_id + row.purpose, row); },
@@ -28,6 +28,7 @@ function mkDeps() {
     invites: [] as string[], inviteUser: async (e: string) => { d.invites.push(e); },
     setDisabled: async (uid: string, v: boolean) => { profiles[uid].disabled = v; },
     setRole: async (uid: string, r: string) => { profiles[uid].role = r; },
+    resetMfa: async (uid: string) => { calls.push('mfa:' + uid); return 1; },
   };
   return { d, keys, usage, calls, files, profiles, setReply: (f: typeof reply) => { reply = f; } };
 }
@@ -42,6 +43,7 @@ await t('tajemství: base64 i dlouhé heslo, krátké odmítnuto', async () => {
   const e = await encryptKey(k1, 'tajny-klic', A); await assert.rejects(decryptKey(k2, e.cipher, e.iv, A));
 });
 await t('bez přihlášení 401', async () => { const { d } = mkDeps(); assert.equal((await handleSaveKey(req(null, {}), d)).status, 401); });
+await t('2FA: bez ověření kódu 401, po ověření (aal2) projde', async () => { const { d } = mkDeps(); assert.equal((await handleAiComplete(req('jwtM1', { prompt: 'x' }), d)).status, 401); assert.notEqual((await handleAiComplete(req('jwtM2', { prompt: 'x' }), d)).status, 401); });
 await t('neplatný token 401', async () => { const { d } = mkDeps(); assert.equal((await handleAiComplete(req('bad', { prompt: 'x' }), d)).status, 401); });
 await t('CORS jen pro povolenou doménu', async () => {
   const { d } = mkDeps(); const r = await handleSaveKey(new Request('https://x', { method: 'OPTIONS', headers: { origin: 'https://evil.com' } }), d);
@@ -169,6 +171,7 @@ await t('přepis: ne-audio soubor odmítnut', async () => {
   assert.equal((await handleTranscribe(req('jwtB', { path: `${B}/m/x.pdf`, mime: 'text/html' }), d)).status, 400);
 });
 
+await t('admin: zrušení 2FA jinému uživateli, sobě ne', async () => { const { d, calls } = mkDeps(); assert.equal((await handleAdmin(req('jwtA', { action: 'mfa-reset', id: B }), d)).status, 200); assert.ok(calls.includes('mfa:' + B)); assert.equal((await handleAdmin(req('jwtA', { action: 'mfa-reset', id: A }), d)).status, 400); assert.equal((await handleAdmin(req('jwtB', { action: 'mfa-reset', id: A }), d)).status, 403); });
 await t('admin: člen nemá přístup', async () => { const { d } = mkDeps(); assert.equal((await handleAdmin(req('jwtB', { action: 'list' }), d)).status, 403); });
 await t('admin: pozvánka a blokace', async () => {
   const { d, profiles } = mkDeps();

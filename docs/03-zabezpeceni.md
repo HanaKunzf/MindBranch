@@ -2,7 +2,7 @@
 
 Tento dokument popisuje, jak MindBranch chrání data, účty a API klíče uživatelů, jaká rizika řeší, co je odpovědnost správce a kde jsou hranice zabezpečení.
 
-Stav k 3. 12. 2026 (aplikace v1.8.1), poslední migrace databáze `20261203060000_map_links`.
+Stav k 5. 12. 2026 (aplikace v1.10.0), poslední migrace databáze `20261205100000_mfa_locked_maps`.
 
 ---
 
@@ -19,6 +19,9 @@ Stav k 3. 12. 2026 (aplikace v1.8.1), poslední migrace databáze `2026120306000
 | Data v klidu | Databáze a úložiště Supabase jsou šifrované na úrovni disku (AES-256). API klíče jsou navíc šifrované aplikací. |
 | Prohlížeč | Přísná Content-Security-Policy, zákaz vložení do cizích stránek, žádné skripty třetích stran kromě pevně daných knihoven. |
 | Zablokovaný uživatel | Nepřihlásí se a ani s platnou relací nevidí svá data, nepoužije AI ani soubory. |
+| Dvoufázové ověření | Volitelné TOTP (kód z aplikace). U účtu se zapnutým 2FA vyžaduje úroveň relace `aal2` i databáze (RLS) a serverové funkce – samotné heslo nestačí. |
+| Zamčené mapy | Volitelné šifrování konkrétní mapy heslem přímo v prohlížeči (end-to-end). Obsah ani přílohy nepřečte bez hesla nikdo včetně správkyně a provozovatele serveru. Zapomenuté heslo = ztracená data. |
+| Přístup provozovatele | Nezamčená data jsou na serveru šifrovaná na úrovni disku, ale správkyně projektu (a kdokoli s přístupem k jejímu účtu Supabase) je technicky může číst. Pravidlo: obsah se nečte bez žádosti uživatele; účty Supabase, Netlify a GitHub chrání 2FA. |
 
 Všechny body v sekcích 3–7 jsou pokryté automatickými testy (viz kapitola 10).
 
@@ -85,6 +88,9 @@ Veřejná registrace je vypnutá (`enable_signup = false` a stejné nastavení v
 - Hesla ukládá Supabase Auth (GoTrue) jako bcrypt hash. Aplikace heslo nikdy nevidí ani neukládá.
 - Relace je JWT s krátkou platností, automaticky obnovovaná. Uložená je v prohlížeči (localStorage) a při odhlášení se smaže.
 - Supabase Auth má vestavěné omezení počtu pokusů o přihlášení a odeslání e-mailů.
+- **Dvoufázové ověření (TOTP):** uživatel si ho zapne v Můj účet (Supabase Auth MFA – `enroll`, `challengeAndVerify`). Po přihlášení heslem / Googlem / odkazem má relace úroveň `aal1`; aplikace si vyžádá kód a po ověření má relace `aal2`.
+  - **Vynucení na serveru:** funkce `public.mfa_ok()` vrací `false`, má-li uživatel ověřený faktor a JWT nemá `aal = aal2`. Je součástí `is_active()` a `map_role()`, takže bez kódu RLS nevydá mapy, soubory, sdílené mapy ani Realtime kanál. Serverové funkce `api` a `public/admin-requests` odmítnou JWT bez `aal2` (401).
+  - **Ztracený telefon:** správce v *Uživatelé a pozvánky* použije *Zrušit 2FA* (`admin-users` → `mfa-reset`, smaže faktory přes Admin API). Jen na žádost uživatele; vlastní 2FA si správce takto zrušit nemůže.
 
 ### 3.3 Role
 
@@ -93,7 +99,9 @@ Veřejná registrace je vypnutá (`enable_signup = false` a stejné nastavení v
 | `member` | Pracovat se svými mapami, přílohami a nastavením AI, sdílet své mapy a pracovat na mapách, které mu jiní nasdíleli. |
 | `admin` | Navíc zvát uživatele, blokovat a odblokovat je a měnit roli jiných uživatelů. Sám sebe zablokovat ani degradovat nemůže. |
 
-**Správce nevidí obsah map ani soubory jiných uživatelů** (pokud mu je sami nenasdílí). RLS nemá žádnou výjimku pro správce. Funkce `admin-users` vrací jen e-mail, roli, stav a datum posledního přihlášení.
+**Správce v aplikaci nevidí obsah map ani soubory jiných uživatelů** (pokud mu je sami nenasdílí). RLS nemá žádnou výjimku pro správce. Funkce `admin-users` vrací jen e-mail, roli, stav, datum posledního přihlášení a zda má uživatel 2FA.
+
+**Hranice:** vlastník projektu Supabase (dashboard, SQL editor, service role) a nástroje, kterým k projektu dá přístup (např. AI asistent přes konektor), mohou nezamčená data číst přímo v databázi. Proti tomu chrání jen organizační pravidla (čtení jen na žádost uživatele, 2FA na účtech Supabase/Netlify/GitHub, odpojení konektorů mimo vývoj) a technicky **zamčené mapy** (kapitola 6b).
 
 ### 3.4 Blokace
 
@@ -107,7 +115,7 @@ Data zůstávají uložená a po odblokování jsou zpět. Úplné smazání ú�
 
 ### 3.5 Doporučení navíc
 
-- **Vícefaktorové ověření (MFA):** Supabase podporuje TOTP (aplikace typu Google Authenticator). V této verzi ho aplikace v rozhraní nenabízí. Je to doporučený další krok, hlavně pro účty správců.
+- **Dvoufázové ověření** zapni hlavně u účtů správců – v aplikaci (Můj účet) i na účtech Supabase, Netlify, GitHub, Google a Resend.
 - Pokud to tvůj tarif Supabase umožňuje, zapni ochranu proti uniklým heslům (kontrola proti databázi HaveIBeenPwned).
 - V e-mailových šablonách Supabase nastav češtinu a vlastní odesílací SMTP (viz dokument o nasazení).
 
@@ -178,6 +186,25 @@ Kdo má zároveň přístup k databázi **i** k tajnému klíči serverových fu
 
 ---
 
+## 6b. Zamčené mapy (šifrování v prohlížeči)
+
+| Prvek | Řešení |
+|---|---|
+| Klíč z hesla (KEK) | PBKDF2-SHA256, 600 000 iterací, náhodná sůl 16 B; heslo min. 10 znaků; klíč nejde vyexportovat |
+| Datový klíč (DEK) | náhodný AES-256-GCM, zabalený KEK (`wrapKey`) – změna hesla jen přebalí DEK, data se nepřešifrovávají |
+| Obsah mapy | `{root, nodes}` → JSON → AES-256-GCM (12B IV, AAD `mindbranch-map-v1`); v DB `maps.data = {enc:{v, kdf, iter, salt, wiv, wk, iv, ct}}` |
+| Přílohy | každý soubor šifrovaný týmž DEK (`[IV][šifra]`, přípona `.enc`, typ `application/octet-stream`); otevření = stažení → dešifrování v prohlížeči → `blob:` URL |
+| Paměť | DEK jen v paměti stránky (`LOCKS`), po obnovení / zavření / odhlášení je pryč |
+| Server | nikdy nevidí heslo ani klíč; ukládá jen šifru. Pojistky v DB: zamčenou mapu nejde sdílet ani k ní vytvořit odkaz (triggery `map_shares_no_locked`, `map_links_no_locked`), sdílenou mapu nejde zamknout (`maps_lock_guard`), `public_map()` zamčenou mapu nevydá |
+| AI | u zamčené mapy blokovaná ve frontendu (obsah by jinak odešel poskytovateli AI) |
+
+**Hranice a rizika:**
+- **Zapomenuté heslo nejde obnovit** – data jsou ztracená. Uživatel to musí výslovně potvrdit při zamykání.
+- Název a popis mapy zůstávají nešifrované (dlaždice na úvodní stránce).
+- Útočník s přístupem k databázi může zkoušet hesla offline; proti tomu PBKDF2 s 600 000 iteracemi a minimální délka hesla. Silné heslo je na uživateli.
+- Šifrování probíhá v kódu stránky. Kdo by ovládl hosting (Netlify účet) nebo repozitář, mohl by podvrhnout kód, který heslo odešle. Ochrana: 2FA na GitHubu a Netlify, přehled změn v PR.
+- Metadata (počet a velikost souborů, časy změn, vlastník) zůstávají viditelná.
+
 ## 7. Serverové funkce (Edge Functions)
 
 Jsou dvě funkce. **`api`** – operace `save-ai-key`, `ai-complete`, `transcribe`, `admin-users`:
@@ -235,9 +262,9 @@ Toto je technický podklad, ne právní rada. Pro ostrý provoz s cizími uživa
 
 | Sada | Co ověřuje | Výsledek |
 |---|---|---|
-| `test/rls.test.mjs` | Pravidla RLS na skutečném Postgresu (PGlite): izolace map, souborů, klíčů, profilů, zákaz povýšení role, blokace, anonymní přístup, sdílení (vlastník / editor / čtenář), veřejný odkaz, žádosti o pozvánku | 46/46 |
-| `test/functions.test.ts` | Serverové funkce s falešným poskytovatelem: šifrování, vazba šifry na uživatele, nezveřejnění klíče v chybách, SSRF, limity, přístup k cizím souborům, práva správce, žádosti o pozvánku a jejich schvalování | 35/35 |
-| `test/e2e_prod.py` | Aplikace v prohlížeči se simulovaným backendem: přihlášení, pozvánka, ukládání, přílohy, štítky, značky, výběr více, zobrazení včetně Ganttu a časové osy, nastavení klíčů, správa uživatelů, nahrávky s odhadem, záloha a obnova, importy, mobil | 153/153 |
+| `test/rls.test.mjs` | Pravidla RLS na skutečném Postgresu (PGlite): izolace map, souborů, klíčů, profilů, zákaz povýšení role, blokace, anonymní přístup, sdílení (vlastník / editor / čtenář), veřejný odkaz, žádosti o pozvánku, vynucení 2FA (`aal2`), pojistky zamčených map | 55/55 |
+| `test/functions.test.ts` | Serverové funkce s falešným poskytovatelem: šifrování, vazba šifry na uživatele, nezveřejnění klíče v chybách, SSRF, limity, přístup k cizím souborům, práva správce, žádosti o pozvánku a jejich schvalování, 2FA a zrušení 2FA správcem | 37/37 |
+| `test/e2e_prod.py` | Aplikace v prohlížeči se simulovaným backendem: přihlášení, pozvánka, ukládání, přílohy, štítky, značky, výběr více, zobrazení včetně Ganttu a časové osy, nastavení klíčů, správa uživatelů, nahrávky s odhadem, záloha a obnova, importy, mobil, 2FA, zamčené mapy (v DB jen šifra, šifrované přílohy, blokace AI a sdílení) | 191/191 |
 
 Spuštění popisuje [dev/06-testy-nasazeni-provoz.md](dev/06-testy-nasazeni-provoz.md).
 
@@ -264,7 +291,9 @@ Spuštění popisuje [dev/06-testy-nasazeni-provoz.md](dev/06-testy-nasazeni-pro
 - [ ] Vlastní SMTP pro e-maily (pozvánky, obnova hesla).
 - [ ] Na hostingu jsou aktivní hlavičky z `web/_headers` nebo `web/.htaccess` (vygenerované s adresou tvého projektu).
 - [ ] Projekt Supabase je v regionu EU.
-- [ ] Účet správce má silné heslo (ideálně správce hesel).
+- [ ] Účet správce má silné heslo (ideálně správce hesel) a zapnuté dvoufázové ověření v aplikaci.
+- [ ] 2FA je zapnuté i na účtech Supabase, Netlify, GitHub, Google a Resend (slib v zásadách ochrany soukromí).
+- [ ] V Supabase Auth je povolené MFA (TOTP) – Authentication → Multi-Factor.
 - [ ] Uživatelům předáno doporučení: samostatný API klíč a limit útraty.
 - [ ] Funkce `public` je nasazená s `--no-verify-jwt` a má `RESEND_API_KEY` (jinak se žádosti jen ukládají).
 - [ ] Bezpečnostní poradce Supabase (Advisors → Security) nehlásí nic kromě záměrně veřejných funkcí (`public_map`) a funkcí volaných přihlášenými.

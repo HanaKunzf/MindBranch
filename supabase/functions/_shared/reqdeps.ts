@@ -1,6 +1,7 @@
 // Napojení žádostí o pozvánku na Supabase (funkce „public“).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import type { ReqDeps } from './requests.ts';
+import { hasMfa, jwtAal } from './mfa.ts';
 
 const env: Record<string, string | undefined> = {
   SUPABASE_URL: Deno.env.get('SUPABASE_URL'),
@@ -51,6 +52,7 @@ export const reqDeps: ReqDeps = {
   async adminFromJwt(jwt) {
     const { data, error } = await admin.auth.getUser(jwt);
     if (error || !data?.user) return null;
+    if (hasMfa(data.user) && jwtAal(jwt) !== 'aal2') return null;
     const { data: p } = await admin.from('profiles').select('role, disabled').eq('id', data.user.id).maybeSingle();
     return p && p.role === 'admin' && !p.disabled ? data.user.id : null;
   },

@@ -39,7 +39,7 @@ private.app_config, vault.secrets (konfigurace serveru)
 | `description` | text ≤ 500 | dlaždice na úvodní stránce |
 | `icon` | text `^[a-z]{1,20}$` | klíč z `MICONS` |
 | `layout` | `map` / `right` / `org` | |
-| `data` | jsonb < 3 MB | `{root, nodes}` – viz [frontend 3.4](03-frontend.md#34-datový-model-mapy) |
+| `data` | jsonb < 3 MB | `{root, nodes}` – viz [frontend 3.4](03-frontend.md#34-datový-model-mapy); **zamčená mapa** `{enc:{v, kdf, iter, salt, wiv, wk, iv, ct}}` (šifra z prohlížeče, server ji neumí číst) |
 | `created_at`, `updated_at` | timestamptz | `updated_at` nastavuje trigger `maps_touch` |
 
 Index `maps_owner_updated (owner_id, updated_at desc)`.
@@ -71,10 +71,11 @@ Všechny `security definer` funkce mají `set search_path` a odebraná práva `p
 
 | Funkce | Kdo smí volat | Účel |
 |---|---|---|
-| `is_active()` → bool | authenticated | přihlášený a nezablokovaný (používá se v RLS) |
+| `mfa_ok()` → bool | authenticated | `true`, pokud uživatel nemá ověřený TOTP faktor, nebo má JWT `aal = aal2` |
+| `is_active()` → bool | authenticated | přihlášený, nezablokovaný a `mfa_ok()` (používá se v RLS) |
 | `get_my_ai_settings()` → table | authenticated | metadata vlastních klíčů AI (bez šifry) |
 | `get_server_config()` → json | **service_role** | `kek`, `app_origin`, `app_url` pro funkce |
-| `map_role(uuid)` → text | authenticated | `owner` / `editor` / `viewer` / null (null i pro zablokovaného) |
+| `map_role(uuid)` → text | authenticated | `owner` / `editor` / `viewer` / null (null i pro zablokovaného a pro relaci bez `aal2` u účtu s 2FA) |
 | `map_role_txt(text)` → text | authenticated | totéž pro text (cesty ve Storage, názvy kanálů) bez chyby při neplatném UUID |
 | `apply_map_patch(map, upserts jsonb, deletes text[], meta jsonb)` → timestamptz | authenticated | sloučí uzly do `data.nodes` (owner/editor), max. 2 MB, `meta.title`, `meta.layout` |
 | `list_map_shares(uuid)` → table(user_id, email, role) | authenticated | vlastník + sdílení; vidí každý s přístupem |
@@ -84,7 +85,7 @@ Všechny `security definer` funkce mají `set search_path` a odebraná práva `p
 | `create_map_link(uuid)` → token | authenticated (vlastník) | vytvoří nebo vymění veřejný odkaz (2× `gen_random_uuid` → 64 hex) |
 | `get_map_link(uuid)` → table(token, created_at) | authenticated (vlastník) | |
 | `delete_map_link(uuid)` | authenticated (vlastník) | |
-| `public_map(token)` → jsonb | **anon**, authenticated | `{title, layout, updated_at, data:{root, nodes}}` podle tokenu; neplatný formát nebo zablokovaný vlastník = null |
+| `public_map(token)` → jsonb | **anon**, authenticated | `{title, layout, updated_at, data:{root, nodes}}` podle tokenu; neplatný formát, zablokovaný vlastník nebo zamčená mapa (`data ? 'enc'`) = null |
 | `create_sample_map(uuid)` → uuid | **jen DB** (trigger, migrace) | vytvoří ukázkovou mapu ze šablony `private.mb_sample_template()` (termíny relativně k dnešku) a nastaví `prefs.sampleSeeded` |
 | `handle_new_user()` | trigger | vytvoří profil po vzniku uživatele |
 | `enforce_invite_only()` | trigger | odmítne uživatele bez `invited_at` |
@@ -100,6 +101,8 @@ Všechny `security definer` funkce mají `set search_path` a odebraná práva `p
 | `on_auth_user_email_changed` | `auth.users` | after update of email | `sync_profile_email` |
 | `maps_touch` | `maps` | before update | `touch_updated_at` |
 | `profiles_sample_map` | `profiles` | after insert | `private.mb_profile_sample` → `create_sample_map` (chyba nezablokuje vznik účtu) |
+| `maps_lock_guard` | `maps` | before insert or update of data | `private.mb_lock_guard` – zamčenou (`data ? 'enc'`) mapu se sdílením nebo odkazem odmítne |
+| `map_shares_no_locked`, `map_links_no_locked` | `map_shares`, `map_links` | before insert or update | `private.mb_no_locked_share` – zamčenou mapu nejde sdílet ani k ní vytvořit odkaz |
 
 ## 4.5 RLS politiky
 
@@ -132,6 +135,7 @@ Bucket `attachments`: soukromý, limit 52 428 800 B (50 MB).
 | `20261203040000_invite_requests_existing.sql` | stav `existing` (log upozornění existujícím účtům) |
 | `20261203050000_map_shares.sql` | sdílení, `map_role`, `apply_map_patch`, funkce sdílení, RLS pro sdílené mapy a přílohy, Realtime politiky |
 | `20261203060000_map_links.sql` | veřejné odkazy a `public_map` |
+| `20261205100000_mfa_locked_maps.sql` | `mfa_ok()`, 2FA v `is_active()` a `map_role()`, pojistky zamčených map (triggery, `public_map`) |
 | `20261205090000_sample_map.sql` | ukázková mapa pro nové i existující účty (**generovaná** `node tools/sample-sql.mjs` ze `SAMPLE_TREE` v `index.html`) |
 
 Aplikace: `npx supabase db push` (lokální propojený projekt) nebo SQL editor / MCP `apply_migration`. Seznam aplikovaných migrací: `npx supabase migration list`.

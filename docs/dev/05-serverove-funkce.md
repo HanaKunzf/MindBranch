@@ -26,6 +26,7 @@ URL: `https://<ref>.supabase.co/functions/v1/api/<route>` a `…/functions/v1/pu
 - CORS: `Access-Control-Allow-Origin` jen pro originy z `APP_ORIGIN` (čárkou oddělené, `*` jen pro vývoj), `Vary: Origin`, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`.
 - Odpověď vždy JSON. Chyba = `{ "error": "česká hláška" }` + HTTP kód. Neočekávaná výjimka → 500 „Interní chyba serveru.“ bez detailů.
 - Nic z obsahu požadavků ani klíče se neloguje.
+- **2FA:** `getUser` vrací i `mfa` (má ověřený TOTP faktor) a `aal` z JWT (`_shared/mfa.ts`: `hasMfa`, `jwtAal`). Účet s 2FA a relací bez `aal2` dostane 401 „Dokonči dvoufázové ověření…“. Totéž `adminFromJwt` v `public/admin-requests`.
 - Konfigurace: `refreshConfig()` načte nejvýš 1× za minutu `get_server_config()` (Vault klíč, `app_origin`, `app_url`); **proměnné prostředí mají přednost**.
 
 ## 5.2 Funkce `api` (přihlášení uživatelé)
@@ -58,6 +59,7 @@ Vstup `{path, duration?, mime?}`. `path` musí začínat `<uid>/` a nesmí obsah
 | `invite` | `email` | `inviteUserByEmail(email, APP_URL)` |
 | `disable` / `enable` | `id` | `profiles.disabled` + Auth ban 876 000 h; sama sebe ne |
 | `role` | `id`, `role` | `admin` / `member`; sama sebe ne |
+| `mfa-reset` | `id` | smaže všechny MFA faktory uživatele (Admin API `mfa.listFactors` + `deleteFactor`); sama sebe ne. `list` vrací u uživatele i `mfa` |
 
 ## 5.3 Funkce `public` (bez JWT brány)
 

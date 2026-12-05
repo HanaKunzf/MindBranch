@@ -2,7 +2,7 @@
 import { importSecret, encryptKey, decryptKey } from './crypto.ts';
 import { chat, transcribe, checkBaseUrl, PROVIDERS, TRANSCRIBE_PROVIDERS, ProviderError, type Provider, type Fetch } from './providers.ts';
 
-export interface User { id: string; email?: string }
+export interface User { id: string; email?: string; mfa?: boolean; aal?: string }
 export interface KeyRow { user_id: string; purpose: 'chat' | 'transcribe'; provider: Provider; model: string; base_url: string | null; cipher: string; iv: string; last4: string }
 export interface Profile { id: string; role: 'admin' | 'member'; disabled: boolean }
 export interface Deps {
@@ -20,6 +20,7 @@ export interface Deps {
   inviteUser(email: string, redirectTo?: string): Promise<void>;
   setDisabled(uid: string, disabled: boolean): Promise<void>;
   setRole(uid: string, role: 'admin' | 'member'): Promise<void>;
+  resetMfa(uid: string): Promise<number>;
 }
 
 const RATE_MAX = 30, RATE_WINDOW_MIN = 10, MAX_PROMPT = 30000;
@@ -47,6 +48,7 @@ async function auth(req: Request, d: Deps): Promise<{ user: User; profile: Profi
   if (!m) return json(401, { error: 'Nejste přihlášeni.' }, h);
   const user = await d.getUser(m[1]);
   if (!user) return json(401, { error: 'Přihlášení vypršelo, přihlaste se znovu.' }, h);
+  if (user.mfa && user.aal !== 'aal2') return json(401, { error: 'Dokonči dvoufázové ověření – zadej kód z ověřovací aplikace.' }, h);
   const profile = await d.getProfile(user.id);
   if (!profile || profile.disabled) return json(403, { error: 'Účet není aktivní.' }, h);
   return { user, profile };
@@ -186,6 +188,11 @@ export const handleAdmin = wrap(async (req, d, h) => {
     if (!/^[0-9a-f-]{36}$/.test(id) || id === a.user.id) return json(400, { error: 'Neplatná změna.' }, h);
     await d.setRole(id, role);
     return json(200, { ok: true }, h);
+  }
+  if (b.action === 'mfa-reset') {
+    const id = String(b.id || '');
+    if (!/^[0-9a-f-]{36}$/.test(id) || id === a.user.id) return json(400, { error: 'Neplatná změna.' }, h);
+    return json(200, { ok: true, removed: await d.resetMfa(id) }, h);
   }
   return json(400, { error: 'Neznámá akce.' }, h);
 });

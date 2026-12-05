@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MindBranch – myšlenkové mapy s vlastní AI</title>
-<meta name="description" content="MindBranch je online aplikace na myšlenkové mapy. Mapy se samy přeskupují, ke každému tématu přidáš text, přílohy a termíny a pomůže ti AI s tvým vlastním klíčem.">
+<meta name="description" content="MindBranch je online aplikace na myšlenkové mapy a plánování projektů. Mapy se samy přeskupují, k tématům přidáš text, přílohy a termíny, projekt uvidíš v Ganttu i na časové ose a pomůže ti AI s tvým vlastním klíčem.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,47 +12,110 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
 </head>
-<body>
+<body class="landing">
 <header class="top"><div class="wrap">
   <a class="brand" href="./"><img src="favicon.svg" alt="">MindBranch</a>
-  <a class="btn" href="./?prihlaseni">Přihlásit se</a>
+  <nav class="nav" aria-label="Hlavní navigace"><a href="#funkce">Funkce</a><a href="#zobrazeni">Zobrazení</a><a href="#bezpecnost">Bezpečnost</a><a href="#pozvanka">Pozvánka</a></nav>
+  <div class="tact"><button class="tt" type="button" data-theme-toggle></button><a class="btn" href="./?prihlaseni">Přihlásit se</a></div>
 </div></header>
 
 <main>
-<section class="hero"><div class="wrap">
-  <h1>Myšlenkové mapy, které se <em>samy uspořádají</em>.</h1>
-  <p class="lead">MindBranch je online aplikace na myšlenkové mapy pro plánování projektů, porad a nápadů. Ty píšeš, mapa se sama přeskupuje. A když chceš, pomůže ti AI – s tvým vlastním klíčem.</p>
-  <div class="cta"><a class="btn pri" href="./?prihlaseni">Přihlásit se</a><a class="btn" href="#pozvanka">Požádat o pozvánku</a></div>
-  <small>Přístup je zatím jen na pozvánku.</small>
-</div></section>
+<section class="hero"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+ <div class="wrap hgrid">
+  <div class="htext">
+    <span class="pill">Myšlenkové mapy · projekty · AI</span>
+    <h1>Myšlenkové mapy, které se <em>samy uspořádají</em>.</h1>
+    <p class="lead">Ty píšeš, mapa se sama přeskupuje. Z nápadů uděláš úkoly s termíny, projekt uvidíš v Ganttu a na časové ose a s kolegy na něm pracuješ živě. A když chceš, pomůže ti AI – s tvým vlastním klíčem.</p>
+    <div class="cta"><a class="btn pri" href="./?prihlaseni">Přihlásit se</a><a class="btn" href="#pozvanka">Požádat o pozvánku</a></div>
+    <small>Přístup je zatím jen na pozvánku. Zdarma.</small>
+  </div>
+  <div class="hart" aria-hidden="true">
+    <div class="win"><div class="wbar"><i></i><i></i><i></i><span>Stěhování do nového bytu</span></div>
+      <svg viewBox="0 0 520 330" class="mapsvg">
+        <g class="edges" fill="none" stroke-width="3" stroke-linecap="round">
+          <path d="M260 165 C200 165 190 70 120 70" stroke="#2f6fd0"/><path d="M260 165 C200 165 190 165 110 165" stroke="#1f9bb5"/><path d="M260 165 C200 165 190 260 120 260" stroke="#3aa655"/>
+          <path d="M260 165 C320 165 330 80 400 80" stroke="#8b5cc7"/><path d="M260 165 C320 165 330 250 400 250" stroke="#f08a24"/>
+          <path d="M120 70 C80 70 70 40 40 40" stroke="#2f6fd0" opacity=".6"/><path d="M120 70 C80 70 70 100 40 100" stroke="#2f6fd0" opacity=".6"/>
+          <path d="M400 250 C440 250 450 220 480 220" stroke="#f08a24" opacity=".6"/><path d="M400 250 C440 250 450 285 480 285" stroke="#f08a24" opacity=".6"/>
+        </g>
+        <g class="nodes" font-family="Figtree,system-ui" font-size="13" font-weight="700" text-anchor="middle">
+          <g class="nd" style="--d:.1s"><rect x="200" y="140" width="120" height="50" rx="14" fill="#1d4f91"/><text x="260" y="170" fill="#fff" font-size="14">Stěhování</text></g>
+          <g class="nd" style="--d:.5s"><rect x="72" y="54" width="96" height="32" rx="9" class="nb"/><text x="120" y="75">Výběr bytu</text></g>
+          <g class="nd" style="--d:.6s"><rect x="62" y="149" width="96" height="32" rx="9" class="nb"/><text x="110" y="170">Příprava</text></g>
+          <g class="nd" style="--d:.7s"><rect x="72" y="244" width="96" height="32" rx="9" class="nb"/><text x="120" y="265">Zabydlení</text></g>
+          <g class="nd" style="--d:.8s"><rect x="352" y="64" width="96" height="32" rx="9" class="nb"/><text x="400" y="85">Rozpočet</text></g>
+          <g class="nd" style="--d:.9s"><rect x="342" y="234" width="116" height="32" rx="9" class="nb"/><text x="400" y="255">Stěhovací den</text></g>
+          <g class="nd chip" style="--d:1.2s"><rect x="410" y="122" width="90" height="26" rx="13" fill="#3aa655"/><text x="455" y="139" fill="#fff" font-size="11">✓ Hotovo</text></g>
+          <g class="nd chip" style="--d:1.35s"><rect x="18" y="200" width="84" height="26" rx="13" fill="#d9433b"/><text x="60" y="217" fill="#fff" font-size="11">Priorita 1</text></g>
+          <g class="nd chip" style="--d:1.5s"><rect x="400" y="292" width="100" height="26" rx="13" fill="#2f6fd0"/><text x="450" y="309" fill="#fff" font-size="11">📅 so 8:00</text></g>
+        </g>
+      </svg>
+    </div>
+    <div class="float f1">✦ AI: „Rozděl na kroky“</div>
+    <div class="float f2">🔒 Zamčeno heslem</div>
+  </div>
+ </div>
+</section>
 
-<section class="block"><div class="wrap">
-  <h2>Co umí</h2>
-  <div class="grid">
-    <div class="card"><div class="ic" style="background:#2f6fd0">⌘</div><h3>Rychlé psaní</h3><p>Tab přidá podtéma, Enter téma vedle. Mapa se po každé změně sama rozvrhne a průběžně ukládá.</p></div>
-    <div class="card"><div class="ic" style="background:#1f9bb5">▤</div><h3>Karty s obsahem</h3><p>Ke každému tématu doplňující text, přílohy (Word, PDF, fotky, nahrávky) nebo odkazy na OneDrive a Google Disk.</p></div>
-    <div class="card"><div class="ic" style="background:#3aa655">✓</div><h3>Úkoly a termíny</h3><p>Priority, průběh, zodpovědná osoba a termín. Jedním klikem do Google Kalendáře, Outlooku nebo Apple Kalendáře.</p></div>
-    <div class="card"><div class="ic" style="background:#8b5cc7">◫</div><h3>Víc pohledů</h3><p>Mapa, osnova, kalendář, nástěnka priorit a stavu úkolů i Eisenhowerova matice – nad stejnými daty.</p></div>
-    <div class="card"><div class="ic" style="background:#f08a24">✦</div><h3>AI s vlastním klíčem</h3><p>Claude, ChatGPT, Gemini, Mistral a další. Vygeneruje mapu z tématu, rozpadne úkol na kroky nebo udělá mapu z nahrávky porady – vždy s odhadem ceny předem.</p></div>
-    <div class="card"><div class="ic" style="background:#d9433b">⇄</div><h3>Import a záloha</h3><p>Import z MindManageru, XMindu, FreeMindu a OPML. Celý účet zazálohuješ do jednoho ZIP souboru.</p></div>
+<section class="strip"><div class="wrap"><span>Tab = podtéma</span><span>Gantt a časová osa</span><span>Živé sdílení</span><span>Import z MindManageru</span><span>Zamčené mapy</span><span>Dvoufázové ověření</span><span>Tmavý režim</span></div></section>
+
+<section class="block" id="jak"><div class="wrap">
+  <h2 class="rv">Jak to funguje</h2>
+  <div class="steps3">
+    <div class="st rv"><b>1</b><h3>Piš</h3><p>Tab přidá podtéma, Enter téma vedle. Nebo vlož osnovu z Wordu, Notionu či chatu s AI – mapa vznikne sama.</p></div>
+    <div class="st rv" style="--rd:.1s"><b>2</b><h3>Plánuj</h3><p>Témata se mění v úkoly: priorita, průběh, začátek a konec, kdo zodpovídá. Projekt uvidíš v Ganttu.</p></div>
+    <div class="st rv" style="--rd:.2s"><b>3</b><h3>Spolupracuj</h3><p>Sdílej mapu s kolegy a pracujte na ní současně. Komukoli dalšímu pošli odkaz jen pro náhled.</p></div>
   </div>
 </div></section>
 
-<section class="block"><div class="wrap">
-  <h2>Bezpečnost a soukromí</h2>
+<section class="block" id="funkce"><div class="wrap">
+  <h2 class="rv">Co umí</h2>
   <div class="grid">
-    <div class="card"><h3>Každý jen své</h3><p>Mapy a přílohy vidí jen jejich vlastník. Hlídá to přímo databáze, ne jen aplikace.</p></div>
-    <div class="card"><h3>Klíč v trezoru</h3><p>API klíč k AI se ukládá šifrovaně na serveru a do prohlížeče se už nikdy nevrátí.</p></div>
-    <div class="card"><h3>Bez reklam a sledování</h3><p>Žádná analytika ani reklamní cookies. Data jsou uložená v EU (Frankfurt).</p></div>
+    <div class="card rv"><div class="ic" style="--c:#2f6fd0">⌘</div><h3>Rychlé psaní</h3><p>Mapa se po každé změně sama rozvrhne a průběžně ukládá. Do stran, vpravo nebo jako organigram.</p></div>
+    <div class="card rv" style="--rd:.05s"><div class="ic" style="--c:#1f9bb5">▤</div><h3>Karty s obsahem</h3><p>Ke každému tématu delší text, štítky, přílohy (Word, PDF, fotky, nahrávky) nebo odkazy na OneDrive a Google Disk.</p></div>
+    <div class="card rv" style="--rd:.1s"><div class="ic" style="--c:#3aa655">✓</div><h3>Úkoly a termíny</h3><p>Priority, průběh, začátek a konec, zodpovědná osoba. Termín jedním klikem do Google, Outlooku nebo Apple Kalendáře.</p></div>
+    <div class="card rv"><div class="ic" style="--c:#8b5cc7">▥</div><h3>Gantt a časová osa</h3><p>Projekt v čase: pruhy, milníky a průběh. Termín posuneš přetažením, délku tažením za okraj.</p></div>
+    <div class="card rv" style="--rd:.05s"><div class="ic" style="--c:#f08a24">✦</div><h3>AI s vlastním klíčem</h3><p>Claude, ChatGPT, Gemini, Mistral a další. Mapa z tématu, rozpad úkolu na kroky nebo mapa z nahrávky porady – s odhadem ceny předem.</p></div>
+    <div class="card rv" style="--rd:.1s"><div class="ic" style="--c:#d9433b">⇄</div><h3>Sdílení živě</h3><p>Úpravy nebo jen čtení, vidíš, kdo je online a na čem pracuje. Veřejný odkaz pro náhled i bez účtu.</p></div>
+    <div class="card rv"><div class="ic" style="--c:#1d4f91">⇪</div><h3>Import a záloha</h3><p>Vložený text, MindManager, XMind, FreeMind, OPML i Markdown. Celý účet zazálohuješ do jednoho ZIP souboru.</p></div>
+    <div class="card rv" style="--rd:.05s"><div class="ic" style="--c:#0f8b6f">☾</div><h3>Pohodlí</h3><p>Funguje v prohlížeči na počítači i v telefonu. Světlý, tmavý nebo automatický režim, česká nápověda a prohlídka aplikace.</p></div>
   </div>
-  <p style="margin-top:20px"><a href="soukromi.html">Zásady ochrany osobních údajů</a></p>
+</div></section>
+
+<section class="block" id="zobrazeni"><div class="wrap">
+  <h2 class="rv">Jedna mapa, osm pohledů</h2>
+  <p class="sub rv">Stejná data, jiný úhel. Přepínáš jedním klikem.</p>
+  <div class="views rv">
+    <span>Mapa</span><span>Osnova</span><span>Kalendář</span><span>Gantt</span><span>Časová osa</span><span>Priority</span><span>Stav úkolů</span><span>Matice</span>
+  </div>
+  <div class="gantt rv" aria-hidden="true">
+    <div class="gr"><i>Výběr bytu</i><b style="--l:2%;--w:24%;--c:#2f6fd0;--p:100%"></b></div>
+    <div class="gr"><i>Příprava</i><b style="--l:24%;--w:32%;--c:#1f9bb5;--p:55%"></b></div>
+    <div class="gr"><i>Stěhování</i><b class="ms" style="--l:60%;--c:#d9433b"></b></div>
+    <div class="gr"><i>Zabydlení</i><b style="--l:64%;--w:32%;--c:#3aa655;--p:0%"></b></div>
+    <div class="today" style="--l:.41"></div>
+  </div>
+</div></section>
+
+<section class="block" id="bezpecnost"><div class="wrap">
+  <h2 class="rv">Bezpečnost a soukromí</h2>
+  <div class="grid3">
+    <div class="card rv"><h3>Každý jen své</h3><p>Mapy a přílohy vidí jen vlastník a lidé, se kterými je sdílí. Hlídají to pravidla přímo v databázi, ne jen aplikace.</p></div>
+    <div class="card rv" style="--rd:.05s"><h3>Zamčené mapy</h3><p>Citlivou mapu zamkneš heslem – obsah i přílohy se zašifrují už v prohlížeči. Bez hesla ji nepřečte nikdo, ani správkyně.</p></div>
+    <div class="card rv" style="--rd:.1s"><h3>Dvoufázové ověření</h3><p>K heslu nebo Googlu přidáš kód z aplikace v telefonu. Samotné heslo k mapám nestačí.</p></div>
+    <div class="card rv"><h3>Klíč v trezoru</h3><p>API klíč k AI se ukládá šifrovaně na serveru a do prohlížeče se už nikdy nevrátí.</p></div>
+    <div class="card rv" style="--rd:.05s"><h3>Bez reklam a sledování</h3><p>Žádná analytika ani reklamní cookies. Data jsou uložená v EU (Frankfurt).</p></div>
+    <div class="card rv" style="--rd:.1s"><h3>Upřímně</h3><p>Nezamčené mapy jsou na serveru technicky dostupné správkyni aplikace. Bez tvé žádosti je nečte – a na citlivé věci je tu zámek.</p></div>
+  </div>
+  <p class="rv" style="margin-top:20px"><a href="soukromi.html">Zásady ochrany osobních údajů</a></p>
 </div></section>
 
 <section class="block" id="pozvanka"><div class="wrap">
-  <h2>Požádat o pozvánku</h2>
-  <p class="sub">MindBranch je zatím v uzavřeném provozu. Napiš nám o sobě – jakmile žádost schválíme, přijde ti e-mail s pozvánkou, kde si nastavíš heslo. Potom se můžeš přihlašovat i přes Google se stejným e-mailem.</p>
-  <form class="req" id="reqForm" novalidate>
+  <h2 class="rv">Požádat o pozvánku</h2>
+  <p class="sub rv">MindBranch je zatím v uzavřeném provozu. Napiš nám o sobě – jakmile žádost schválíme, přijde ti e-mail s pozvánkou, kde si nastavíš heslo. Potom se můžeš přihlašovat i přes Google se stejným e-mailem.</p>
+  <form class="req rv" id="reqForm" novalidate>
     <label>Jméno<input name="name" maxlength="100" autocomplete="name" required></label>
     <label>E-mail<input name="email" type="email" maxlength="200" autocomplete="email" required></label>
     <label class="full">K čemu chceš MindBranch používat? <span>(nepovinné)</span><textarea name="note" maxlength="1000" rows="3"></textarea></label>
@@ -70,5 +133,6 @@
 </div></footer>
 <script src="config.js"></script>
 <script src="request.js"></script>
+<script src="site.js"></script>
 </body>
 </html>
