@@ -11,7 +11,7 @@ Pořadí sekcí ve skriptu (vyhledej `/* ---------- název`):
 | Sekce | Obsah |
 |---|---|
 | *(začátek skriptu)* | přesměrování nepřihlášených na `o-aplikaci.html`, pomocné funkce (`$`, `esc`, `uid`, `mid`), ikony `I` a `ic()` |
-| `state` | globální stav (`M`, `sel`, `T`, `view`, `undo/redo`), `newMap`, `addNode`, `sampleMap` (ukázková mapa), barvy větví |
+| `state` | globální stav (`M`, `sel`, `T`, `view`, `undo/redo`), `newMap`, `addNode`, šablona ukázkové mapy `SAMPLE_TREE` + `sampleMap()`, barvy větví |
 | `measure + layout` | měření textu (canvas), styly úrovní `ST`, rozvržení `layout()` – mapa do stran, vpravo, organigram |
 | `render` | vykreslení SVG (`renderStructure`), spojnice, značky, štítky, karty v mapě, animace (`animate`) |
 | `view` | posun a zoom plátna, `fit()`, `ensureVisible()` |
@@ -62,7 +62,7 @@ Pořadí sekcí ve skriptu (vyhledej `/* ---------- název`):
 
 ```
 boot → BE.init() → (bez relace) showAuth → přihlášení → startApp()
-startApp → getProfile → loadAiSettings → listMaps → [nový účet: sampleMap + flush] → showHome
+startApp → getProfile → loadAiSettings → listMaps → [žádná mapa a !prefs.sampleSeeded: sampleMap + flush (záloha – ukázku jinak zakládá server)] → showHome
 dlaždice → openMapById → BE.loadMap → openMap(m) → refresh(true) + fit() [+ startLive při sdílení]
 úprava → commit(fn) → changed() → refresh() + scheduleSave() + scheduleBroadcast()
 ```
@@ -146,7 +146,7 @@ Přetahování v kalendáři a na nástěnkách: `pointerdown` na `.it` → ghos
 - `rangeOf()` přidá okraje podle měřítka a vždy zahrne dnešek; v týdenním a měsíčním měřítku zarovná začátek na pondělí.
 - Měřítko `TSC = {day: 34, week: 14, month: 4}` px na den; hlavička `tlScaleHtml()` (měsíce + dny nebo týdny s ISO číslem týdne), víkendy jako `repeating-linear-gradient`, dnešek `.tlt`.
 - Přetahování (`gDown/gMove/gUp`): myš = celý pruh (`move`) nebo okraj (`s` / `e`); dotyk jen okraje (aby šlo posouvat obsah). Změna se zapíše jedním `commit()` (undo funguje); když se začátek rovná konci, `start` se smaže (z pruhu je milník).
-- Časová osa: pro každou hlavní větev sbírá potomky s vlastními daty, seřadí je a hladovým algoritmem rozmístí do řádků (šířka včetně odhadu popisku `7 px × znak`).
+- Časová osa: pro každou hlavní větev sbírá **nejvyšší** potomky s vlastními daty (pod tématem s daty už nesestupuje – podúkoly ukazuje Gantt), seřadí je a hladovým algoritmem rozmístí do řádků (šířka včetně odhadu popisku `7 px × znak`).
 - Pozice vodorovného posunu se drží v `TL.sx`, při změně měřítka se vycentruje na dnešek.
 
 ## 3.9 Karta tématu
@@ -247,6 +247,11 @@ Export: Markdown osnova (`mdOf` – značky, štítky, `od`/`do`, text, odkazy) 
 2. Tlačítko do `RIB['Zobrazení']` s klíčem stavu `v:<klíč>` a ikonou v `I`.
 3. Interakce přes delegované posluchače na `#vw` (klik, `pointer*`), změny vždy přes `commit()`.
 4. Filtr větve (`pass(n)`) a štítku (třídy `tdim`/`thide`).
+
+**Změna ukázkové mapy**
+1. Uprav JSON `SAMPLE_TREE` v `index.html` (`t` = text, `c` = podtémata, `due`/`start` = posun ve dnech od dneška, ostatní klíče = pole uzlu).
+2. `node tools/sample-sql.mjs > supabase/migrations/<nové razítko>_sample_map.sql` (nová migrace přepíše šablonu na serveru; backfill na konci přidá ukázku jen účtům, které ji nemají).
+3. Uprav testy, které na obsah ukázky spoléhají (E2E, RLS).
 
 **Novou metodu backendu**
 1. `makeSupabaseBE` → metoda; 2. mock v `test/e2e_prod.py`; 3. případně RPC v migraci + RLS test.

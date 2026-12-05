@@ -34,7 +34,7 @@ window.__MM_BACKEND = {
   async saveMap(m) { log('saveMap', {id: m.id, title: m.title, n: Object.keys(m.nodes).length}); S.maps[m.id] = {...m, t: Date.now()}; save(); },
   async updateMapMeta(id, x) { log('updateMapMeta', {id, ...x}); Object.assign(S.maps[id], x, {t: Date.now()}); save(); },
   async patchMap(id, up, del, meta) { log('patchMap', {id, up: Object.keys(up), del, meta}); const m = S.maps[id]; for (const k of del) delete m.nodes[k]; Object.assign(m.nodes, up); if (meta.title) m.title = meta.title; m.t = Date.now(); save(); },
-  async publicMap(t) { log('publicMap', t); if (!t.startsWith('a')) return null; return {title: 'Veřejná mapa', layout: 'map', updated_at: new Date().toISOString(), data: {root: 'r', nodes: {r: {id: 'r', text: 'Projekt Vánoce', parent: null, children: ['k']}, k: {id: 'k', text: 'Karta s textem', parent: 'r', children: [], desc: 'Tajný plán večírku', open: false, tags: ['akce']}}}}; },
+  async publicMap(t) { log('publicMap', t); if (!t.startsWith('a')) return null; return {title: 'Veřejná mapa', layout: 'map', updated_at: new Date().toISOString(), data: {root: 'r', nodes: {r: {id: 'r', text: 'Projekt Vánoce', parent: null, children: ['k', 'g']}, k: {id: 'k', text: 'Karta s textem', parent: 'r', children: [], desc: 'Tajný plán večírku', open: false, tags: ['akce']}, g: {id: 'g', text: 'Sbalená větev', parent: 'r', children: ['g1'], collapsed: true}, g1: {id: 'g1', text: 'Skrytý úkol', parent: 'g', children: []}}}}; },
   async getLink(id) { return S.links && S.links[id] ? {token: S.links[id], created_at: new Date().toISOString()} : null; },
   async createLink(id) { S.links = S.links || {}; S.links[id] = 'b'.repeat(64); save(); log('createLink', id); return S.links[id]; },
   async deleteLink(id) { delete S.links[id]; save(); log('deleteLink', id); },
@@ -148,7 +148,7 @@ with sync_playwright() as p:
     check('úvodní stránka: skrytý pás karet a AI panel', pg.locator('.ribbon').is_hidden() and pg.locator('.dock').is_hidden() and pg.locator('.tab[data-tab="Soubor"]').count() == 0)
     check('průvodce Jak začít se 4 kroky', pg.locator('.onb').is_visible() and pg.locator('.steps li').count() == 4)
     pg.screenshot(path=f'{OUT}/p0_home.png')
-    check('ukázka: 6 větví s termíny, kartou a přílohou', pg.evaluate("(()=>{const n=Object.values(JSON.parse(sessionStorage.getItem('__mock')).maps)[0].nodes;const v=Object.values(n);return v.filter(x=>x.parent&&!n[x.parent].parent).length===6&&v.some(x=>x.due)&&v.some(x=>x.files&&x.files.length)&&v.some(x=>x.open&&x.desc)})()"))
+    check('ukázka: 7 větví s termíny, pruhy Ganttu, kartou a přílohou', pg.evaluate("(()=>{const n=Object.values(JSON.parse(sessionStorage.getItem('__mock')).maps)[0].nodes;const v=Object.values(n);return v.filter(x=>x.parent&&!n[x.parent].parent).length===7&&v.filter(x=>x.start&&x.due).length>=10&&v.some(x=>x.due)&&v.some(x=>x.files&&x.files.length)&&v.some(x=>x.open&&x.desc)})()"))
     pg.click('[data-onb=sample]'); pg.wait_for_timeout(600)
     check('klik na dlaždici otevře mapu', pg.locator('#home').is_hidden() and pg.locator('.n').count() > 10)
     check('správce vidí menu Uživatelé', pg.evaluate("!document.getElementById('amAdm').hidden"))
@@ -169,7 +169,7 @@ with sync_playwright() as p:
     pg.click('#tagfX'); pg.wait_for_timeout(300)
     check('filtr: zrušení', pg.locator('#tagf').is_hidden() and pg.locator('.n.dim').count() == 0)
     tab(pg, 'Zobrazení'); pg.locator('.rb', has_text='Štítek').click(); pg.wait_for_timeout(300)
-    check('filtr: nabídka štítků s počty v pásu karet', pg.locator('#tagMenu').is_visible() and pg.locator('#tagMenu [data-tag]').count() == 3)
+    check('filtr: nabídka štítků s počty v pásu karet', pg.locator('#tagMenu').is_visible() and pg.locator('#tagMenu [data-tag]').count() == pg.evaluate("new Set(Object.values(__mm.M.nodes).flatMap(n=>n.tags||[])).size") >= 8)
     pg.locator('#tagMenu [data-tag="audit"]').click(); pg.wait_for_timeout(300)
     check('filtr: výběr z nabídky', '#audit' in pg.inner_text('#tagf'))
     pg.click('#tagfX'); tab(pg, 'Domů')
@@ -486,6 +486,13 @@ with sync_playwright() as p:
     check('náhled: klik otevře kartu jen ke čtení', pg.locator('#props').is_visible() and pg.input_value('#pDesc') == 'Tajný plán večírku' and pg.locator('#pTagIn').is_hidden())
     pg.mouse.dblclick(kb['x'] + 10, kb['y'] + kb['height'] / 2); pg.wait_for_timeout(300)
     check('náhled: úpravy zablokované', 'náhled jen ke čtení' in pg.inner_text('#msg') and not calls(pg, 'saveMap'))
+    check('náhled: sbalená větev je zavřená', 'Skrytý úkol' not in pg.evaluate("document.getElementById('nodes').textContent"))
+    pg.locator('.tog[data-t="g"]').click(); pg.wait_for_timeout(500)
+    check('náhled: sbalenou větev jde rozbalit (jen místně, bez ukládání)', 'Skrytý úkol' in pg.evaluate("document.getElementById('nodes').textContent") and not calls(pg, 'saveMap') and not calls(pg, 'patchMap'))
+    tab(pg, 'Zobrazení'); pg.locator('.rb', has_text='Úroveň 1').click(); pg.wait_for_timeout(400)
+    hid = 'Skrytý úkol' not in pg.evaluate("document.getElementById('nodes').textContent")
+    pg.locator('.rb', has_text='Vše').click(); pg.wait_for_timeout(400)
+    check('náhled: úrovně Úroveň 1 / Vše fungují', hid and 'Skrytý úkol' in pg.evaluate("document.getElementById('nodes').textContent") and not calls(pg, 'saveMap'))
     pg.screenshot(path=f'{OUT}/p9_public_view.png')
     check('žádné JS chyby (náhled)', not errs, errs)
     ctx.close()

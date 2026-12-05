@@ -85,6 +85,7 @@ Všechny `security definer` funkce mají `set search_path` a odebraná práva `p
 | `get_map_link(uuid)` → table(token, created_at) | authenticated (vlastník) | |
 | `delete_map_link(uuid)` | authenticated (vlastník) | |
 | `public_map(token)` → jsonb | **anon**, authenticated | `{title, layout, updated_at, data:{root, nodes}}` podle tokenu; neplatný formát nebo zablokovaný vlastník = null |
+| `create_sample_map(uuid)` → uuid | **jen DB** (trigger, migrace) | vytvoří ukázkovou mapu ze šablony `private.mb_sample_template()` (termíny relativně k dnešku) a nastaví `prefs.sampleSeeded` |
 | `handle_new_user()` | trigger | vytvoří profil po vzniku uživatele |
 | `enforce_invite_only()` | trigger | odmítne uživatele bez `invited_at` |
 | `sync_profile_email()` | trigger | propsání změny e-mailu do profilu |
@@ -98,6 +99,7 @@ Všechny `security definer` funkce mají `set search_path` a odebraná práva `p
 | `invite_only` | `auth.users` | **constraint trigger, deferrable initially deferred**, after insert | `enforce_invite_only` – kontrola až při commitu, protože Supabase doplní `invited_at` až v téže transakci |
 | `on_auth_user_email_changed` | `auth.users` | after update of email | `sync_profile_email` |
 | `maps_touch` | `maps` | before update | `touch_updated_at` |
+| `profiles_sample_map` | `profiles` | after insert | `private.mb_profile_sample` → `create_sample_map` (chyba nezablokuje vznik účtu) |
 
 ## 4.5 RLS politiky
 
@@ -130,6 +132,7 @@ Bucket `attachments`: soukromý, limit 52 428 800 B (50 MB).
 | `20261203040000_invite_requests_existing.sql` | stav `existing` (log upozornění existujícím účtům) |
 | `20261203050000_map_shares.sql` | sdílení, `map_role`, `apply_map_patch`, funkce sdílení, RLS pro sdílené mapy a přílohy, Realtime politiky |
 | `20261203060000_map_links.sql` | veřejné odkazy a `public_map` |
+| `20261205090000_sample_map.sql` | ukázková mapa pro nové i existující účty (**generovaná** `node tools/sample-sql.mjs` ze `SAMPLE_TREE` v `index.html`) |
 
 Aplikace: `npx supabase db push` (lokální propojený projekt) nebo SQL editor / MCP `apply_migration`. Seznam aplikovaných migrací: `npx supabase migration list`.
 

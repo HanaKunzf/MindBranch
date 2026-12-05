@@ -74,7 +74,7 @@ Karta **Zobrazení**:
 - **Mapa:** klasický pohled.
 - **Osnova:** celá mapa jako odrážkový seznam. Klik otevře kartu.
 - **Gantt:** úkoly jako pruhy od začátku do konce, milníky ◆ (jen termín), nadřazené větve s čárou přes rozsah svých podúkolů, výplň pruhu = průběh, červená čára = dnes. Měřítko Den / Týden / Měsíc, tlačítko Dnes, volba *I témata bez termínu*. Přetažením pruhu posuneš začátek i konec, tažením za levý/pravý okraj změníš jen začátek nebo konec (na dotykovém displeji jen za okraje). Klik na název nebo pruh otevře kartu.
-- **Časová osa:** jeden řádek pro každou hlavní větev, úkoly a milníky v ní seřazené podle data (překrývající se pod sebou). Hodí se jako přehled fází projektu; ovládá se stejně jako Gantt.
+- **Časová osa:** jeden řádek pro každou hlavní větev s nejvyššími tématy, která mají termín (fáze, milníky), seřazenými podle data. Podúkoly fází uvidíš v Ganttu. Hodí se jako přehled fází projektu; ovládá se stejně jako Gantt.
 - **Kalendář:** témata s termínem po dnech. Přetažením změníš datum, dole jsou témata bez termínu (přetáhni je do dne). Na telefonu se kalendář zobrazí jako seznam dní.
 - **Priority:** nástěnka podle priority. Přetažením prioritu změníš.
 - **Stav úkolů:** nástěnka Bez stavu / K udělání / Rozpracováno / Hotovo.
