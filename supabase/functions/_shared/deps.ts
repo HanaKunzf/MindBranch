@@ -9,6 +9,8 @@ const env: Record<string, string | undefined> = {
   KEY_ENCRYPTION_SECRET: Deno.env.get('KEY_ENCRYPTION_SECRET'),
   APP_ORIGIN: Deno.env.get('APP_ORIGIN'),
   APP_URL: Deno.env.get('APP_URL'),
+  HELP_AI_KEY: Deno.env.get('HELP_AI_KEY'),
+  HELP_MODEL: Deno.env.get('HELP_MODEL'),
 };
 const admin = createClient(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -57,4 +59,11 @@ export const deps: Deps = {
     for (const x of f) must(await admin.auth.admin.mfa.deleteFactor({ userId: uid, id: x.id }));
     return f.length;
   },
+  async countHelpSince(uid, since) {
+    let q = admin.from('help_usage').select('id', { count: 'exact', head: true }).gte('created_at', since);
+    if (uid) q = q.eq('user_id', uid);
+    const { count } = await q; return count ?? 0;
+  },
+  async logHelp(row) { await admin.from('help_usage').insert(row); },
+  async logHelpQuestion(q) { await admin.from('help_questions').insert({ q }); },
 };

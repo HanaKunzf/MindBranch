@@ -107,6 +107,12 @@ svg#svg{width:100%;height:100%;display:block}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .btn.off{opacity:.4;pointer-events:none}
 #props label.btn{display:inline-flex;align-items:center;cursor:pointer;font-size:15px;color:var(--ink)}
+.ask{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;margin:0 0 12px}
+.ask h3{margin:0 0 8px;font-size:16px}
+.askchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.askchips .chip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}.askchips .chip:hover{border-color:var(--accent)}
+.asklog{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}.asklog:empty{display:none}.asklog+.askf{margin-top:10px}
+.askm{padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.5;max-width:92%;overflow-wrap:anywhere}.askm.u{align-self:flex-end;background:var(--accent);color:#fff}.askm.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}.askm.e{align-self:flex-start;color:var(--danger,#c0392b);border:1px solid currentColor;background:transparent}.askm ul{margin:4px 0;padding-left:20px}.askm.busy{opacity:.7;font-style:italic}
+.askf{display:flex;gap:8px;align-items:flex-end}.ask .askf textarea{flex:1;min-height:44px;height:64px;max-height:160px;resize:vertical;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .help details{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--card)}
 .help summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px;list-style-position:inside}
 .help details>div{padding:0 14px 12px;font-size:15px}
@@ -571,6 +577,13 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <h2>Nápověda</h2>
   <p class="hint"><a href="o-aplikaci.html" target="_blank" rel="noopener">O aplikaci</a> · <a href="soukromi.html" target="_blank" rel="noopener">Ochrana osobních údajů</a></p>
   <p class="row"><button class="btn pri" type="button" id="bTour">Spustit prohlídku aplikace</button><button class="btn" type="button" id="bOnb">Zobrazit průvodce „Jak začít“ na úvodní stránce</button></p>
+  <section class="ask" id="askBox" aria-labelledby="askH">
+    <h3 id="askH">Zeptej se asistenta</h3>
+    <div class="askchips" id="askChips"><button type="button" class="chip">Jak zamknu mapu heslem?</button><button type="button" class="chip">Jak sdílet mapu?</button><button type="button" class="chip">Jak funguje Gantt?</button><button type="button" class="chip">Jak zapnu 2FA?</button></div>
+    <div class="asklog" id="askLog" aria-live="polite"></div>
+    <form class="askf" id="askForm"><textarea id="askQ" rows="2" maxlength="800" placeholder="Napiš, s čím potřebuješ poradit…" aria-label="Dotaz pro asistenta"></textarea><button class="btn pri" type="submit" id="askGo">Zeptat se</button></form>
+    <p class="hint" id="askSt">Asistent odpovídá podle této nápovědy a <b>nevidí tvoje mapy ani účet</b>. Dotaz jde poskytovateli AI (Anthropic) bez tvého jména a e-mailu; znění dotazů anonymně uchováváme 90 dní kvůli zlepšování nápovědy. Limit 20 dotazů za den.</p>
+  </section>
   <details open><summary>Rychlý start</summary><div><ul>
     <li>Klikni na téma: na počítači se vpravo otevře jeho <b>karta</b>. <kbd>Tab</kbd> přidá podtéma, <kbd>Enter</kbd> téma vedle. Psaním rovnou přepíšeš název.</li>
     <li>Mapa se po každé změně sama přeskupí a průběžně ukládá (vpravo nahoře „Uloženo“).</li>
@@ -1423,6 +1436,7 @@ function makeSupabaseBE(cfg){
     saveKey:(b)=>fn('save-ai-key',b),
     ai:(prompt,o={})=>fn('ai-complete',{prompt,max_tokens:o.max_tokens,test:o.test},o.signal),
     transcribe:(b,signal)=>fn('transcribe',b,signal),
+    helpChat:(q,history)=>fn('help-chat',{q,history}),
     admin:(b)=>fn(b.action==='requests'||b.action==='decide-request'?'public/admin-requests':'admin-users',b),
     async usage(days=30){return E(await sb.from('ai_usage').select('kind,provider,model,input_tokens,output_tokens,seconds,ok,created_at').gte('created_at',new Date(Date.now()-days*864e5).toISOString()).limit(5000))},
   }}
@@ -1578,6 +1592,20 @@ function applyTheme(t,save){if(window.mbTheme)mbTheme.set(t);$('#amTheme').textC
   if(save&&PROFILE){const prefs={...(PROFILE.prefs||{}),theme:t};PROFILE.prefs=prefs;BE.savePrefs(prefs).catch(()=>{})}}
 $('#amTheme').onclick=e=>{e.stopPropagation();const k=Object.keys(THEMES),n=k[(k.indexOf(curTheme())+1)%k.length];applyTheme(n,true)};
 document.querySelectorAll('[name=acTheme]').forEach(r=>r.onchange=()=>applyTheme(r.value,true));
+// ---------- asistent nápovědy ----------
+const ASK=[];let askBusy=false;
+function mdLite(t){const lines=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let h='',ul=false;
+  for(const l of lines){const m=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>'}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=(h&&!h.endsWith('</ul>')?'<br>':'')+l}}
+  return h+(ul?'</ul>':'')}
+function askAdd(cls,html){const d=document.createElement('div');d.className='askm '+cls;d.innerHTML=html;$('#askLog').append(d);$('#askLog').scrollTop=1e9;return d}
+async function askSend(q){q=(q||'').trim();if(!q||askBusy)return;if(!BE.helpChat){askAdd('e','Asistent je dostupný jen v přihlášené aplikaci.');return}
+  askBusy=true;$('#askGo').disabled=true;$('#askQ').value='';$('#askChips').hidden=true;askAdd('u',esc(q));const w=askAdd('a busy','Přemýšlím…');
+  try{const r=await BE.helpChat(q,ASK.slice(-6));w.className='askm a';w.innerHTML=mdLite(r.text);ASK.push({role:'user',text:q},{role:'assistant',text:r.text});if(typeof r.left==='number'&&r.left<=3)askAdd('a','<small>Dnes ti zbývá '+r.left+' '+(r.left===1?'dotaz':r.left>=2&&r.left<=4?'dotazy':'dotazů')+'.</small>')}
+  catch(e){w.className='askm e';w.textContent=e?.message||'Asistent teď neodpovídá.'}
+  finally{askBusy=false;$('#askGo').disabled=false;$('#askQ').focus()}}
+$('#askForm').addEventListener('submit',e=>{e.preventDefault();askSend($('#askQ').value)});
+$('#askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();askSend($('#askQ').value)}});
+$('#askChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)askSend(b.textContent)});
 $('#bTour').onclick=()=>{$('#helpSheet').hidden=true;startTour()};
 addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();$('#helpSheet').hidden=false}});
 if(CFG.appName){document.title=CFG.appName;$('#appName').textContent=CFG.appName;$('#brand').textContent=CFG.appName}

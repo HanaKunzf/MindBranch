@@ -26,6 +26,7 @@ window.__MM_BACKEND = {
   async mfaState() { const m = S.mfa || {}; return {current: m.aal || 'aal1', next: m.on ? 'aal2' : 'aal1', totp: m.on ? [{id: 'f1', status: 'verified'}] : []}; },
   async mfaEnroll() { log('mfaEnroll'); S.mfa = {...(S.mfa || {}), pending: true}; save(); return {id: 'f1', qr: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', secret: 'JBSWY3DPEHPK3PXP'}; },
   async mfaVerify(id, code) { log('mfaVerify', code); if (code !== '123456') err('Kód nesouhlasí.'); S.mfa = {on: true, aal: 'aal2'}; save(); },
+  async helpChat(q, h) { log('helpChat', {q, h: h.length}); if (S.helpErr) err(S.helpErr); return {text: 'Zámek najdeš v **Domů → Zámek**.\n- zadej heslo\n- potvrď <img src=x onerror=alert(1)>', left: 2}; },
   async mfaUnenroll(id) { log('mfaUnenroll', id); S.mfa = {}; save(); }, async google() { log('google'); },
   async magic(e) { log('magic', e); }, async reset(e) { log('reset', e); },
   async changeEmail(e) { log('changeEmail', e); }, signInMethods() { return ['email', 'google']; },
@@ -639,6 +640,25 @@ with sync_playwright() as p:
     check('zámek zrušen: sdílení zase funguje', pg.locator('#shareSheet').is_visible())
     pg.screenshot(path=f'{OUT}/p10_unlocked.png')
     check('žádné JS chyby (zamčené mapy)', not errs, errs)
+    ctx.close()
+    # ---- asistent nápovědy ----
+    ctx, pg, errs = page_with(b, logged=True)
+    pg.click('#bHelp'); pg.wait_for_timeout(200)
+    check('asistent: v Nápovědě s návrhy otázek a upozorněním na soukromí', pg.locator('#askBox').is_visible() and pg.locator('#askChips .chip').count() == 4 and 'nevidí tvoje mapy' in pg.inner_text('#askSt'))
+    pg.click('#askChips .chip >> nth=0'); pg.wait_for_timeout(400)
+    hc = calls(pg, 'helpChat')
+    html = pg.inner_html('#askLog')
+    check('asistent: návrh odešle dotaz, odpověď s tučným textem a seznamem', hc and hc[0]['q'] == 'Jak zamknu mapu heslem?' and '<b>Domů → Zámek</b>' in html and '<li>zadej heslo</li>' in html and pg.locator('#askChips').is_hidden())
+    check('asistent: HTML z odpovědi se nevykoná (escapováno)', '<img' not in html and '&lt;img' in html)
+    check('asistent: upozornění na zbývající dotazy', 'zbývají 2' in pg.inner_text('#askLog') or 'zbývá 2' in pg.inner_text('#askLog'))
+    pg.fill('#askQ', 'A jak ho odemknu?'); pg.keyboard.press('Enter'); pg.wait_for_timeout(400)
+    hc = calls(pg, 'helpChat')
+    check('asistent: Enter odešle, posílá historii konverzace', len(hc) == 2 and hc[1]['h'] == 2 and pg.input_value('#askQ') == '')
+    pg.evaluate("window.__S.helpErr='Limit 20 dotazů na asistenta za 24 hodin je vyčerpaný.'")
+    pg.fill('#askQ', 'Další?'); pg.click('#askGo'); pg.wait_for_timeout(400)
+    check('asistent: chyba (limit) se zobrazí srozumitelně', 'Limit 20' in pg.inner_text('#askLog') and pg.locator('.askm.e').count() == 1 and not pg.locator('#askGo').is_disabled())
+    pg.screenshot(path=f'{OUT}/p12_help_chat.png')
+    check('žádné JS chyby (asistent)', not errs, errs)
     ctx.close()
     ctx, pg, errs = page_with(b, logged=True, viewport={'width': 390, 'height': 844}, mobile=True)
     check('mobil: úvodní stránka, dlaždice na šířku', pg.locator('#home').is_visible() and pg.evaluate("document.querySelector('.tile').getBoundingClientRect().right<=390"))

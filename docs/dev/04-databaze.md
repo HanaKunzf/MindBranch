@@ -44,6 +44,11 @@ private.app_config, vault.secrets (konfigurace serveru)
 
 Index `maps_owner_updated (owner_id, updated_at desc)`.
 
+### `public.help_usage`, `public.help_questions`
+Asistent nápovědy. `help_usage`: `user_id`, `model`, `ok`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `created_at` (limity a náklady, bez textu). `help_questions`: `q` ≤ 800, `created_at` – **bez vazby na uživatele**, trigger `help_questions_cleanup` maže dotazy starší 90 dní a počítadlo starší 400 dní. Obě RLS bez politik + `revoke all` = jen serverová funkce.
+
+Užitečné: `select q, created_at from public.help_questions order by created_at desc limit 50;` (na co se lidi ptají) a `select date_trunc('day', created_at) d, count(*), sum(input_tokens) i, sum(output_tokens) o, sum(cache_read_tokens) c from public.help_usage group by 1 order by 1 desc;` (náklady).
+
 ### `public.map_shares`
 `(map_id → maps cascade, user_id → auth.users cascade)` PK, `role` `viewer` / `editor`, `created_at`. Index `map_shares_user`. **Bez klientského přístupu** – jen přes funkce.
 
@@ -135,6 +140,7 @@ Bucket `attachments`: soukromý, limit 52 428 800 B (50 MB).
 | `20261203040000_invite_requests_existing.sql` | stav `existing` (log upozornění existujícím účtům) |
 | `20261203050000_map_shares.sql` | sdílení, `map_role`, `apply_map_patch`, funkce sdílení, RLS pro sdílené mapy a přílohy, Realtime politiky |
 | `20261203060000_map_links.sql` | veřejné odkazy a `public_map` |
+| `20261206100000_help_chat.sql` | asistent nápovědy: `help_usage`, `help_questions`, úklid po 90 dnech |
 | `20261205100000_mfa_locked_maps.sql` | `mfa_ok()`, 2FA v `is_active()` a `map_role()`, pojistky zamčených map (triggery, `public_map`) |
 | `20261205090000_sample_map.sql` | ukázková mapa pro nové i existující účty (**generovaná** `node tools/sample-sql.mjs` ze `SAMPLE_TREE` v `index.html`) |
 
