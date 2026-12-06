@@ -162,7 +162,7 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
   **Odkud to vzít:** Notion (označ bloky → kopírovat, odrážkový seznam zachová odsazení), Word / Google Dokumenty (víceúrovňový seznam), e-mail nebo poznámky. ChatGPT / Claude požádej: *„Napiš to jako odrážkovou osnovu s odsazením, bez dalšího textu.“*
 
   Z vloženého textu se převezme jen struktura a názvy témat. Značky, štítky, termíny a poznámky přenese jen JSON z exportu.
-- **Úvodní stránka → Import → soubor:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy, plovoucí témata a ikony, které odpovídají ikonám MindBranch (telefon, hodiny, obálka, vykřičník, otazník). Starý formát **.mmp** (MindManager 2002–X5) přímo načíst nejde – otevři ho v MindManageru 6 nebo novějším a ulož jako .mmap. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
+- **Úvodní stránka → Import → soubor:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy, plovoucí témata a ikony, které odpovídají ikonám MindBranch (telefon, hodiny, obálka, vykřičník, otazník). Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
 - **⋯ u dlaždice → Exportovat:** osnova v Markdownu (vložíš do Wordu, Notionu, e-mailu) nebo JSON.
 
 ## 8b. Sdílení a spolupráce

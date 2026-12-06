@@ -707,7 +707,7 @@ Web pro kavárnu
   </details>
   <div class="row" style="margin-top:8px"><button class="btn pri" id="bImp">Vytvořit mapu z textu</button></div>
   <h4>Nebo soubor</h4>
-  <div class="row"><label class="btn">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .txt, .json)<input type="file" id="impFile" accept=".mmap,.mmp,.xmind,.mm,.opml,.md,.txt,.json" hidden></label><button class="btn" data-close>Zavřít</button></div>
+  <div class="row"><label class="btn">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .txt, .json)<input type="file" id="impFile" accept=".mmap,.xmind,.mm,.opml,.md,.txt,.json" hidden></label><button class="btn" data-close>Zavřít</button></div>
 </div></div>
 
 <script>
@@ -1902,20 +1902,16 @@ function mapFromTree(tree,title){const m=newMap(String(tree.text||title||'Import
   const apply=(id,t)=>{const n=M.nodes[id];if(t.desc)n.desc=String(t.desc).slice(0,20000);if(t.priority)n.priority=t.priority;if(t.progress!=null&&!isNaN(t.progress))n.progress=t.progress;if(t.due)n.due=t.due;if(t.who)n.who=t.who.slice(0,40);if(Array.isArray(t.icons)){const a=MKI_K.filter(k=>t.icons.includes(k));if(a.length)n.icons=a}if(t.url)n.files=[{kind:'link',name:t.url.replace(/^https:\/\/(www\.)?/,'').slice(0,60),url:t.url}]};
   apply(m.root,tree);const walk=(pid,list)=>{for(const c of list){if(++count>3000)return;const id=addNode(pid,String(c.text||'(bez názvu)').slice(0,120));apply(id,c);walk(id,c.children||[])}};walk(m.root,tree.children||[]);
   m.title=String(title||tree.text||'Importovaná mapa').slice(0,120);return m}
-const MMP_MSG='Tohle je starý formát MindManageru (.mmp, verze 2002–X5), který je uzavřený a binární – přímo ho načíst neumím. Otevři soubor v MindManageru 6 nebo novějším a ulož ho jako .mmap (Soubor → Uložit jako), případně exportuj do OPML nebo textu. Pokud MindManager nemáš, pošli soubor správkyni.';
 async function importFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();const base=file.name.replace(/\.[^.]+$/,'');let tree;
   if(file.size>60*1048576)throw new Error('Soubor je příliš velký.');
   if(ext==='mmap'||ext==='xmind'){const JSZip=await loadJSZip();const zip=await JSZip.loadAsync(file);const find=re=>Object.keys(zip.files).find(k=>re.test(k));
     if(ext==='mmap'){const f=find(/(^|\/)document\.xml$/i);if(!f)throw new Error('Soubor .mmap neobsahuje Document.xml – je to opravdu mapa z MindManageru?');tree=parseMMAP(await zip.file(f).async('string'))}
     else{const fj=find(/(^|\/)content\.json$/i);if(fj)tree=parseXMind(JSON.parse(await zip.file(fj).async('string')));else{const fx=find(/(^|\/)content\.xml$/i);if(!fx)throw new Error('Soubor XMind nemá obsah.');tree=parseXMindXml(await zip.file(fx).async('string'))}}}
-  else if(ext==='mmp'){const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
-    if(head[0]===0x50&&head[1]===0x4b){const JSZip=await loadJSZip();const zip=await JSZip.loadAsync(file);const f=Object.keys(zip.files).find(k=>/(^|\/)document\.xml$/i.test(k));if(!f)throw new Error(MMP_MSG);tree=parseMMAP(await zip.file(f).async('string'))}
-    else{const txt=await file.slice(0,4e6).text();if(/<\?xml|<ap:Map/i.test(txt.slice(0,2000))&&/<ap:Map|<Map[\s>]/i.test(txt))tree=parseMMAP(txt);else throw new Error(MMP_MSG)}}
   else if(ext==='mm')tree=parseFreeMind(await file.text());
   else if(ext==='opml')tree=parseOPML(await file.text());
   else if(ext==='json'){const o=JSON.parse(await file.text());if(!o.root||!o.nodes||!o.nodes[o.root])throw new Error('JSON neobsahuje mapu.');return{...o,id:crypto.randomUUID(),updated:Date.now()}}
   else if(['md','txt','markdown'].includes(ext))return fromMd(await file.text());
-  else throw new Error('Tento formát neumím. Podporuji .mmap (MindManager; starý .mmp jen po převodu), .xmind, .mm (FreeMind), .opml, .md a .json.');
+  else throw new Error('Tento formát neumím. Podporuji .mmap (MindManager), .xmind, .mm (FreeMind), .opml, .md a .json.');
   return mapFromTree(tree,tree.text||base)}
 
 /* ---------- boot ---------- */

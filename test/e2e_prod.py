@@ -339,7 +339,6 @@ with sync_playwright() as p:
     imp('free.mm'); check('FreeMind import', node(pg, 'Uzel 1') and 'Poznámka FM' in node(pg, 'Uzel 1')['desc'])
     imp('ikony.mmap'); check('MindManager: ikony telefon, hodiny, obálka, otazník', node(pg, 'Zavolat dodavateli').get('icons') == ['phone', 'wait'] and node(pg, 'Napsat e-mail').get('icons') == ['mail', 'question'], node(pg, 'Zavolat dodavateli'))
     imp('ikony.mm'); check('FreeMind: ikony (obálka, nápověda → otázka, varování → důležité, neznámá se ignoruje)', node(pg, 'Napsat Petrovi').get('icons') == ['mail', 'question'] and node(pg, 'Důležité').get('icons') == ['alert'] and not node(pg, 'Bez ikony').get('icons'), node(pg, 'Napsat Petrovi'))
-    imp('stara.mmp'); check('starý .mmp: srozumitelná hláška s návodem na převod', 'starý formát MindManageru' in pg.inner_text('#msg') and '.mmap' in pg.inner_text('#msg'), pg.inner_text('#msg'))
     check('importy se uložily jako nové mapy', len({c['id'] for c in calls(pg, 'saveMap')}) >= 6)
     # vložení textu z úvodní stránky (bez odrážek, jen odsazení + smíšené odrážky)
     pg.click('#bHome'); pg.wait_for_timeout(400); pg.click('#home [data-h="import"]'); pg.wait_for_timeout(200)
