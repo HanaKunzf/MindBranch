@@ -1,7 +1,7 @@
 # Historie verzí
 
 ## v1.11.0 – 6. 12. 2026
-- **Asistent nápovědy:** v Nápovědě je okno *Zeptej se asistenta*, které odpovídá na dotazy k ovládání aplikace podle uživatelské příručky (česky, stručně, s návrhy otázek a navazující konverzací). Nevidí mapy ani účet, odmítá úkoly mimo aplikaci. Funguje bez vlastního klíče (platí provozovatelka), limit 20 dotazů za 24 h na uživatele a 400 celkem.
+- **Asistent nápovědy:** kulatá ikona vpravo dole (a odkaz v Nápovědě) otevře okno asistenta, které odpovídá na dotazy k ovládání aplikace podle uživatelské příručky (česky, stručně, s návrhy otázek a navazující konverzací). Nevidí mapy ani účet, odmítá úkoly mimo aplikaci. Funguje bez vlastního klíče (platí provozovatelka), limit 20 dotazů za 24 h na uživatele a 400 celkem.
 - Server: nová operace `api/help-chat` (Claude Haiku, příručka v cachovaném promptu), tajná proměnná `HELP_AI_KEY`. DB: migrace `20261206100000_help_chat` (`help_usage`, `help_questions` – dotazy bez vazby na účet, mazání po 90 dnech). Generátor příručky pro asistenta `tools/helpdoc.mjs`.
 - Zásady ochrany soukromí: doplněn asistent a zpracovatel Anthropic.
 

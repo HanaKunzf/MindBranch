@@ -198,7 +198,7 @@ Pro mapy s citlivými údaji: **Domů → Zámek** (nebo ⋯ u dlaždice → *Z�
 
 ## 9b. Asistent nápovědy
 
-V **Nápovědě** (tlačítko **?** nebo **F1**) je nahoře okno **Zeptej se asistenta**. Napiš dotaz k ovládání aplikace (třeba „Jak zamknu mapu heslem?“) nebo klikni na jeden z návrhů. Asistent odpovídá podle této příručky, česky a stručně, a na předchozí odpovědi můžeš navazovat.
+Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Zeptej se asistenta**) otevře okno asistenta. Napiš dotaz k ovládání aplikace (třeba „Jak zamknu mapu heslem?“) nebo klikni na jeden z návrhů. Asistent odpovídá podle této příručky, česky a stručně, a na předchozí odpovědi můžeš navazovat.
 
 - Asistent **nevidí tvoje mapy, soubory ani účet** a pomáhá jen s ovládáním aplikace. Na práci s obsahem mapy slouží AI funkce v záložce AI.
 - Funguje bez vlastního API klíče, platí ho provozovatelka. Limit je **20 dotazů za 24 hodin**.

@@ -252,7 +252,7 @@ Export: Markdown osnova (`mdOf` – značky, štítky, `od`/`do`, text, odkazy) 
 
 ## 3.14e Asistent nápovědy
 
-- V `#helpSheet` sekce `#askBox`: návrhy `#askChips`, konverzace `#askLog`, formulář `#askForm` (Enter odešle, Shift+Enter nový řádek).
+- Plovoucí tlačítko `#bAsk` vpravo dole (zobrazí se po přihlášení v `startApp`) otevře panel `#askBox` (`askOpen()`, Esc zavře); v Nápovědě odkaz `#bAskH`. Na úzkých displejích se tlačítko zvedá nad spodní lištu podle `--dockh` (ResizeObserver na `.dock` a `#viewBar`). Panel: návrhy `#askChips`, konverzace `#askLog`, formulář `#askForm` (Enter odešle, Shift+Enter nový řádek).
 - `askSend(q)` → `BE.helpChat(q, ASK.slice(-6))` → `fn('help-chat')`. Historie `ASK` jen v paměti stránky.
 - Odpověď se vykresluje `mdLite()`: nejdřív `esc()`, pak jen `**tučně**` a odrážky – žádné HTML z modelu.
 - Po změně uživatelské příručky spusť `node tools/helpdoc.mjs`, jinak asistent odpovídá podle staré verze (a nasaď funkci `api`).
