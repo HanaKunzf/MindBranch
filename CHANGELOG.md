@@ -1,5 +1,10 @@
 # Historie verzí
 
+## v1.11.0 – 6. 12. 2026
+- **Asistent nápovědy:** kulatá ikona vpravo dole (a odkaz v Nápovědě) otevře okno asistenta, které odpovídá na dotazy k ovládání aplikace podle uživatelské příručky (česky, stručně, s návrhy otázek a navazující konverzací). Nevidí mapy ani účet, odmítá úkoly mimo aplikaci. Funguje bez vlastního klíče (platí provozovatelka), limit 20 dotazů za 24 h na uživatele a 400 celkem.
+- Server: nová operace `api/help-chat` (Claude Haiku, příručka v cachovaném promptu), tajná proměnná `HELP_AI_KEY`. DB: migrace `20261206100000_help_chat` (`help_usage`, `help_questions` – dotazy bez vazby na účet, mazání po 90 dnech). Generátor příručky pro asistenta `tools/helpdoc.mjs`.
+- Zásady ochrany soukromí: doplněn asistent a zpracovatel Anthropic.
+
 ## v1.10.0 – 5. 12. 2026
 - **Zamčené mapy (heslo):** citlivou mapu jde zašifrovat heslem přímo v prohlížeči (AES-256-GCM, klíč z hesla PBKDF2 600 000×). Obsah ani přílohy pak bez hesla nepřečte nikdo – ani správkyně, ani provozovatel serveru. **Zapomenuté heslo nejde obnovit.** Zamčenou mapu nejde sdílet, mít veřejný odkaz ani použít AI; zámek jde kdykoli vypnout (Domů → Zámek) a pak vše zase funguje. Název a popis mapy zůstávají viditelné.
 - **Dvoufázové ověření (2FA):** Můj účet → zapnout, naskenovat QR kód v ověřovací aplikaci, potvrdit kódem. Při přihlášení se pak vyžaduje kód. Vynucuje ho i databáze a serverové funkce. Správce může 2FA zrušit uživateli, který ztratil telefon.

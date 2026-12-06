@@ -107,6 +107,17 @@ svg#svg{width:100%;height:100%;display:block}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .btn.off{opacity:.4;pointer-events:none}
 #props label.btn{display:inline-flex;align-items:center;cursor:pointer;font-size:15px;color:var(--ink)}
+.askfab{position:fixed;z-index:8;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
+.askfab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 10px 26px rgba(0,0,0,.28)}.askfab:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.askfab[aria-expanded=true]{transform:scale(.92)}
+.ask{position:fixed;z-index:8;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);width:min(400px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 120px));display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 14px;box-shadow:var(--shadow),0 12px 40px rgba(0,0,0,.18);animation:askIn .18s ease-out}
+.ask[hidden]{display:none}@keyframes askIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.ask,.askfab{animation:none;transition:none}}
+.askhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.ask h3{margin:0;font-size:16px}.askx{border:0;background:transparent;color:inherit;font-size:18px;width:36px;height:36px;border-radius:8px;cursor:pointer}.askx:hover{background:var(--hov)}
+.ask .asklog{flex:1;min-height:0;max-height:none}
+@media (max-width:900px){.askfab{bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--dockh,0px) + 10px);width:48px;height:48px}.ask{right:12px;left:12px;width:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--dockh,0px) + 66px);max-height:calc(100dvh - var(--dockh,0px) - 150px)}}
+.askchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.askchips .chip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}.askchips .chip:hover{border-color:var(--accent)}
+.asklog{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}.asklog:empty{display:none}.asklog+.askf{margin-top:10px}
+.askm{padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.5;max-width:92%;overflow-wrap:anywhere}.askm.u{align-self:flex-end;background:var(--accent);color:#fff}.askm.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}.askm.e{align-self:flex-start;color:var(--danger,#c0392b);border:1px solid currentColor;background:transparent}.askm ul{margin:4px 0;padding-left:20px}.askm.busy{opacity:.7;font-style:italic}
+.askf{display:flex;gap:8px;align-items:flex-end}.ask .askf textarea{flex:1;min-height:44px;height:64px;max-height:160px;resize:vertical;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .help details{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--card)}
 .help summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px;list-style-position:inside}
 .help details>div{padding:0 14px 12px;font-size:15px}
@@ -567,10 +578,19 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
 <input type="file" id="restoreIn" accept=".zip,application/zip,application/x-zip-compressed" hidden>
 <input type="file" id="medIn" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.webm,.mp4,.mov" hidden>
 
+<button type="button" id="bAsk" class="askfab" hidden aria-label="Zeptej se asistenta" title="Zeptej se asistenta" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.3"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg></button>
+<section class="ask" id="askBox" role="dialog" aria-modal="false" aria-labelledby="askH" hidden>
+    <div class="askhead"><h3 id="askH">Asistent nápovědy</h3><button type="button" class="askx" id="askClose" aria-label="Zavřít asistenta">✕</button></div>
+    <div class="askchips" id="askChips"><button type="button" class="chip">Jak zamknu mapu heslem?</button><button type="button" class="chip">Jak sdílet mapu?</button><button type="button" class="chip">Jak funguje Gantt?</button><button type="button" class="chip">Jak zapnu 2FA?</button></div>
+    <div class="asklog" id="askLog" aria-live="polite"></div>
+    <form class="askf" id="askForm"><textarea id="askQ" rows="2" maxlength="800" placeholder="Napiš, s čím potřebuješ poradit…" aria-label="Dotaz pro asistenta"></textarea><button class="btn pri" type="submit" id="askGo">Zeptat se</button></form>
+    <p class="hint" id="askSt">Asistent odpovídá podle této nápovědy a <b>nevidí tvoje mapy ani účet</b>. Dotaz jde poskytovateli AI (Anthropic) bez tvého jména a e-mailu; znění dotazů anonymně uchováváme 90 dní kvůli zlepšování nápovědy. Limit 20 dotazů za den.</p>
+  </section>
 <div class="sheet" id="helpSheet" hidden><div class="panel help">
   <h2>Nápověda</h2>
   <p class="hint"><a href="o-aplikaci.html" target="_blank" rel="noopener">O aplikaci</a> · <a href="soukromi.html" target="_blank" rel="noopener">Ochrana osobních údajů</a></p>
   <p class="row"><button class="btn pri" type="button" id="bTour">Spustit prohlídku aplikace</button><button class="btn" type="button" id="bOnb">Zobrazit průvodce „Jak začít“ na úvodní stránce</button></p>
+  <p class="row"><button class="btn" type="button" id="bAskH">💬 Zeptej se asistenta</button></p>
   <details open><summary>Rychlý start</summary><div><ul>
     <li>Klikni na téma: na počítači se vpravo otevře jeho <b>karta</b>. <kbd>Tab</kbd> přidá podtéma, <kbd>Enter</kbd> téma vedle. Psaním rovnou přepíšeš název.</li>
     <li>Mapa se po každé změně sama přeskupí a průběžně ukládá (vpravo nahoře „Uloženo“).</li>
@@ -1423,6 +1443,7 @@ function makeSupabaseBE(cfg){
     saveKey:(b)=>fn('save-ai-key',b),
     ai:(prompt,o={})=>fn('ai-complete',{prompt,max_tokens:o.max_tokens,test:o.test},o.signal),
     transcribe:(b,signal)=>fn('transcribe',b,signal),
+    helpChat:(q,history)=>fn('help-chat',{q,history}),
     admin:(b)=>fn(b.action==='requests'||b.action==='decide-request'?'public/admin-requests':'admin-users',b),
     async usage(days=30){return E(await sb.from('ai_usage').select('kind,provider,model,input_tokens,output_tokens,seconds,ok,created_at').gte('created_at',new Date(Date.now()-days*864e5).toISOString()).limit(5000))},
   }}
@@ -1526,7 +1547,7 @@ $('#fSetPw').addEventListener('submit',async e=>{e.preventDefault();const a=$('#
 async function startApp(){if(location.search==='?prihlaseni')history.replaceState(null,'',location.pathname);
   if(BE.mfaState){let ms=null;try{ms=await BE.mfaState()}catch(_){}if(ms&&ms.next==='aal2'&&ms.current!=='aal2'&&ms.totp.length){MFAF=ms.totp[0];showAuth('mfa');setTimeout(()=>$('#aCode').focus(),30);return}}
 PROFILE=await BE.getProfile();if(PROFILE.disabled){await BE.signOut();showAuth('login');aMsg('Účet je zablokovaný.',true);return}
-  if(PROFILE.prefs?.theme&&PROFILE.prefs.theme!==curTheme())applyTheme(PROFILE.prefs.theme);else applyTheme(curTheme());ME={id:PROFILE.id,email:PROFILE.email};$('#auth').hidden=true;$('#amWho').textContent=PROFILE.email||'';$('#amAdm').hidden=PROFILE.role!=='admin';
+  if(PROFILE.prefs?.theme&&PROFILE.prefs.theme!==curTheme())applyTheme(PROFILE.prefs.theme);else applyTheme(curTheme());ME={id:PROFILE.id,email:PROFILE.email};$('#auth').hidden=true;$('#bAsk').hidden=false;$('#amWho').textContent=PROFILE.email||'';$('#amAdm').hidden=PROFILE.role!=='admin';
   await loadAiSettings();const l=await listMaps();let last=null;try{last=localStorage.getItem('mm.last')}catch(_){}
   // Ukázkovou mapu zakládá server (trigger při vzniku profilu). Záloha pro případ, že ji server nevytvořil a uživatel zatím nic nemá.
   if(!l.length&&!PROFILE?.prefs?.sampleSeeded){sampleMap();openMap(M,true);await flush();const prefs={...(PROFILE.prefs||{}),sampleSeeded:true};PROFILE.prefs=prefs;try{await BE.savePrefs(prefs)}catch(_){}}
@@ -1578,6 +1599,25 @@ function applyTheme(t,save){if(window.mbTheme)mbTheme.set(t);$('#amTheme').textC
   if(save&&PROFILE){const prefs={...(PROFILE.prefs||{}),theme:t};PROFILE.prefs=prefs;BE.savePrefs(prefs).catch(()=>{})}}
 $('#amTheme').onclick=e=>{e.stopPropagation();const k=Object.keys(THEMES),n=k[(k.indexOf(curTheme())+1)%k.length];applyTheme(n,true)};
 document.querySelectorAll('[name=acTheme]').forEach(r=>r.onchange=()=>applyTheme(r.value,true));
+// ---------- asistent nápovědy ----------
+const ASK=[];let askBusy=false;
+function mdLite(t){const lines=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let h='',ul=false;
+  for(const l of lines){const m=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>'}else{if(ul){h+='</ul>';ul=false}if(l.trim())h+=(h&&!h.endsWith('</ul>')?'<br>':'')+l}}
+  return h+(ul?'</ul>':'')}
+function askAdd(cls,html){const d=document.createElement('div');d.className='askm '+cls;d.innerHTML=html;$('#askLog').append(d);$('#askLog').scrollTop=1e9;return d}
+async function askSend(q){q=(q||'').trim();if(!q||askBusy)return;if(!BE.helpChat){askAdd('e','Asistent je dostupný jen v přihlášené aplikaci.');return}
+  askBusy=true;$('#askGo').disabled=true;$('#askQ').value='';$('#askChips').hidden=true;askAdd('u',esc(q));const w=askAdd('a busy','Přemýšlím…');
+  try{const r=await BE.helpChat(q,ASK.slice(-6));w.className='askm a';w.innerHTML=mdLite(r.text);ASK.push({role:'user',text:q},{role:'assistant',text:r.text});if(typeof r.left==='number'&&r.left<=3)askAdd('a','<small>Dnes ti zbývá '+r.left+' '+(r.left===1?'dotaz':r.left>=2&&r.left<=4?'dotazy':'dotazů')+'.</small>')}
+  catch(e){w.className='askm e';w.textContent=e?.message||'Asistent teď neodpovídá.'}
+  finally{askBusy=false;$('#askGo').disabled=false;$('#askQ').focus()}}
+function askOpen(v){const o=v??$('#askBox').hidden;$('#askBox').hidden=!o;$('#bAsk').setAttribute('aria-expanded',String(o));if(o){$('#helpSheet').hidden=true;setTimeout(()=>$('#askQ').focus(),30)}}
+(()=>{const upd=()=>{let h=0;for(const el of [document.querySelector('.dock'),$('#viewBar')]){if(el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'){const r=el.getBoundingClientRect();if(r.bottom>innerHeight-120)h=Math.max(h,innerHeight-r.top-10)}}document.documentElement.style.setProperty('--dockh',Math.max(0,Math.round(h))+'px')};
+  const ro=new ResizeObserver(upd);for(const el of [document.querySelector('.dock'),$('#viewBar')])if(el)ro.observe(el);addEventListener('resize',upd);new MutationObserver(upd).observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden','class']});upd()})();
+$('#bAsk').onclick=()=>askOpen();$('#askClose').onclick=()=>{askOpen(false);$('#bAsk').focus()};$('#bAskH').onclick=()=>askOpen(true);
+$('#askBox').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();askOpen(false);$('#bAsk').focus()}});
+$('#askForm').addEventListener('submit',e=>{e.preventDefault();askSend($('#askQ').value)});
+$('#askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();askSend($('#askQ').value)}});
+$('#askChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)askSend(b.textContent)});
 $('#bTour').onclick=()=>{$('#helpSheet').hidden=true;startTour()};
 addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();$('#helpSheet').hidden=false}});
 if(CFG.appName){document.title=CFG.appName;$('#appName').textContent=CFG.appName;$('#brand').textContent=CFG.appName}

@@ -196,6 +196,15 @@ Pro mapy s citlivými údaji: **Domů → Zámek** (nebo ⋯ u dlaždice → *Z�
 
 **Úvodní stránka → Obnovit** nahraje mapy i přílohy zpět jako nové kopie, nic se nepřepíše. Zálohu uchovávej bezpečně, obsahuje všechna tvá data.
 
+## 9b. Asistent nápovědy
+
+Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Zeptej se asistenta**) otevře okno asistenta. Napiš dotaz k ovládání aplikace (třeba „Jak zamknu mapu heslem?“) nebo klikni na jeden z návrhů. Asistent odpovídá podle této příručky, česky a stručně, a na předchozí odpovědi můžeš navazovat.
+
+- Asistent **nevidí tvoje mapy, soubory ani účet** a pomáhá jen s ovládáním aplikace. Na práci s obsahem mapy slouží AI funkce v záložce AI.
+- Funguje bez vlastního API klíče, platí ho provozovatelka. Limit je **20 dotazů za 24 hodin**.
+- Když odpověď neví, řekne to. Pak napiš správkyni (kontakt je v Ochraně osobních údajů).
+- Text dotazu jde poskytovateli AI (Anthropic) bez tvého jména a e-mailu. Znění dotazů se 90 dní uchovává bez vazby na účet, aby šlo nápovědu zlepšovat.
+
 ## 10. Časté otázky
 
 **Vidí správkyně moje mapy?** V aplikaci ne – pravidla v databázi nemají pro správce výjimku a správkyně v aplikaci vidí jen e-mail, roli a datum přihlášení. Jako provozovatelka má ale technický přístup k databázi (stejně jako provozovatelé Miro, Notionu nebo Google Docs). Obsah map bez tvé žádosti nečte. Chceš-li jistotu, že mapu nepřečte nikdo, **zamkni ji heslem** (kapitola 8c).

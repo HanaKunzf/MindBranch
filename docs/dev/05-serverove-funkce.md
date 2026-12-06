@@ -61,6 +61,16 @@ Vstup `{path, duration?, mime?}`. `path` musí začínat `<uid>/` a nesmí obsah
 | `role` | `id`, `role` | `admin` / `member`; sama sebe ne |
 | `mfa-reset` | `id` | smaže všechny MFA faktory uživatele (Admin API `mfa.listFactors` + `deleteFactor`); sama sebe ne. `list` vrací u uživatele i `mfa` |
 
+### `POST /api/help-chat` (asistent nápovědy)
+Tělo `{q, history?:[{role:'user'|'assistant', text}]}` → `{text, left}`.
+- Platí **provozovatel** (`HELP_AI_KEY`, Anthropic), ne uživatel. Bez klíče → 503 „Asistent nápovědy zatím není zapnutý.“
+- Model `claude-haiku-5-5` (přepsatelné `HELP_MODEL`), `max_tokens` 700, časový limit 60 s.
+- Systémový prompt = pravidla (`_shared/help.ts`) + celá uživatelská příručka (`_shared/helpdoc.ts`, **generováno** `node tools/helpdoc.mjs` z `docs/01`) s `cache_control: ephemeral`, takže se příručka platí jen při zápisu do cache.
+- Vstup: dotaz ≤ 800 znaků, historie max. 6 zpráv po 1 500 znacích, jen role user/assistant (ostatní se zahodí), střídání rolí se opraví.
+- Limity: 20 dotazů / uživatel / 24 h, 400 / celkem / 24 h (`help_usage`) → 429.
+- Zápis: `help_usage` (tokeny vč. cache, bez textu), `help_questions` (jen znění dotazu, bez uživatele, mazání po 90 dnech). Chyba poskytovatele → 502 bez detailů.
+- Asistent nedostává žádná data uživatele (mapy, soubory, e-mail).
+
 ## 5.3 Funkce `public` (bez JWT brány)
 
 Nasazuje se s `--no-verify-jwt`; tam, kde je potřeba, ověřuje JWT sama.
@@ -116,6 +126,8 @@ Odesílatel `MAIL_FROM` (výchozí `MindBranch <noreply@mindbranch.cz>`). Bez `R
 | `APP_ORIGIN`, `APP_URL` | obě | ne (fallback `private.app_config`) | `supabase secrets set` nebo SQL |
 | `RESEND_API_KEY` | public | pro e-maily | `supabase secrets set` |
 | `MAIL_FROM` | public | ne | `supabase secrets set` |
+| `HELP_AI_KEY` | api | pro asistenta nápovědy | `supabase secrets set` (Anthropic API klíč provozovatele, ideálně samostatný s měsíčním limitem útraty) |
+| `HELP_MODEL` | api | ne (výchozí `claude-haiku-5-5`) | `supabase secrets set` |
 
 ## 5.8 Nasazení a ladění
 

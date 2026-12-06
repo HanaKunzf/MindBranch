@@ -4,11 +4,11 @@
 
 ## 6.1 Testovací sady
 
-| Sada | Příkaz | Technologie | Pokrytí | Stav (v1.10.0) |
+| Sada | Příkaz | Technologie | Pokrytí | Stav (v1.11.0) |
 |---|---|---|---|---|
-| RLS | `npm run test:rls` | PGlite (Postgres ve WASM), migrace se spouštějí nad emulací `auth`/`storage` | izolace map, souborů, klíčů, profilů; zákaz povýšení role; blokace; anon; sdílení owner/editor/viewer; `apply_map_patch`; veřejný odkaz; žádosti o pozvánku; 2FA (`aal1`/`aal2`) v RLS; pojistky zamčených map | 55/55 |
-| Funkce | `npm run test:functions` | Node 22 `--experimental-strip-types`, falešné `Deps`/`ReqDeps` a `fetch` | šifrování a vazba na uživatele; nezveřejnění klíče v chybách; SSRF; limity; cizí soubory; práva správce; žádosti, honeypot, limity IP, tokeny; 2FA v `auth()`, `mfa-reset` | 37/37 |
-| E2E | `npm run test:e2e` | Playwright (Python) + Chromium, `file://web/index.html` se simulovaným backendem | přihlášení, pozvánka, úvodní stránka, onboarding, ukládání, karta, štítky, značky, výběr více, filtr, Gantt a časová osa, AI (mock), nahrávky s odhadem, přílohy, .ics, importy (mmap, xmind, opml, mm, text), sdílení a live (mock kanál), veřejný náhled, záloha a obnova, správa uživatelů, mobilní rozložení, prohlídka aplikace, vzhled (světlý/tmavý), 2FA (zapnutí, kód při přihlášení, vypnutí), zamčené mapy (šifra v DB, odemčení, blokace AI a sdílení, šifrované přílohy, změna hesla, odemknutí), žádné JS chyby | 191/191 |
+| RLS | `npm run test:rls` | PGlite (Postgres ve WASM), migrace se spouštějí nad emulací `auth`/`storage` | izolace map, souborů, klíčů, profilů; zákaz povýšení role; blokace; anon; sdílení owner/editor/viewer; `apply_map_patch`; veřejný odkaz; žádosti o pozvánku; 2FA (`aal1`/`aal2`) v RLS; pojistky zamčených map; tabulky asistenta nápovědy | 57/57 |
+| Funkce | `npm run test:functions` | Node 22 `--experimental-strip-types`, falešné `Deps`/`ReqDeps` a `fetch` | šifrování a vazba na uživatele; nezveřejnění klíče v chybách; SSRF; limity; cizí soubory; práva správce; žádosti, honeypot, limity IP, tokeny; 2FA v `auth()`, `mfa-reset`; asistent nápovědy (limity, prompt, historie, chyby) | 43/43 |
+| E2E | `npm run test:e2e` | Playwright (Python) + Chromium, `file://web/index.html` se simulovaným backendem | přihlášení, pozvánka, úvodní stránka, onboarding, ukládání, karta, štítky, značky, výběr více, filtr, Gantt a časová osa, AI (mock), nahrávky s odhadem, přílohy, .ics, importy (mmap, xmind, opml, mm, text), sdílení a live (mock kanál), veřejný náhled, záloha a obnova, správa uživatelů, mobilní rozložení, prohlídka aplikace, vzhled (světlý/tmavý), 2FA (zapnutí, kód při přihlášení, vypnutí), zamčené mapy (šifra v DB, odemčení, blokace AI a sdílení, šifrované přílohy, změna hesla, odemknutí), asistent nápovědy, žádné JS chyby | 201/201 |
 
 E2E podrobnosti:
 - Mock `window.__MM_BACKEND` je v řetězci `MOCK` na začátku `test/e2e_prod.py`; stav drží v `sessionStorage['__mock']` (přežije reload), volání loguje do `window.__calls` (`calls(pg, 'saveMap')`).
@@ -90,6 +90,7 @@ Postupy pro únik klíčů, blokaci účtu a podezřelou aktivitu jsou v [03-zab
 - [ ] `node tools/csp.mjs` a commit `web/_headers` + `web/.htaccess`.
 - [ ] `CHANGELOG.md` (verze, datum, změny DB).
 - [ ] Nápověda v aplikaci, příručka, bezpečnost, vývojová dokumentace aktualizované.
+- [ ] Změnila se příručka (`docs/01`)? → `node tools/helpdoc.mjs` a nasadit funkci `api`.
 - [ ] Deploy Preview zkontrolovaný (desktop + mobil, světlý + tmavý režim, klíčové toky).
 - [ ] Migrace aplikované do produkce, Advisors bez nových problémů.
 - [ ] Funkce nasazené (pokud se měnily), secrets kompletní.

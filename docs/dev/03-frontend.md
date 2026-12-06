@@ -250,6 +250,13 @@ Export: Markdown osnova (`mdOf` – značky, štítky, `od`/`do`, text, odkazy) 
 - **Prohlídka:** pole `TOUR` (krok = `{t, d, tab?, sel?, view?, before?}`), `startTour` / `showStep` / `endTour`. Zvýraznění `#tourSpot`, bublina `#tourBub`, klávesy Esc / šipky. Nabídka `#tourOffer` jednou za relaci (`sessionStorage['mb.tourAsked']`) v ukázkové mapě, dokud není `prefs.tourDone`. Znovu: Nápověda → *Spustit prohlídku aplikace*.
 - **Onboarding:** karty `li.clk[data-onb]` (`tour`, `sample`, `ai`, `new`, `acc`) – klik i Enter/mezerník.
 
+## 3.14e Asistent nápovědy
+
+- Plovoucí tlačítko `#bAsk` vpravo dole (zobrazí se po přihlášení v `startApp`) otevře panel `#askBox` (`askOpen()`, Esc zavře); v Nápovědě odkaz `#bAskH`. Na úzkých displejích se tlačítko zvedá nad spodní lištu podle `--dockh` (ResizeObserver na `.dock` a `#viewBar`). Panel: návrhy `#askChips`, konverzace `#askLog`, formulář `#askForm` (Enter odešle, Shift+Enter nový řádek).
+- `askSend(q)` → `BE.helpChat(q, ASK.slice(-6))` → `fn('help-chat')`. Historie `ASK` jen v paměti stránky.
+- Odpověď se vykresluje `mdLite()`: nejdřív `esc()`, pak jen `**tučně**` a odrážky – žádné HTML z modelu.
+- Po změně uživatelské příručky spusť `node tools/helpdoc.mjs`, jinak asistent odpovídá podle staré verze (a nasaď funkci `api`).
+
 ## 3.15 Veřejné stránky
 
 - `o-aplikaci.html` + `request.js`: formulář žádosti (`name`, `email`, `note`, skryté pole `mb_trap`) → `POST public/request-invite`.

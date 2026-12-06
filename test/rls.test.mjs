@@ -240,6 +240,20 @@ await t('zámek: sdílenou mapu nejde zamknout', async () => {
   await as(A, () => db.query(`select public.share_map('${id}', 'b@x.cz', 'viewer')`));
   await assert.rejects(as(A, () => db.query(`update public.maps set data='{"enc":{"v":1}}' where id='${id}'`)), /Nejdřív sdílení zruš/);
 });
+await db.exec(readFileSync(new URL('../supabase/migrations/20261206100000_help_chat.sql', import.meta.url), 'utf8'));
+await t('asistent nápovědy: klient nečte ani nezapisuje počítadlo a dotazy', async () => {
+  await db.exec(`insert into public.help_usage (user_id) values ('${A}'); insert into public.help_questions (q) values ('Jak zamknout mapu?')`);
+  await denied(as(A, () => db.query('select * from public.help_usage')));
+  await denied(as(A, () => db.query('select * from public.help_questions')));
+  await denied(as(A, () => db.query(`insert into public.help_usage (user_id) values ('${A}')`)));
+  await denied(as(A, () => db.query(`insert into public.help_questions (q) values ('x')`)));
+});
+await t('asistent nápovědy: staré dotazy se mažou po 90 dnech', async () => {
+  await db.exec(`insert into public.help_questions (q, created_at) values ('starý', now() - interval '91 days')`);
+  await db.exec(`insert into public.help_questions (q) values ('nový')`);
+  const r = (await db.query(`select q from public.help_questions order by id`)).rows.map((x) => x.q);
+  assert.ok(!r.includes('starý') && r.includes('nový'));
+});
 
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

@@ -1,5 +1,6 @@
 // Logika serverových funkcí bez závislosti na Deno/Supabase (kvůli testům).
 import { importSecret, encryptKey, decryptKey } from './crypto.ts';
+import { cleanHelpInput, helpRequest, HELP_MODEL, HELP_USER_DAY, HELP_GLOBAL_DAY } from './help.ts';
 import { chat, transcribe, checkBaseUrl, PROVIDERS, TRANSCRIBE_PROVIDERS, ProviderError, type Provider, type Fetch } from './providers.ts';
 
 export interface User { id: string; email?: string; mfa?: boolean; aal?: string }
@@ -21,6 +22,9 @@ export interface Deps {
   setDisabled(uid: string, disabled: boolean): Promise<void>;
   setRole(uid: string, role: 'admin' | 'member'): Promise<void>;
   resetMfa(uid: string): Promise<number>;
+  countHelpSince(uid: string | null, sinceIso: string): Promise<number>;
+  logHelp(row: Record<string, unknown>): Promise<void>;
+  logHelpQuestion(q: string): Promise<void>;
 }
 
 const RATE_MAX = 30, RATE_WINDOW_MIN = 10, MAX_PROMPT = 30000;
@@ -195,4 +199,36 @@ export const handleAdmin = wrap(async (req, d, h) => {
     return json(200, { ok: true, removed: await d.resetMfa(id) }, h);
   }
   return json(400, { error: 'Neznámá akce.' }, h);
+});
+
+// ---------- help-chat (asistent nápovědy, platí provozovatel) ----------
+export const handleHelpChat = wrap(async (req, d, h) => {
+  const a = await auth(req, d); if (a instanceof Response) return a;
+  const key = d.env.HELP_AI_KEY;
+  if (!key) return json(503, { error: 'Asistent nápovědy zatím není zapnutý. Odpověď najdeš v Nápovědě níže.' }, h);
+  const c = cleanHelpInput(await body(req, 20000));
+  if (typeof c === 'string') return json(400, { error: c }, h);
+  const since = new Date(Date.now() - 864e5).toISOString();
+  const used = await d.countHelpSince(a.user.id, since);
+  if (used >= HELP_USER_DAY) return json(429, { error: `Limit ${HELP_USER_DAY} dotazů na asistenta za 24 hodin je vyčerpaný. Zkus to později, nebo se podívej do Nápovědy níže.` }, h);
+  if (await d.countHelpSince(null, since) >= HELP_GLOBAL_DAY) return json(429, { error: 'Asistent má dnes moc dotazů. Zkus to prosím zítra, nebo se podívej do Nápovědy níže.' }, h);
+  const model = d.env.HELP_MODEL || HELP_MODEL;
+  const fail = async () => { await d.logHelp({ user_id: a.user.id, model, ok: false }); return json(502, { error: 'Asistent teď neodpovídá. Zkus to prosím za chvíli.' }, h); };
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+  let res: Response;
+  try {
+    res = await d.fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify(helpRequest(model, c.q, c.history)),
+    });
+  } catch { clearTimeout(timer); return fail(); }
+  clearTimeout(timer);
+  let j: any = null; try { j = await res.json(); } catch { j = null; }
+  const text = String((j?.content || []).map((x: any) => x?.text || '').join('')).trim();
+  if (!res.ok || !text) return fail();
+  const u = j?.usage || {};
+  await d.logHelp({ user_id: a.user.id, model, ok: true, input_tokens: u.input_tokens ?? null, output_tokens: u.output_tokens ?? null, cache_read_tokens: u.cache_read_input_tokens ?? null, cache_write_tokens: u.cache_creation_input_tokens ?? null });
+  await d.logHelpQuestion(c.q).catch(() => {});
+  return json(200, { text, left: Math.max(0, HELP_USER_DAY - used - 1) }, h);
 });

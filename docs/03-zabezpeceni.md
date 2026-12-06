@@ -207,7 +207,7 @@ Kdo má zároveň přístup k databázi **i** k tajnému klíči serverových fu
 
 ## 7. Serverové funkce (Edge Functions)
 
-Jsou dvě funkce. **`api`** – operace `save-ai-key`, `ai-complete`, `transcribe`, `admin-users`:
+Jsou dvě funkce. **`api`** – operace `save-ai-key`, `ai-complete`, `transcribe`, `admin-users`, `help-chat`:
 
 - vyžadují platný JWT (ověřuje brána Supabase i samotná funkce),
 - ověří, že profil existuje a není zablokovaný,
@@ -215,6 +215,8 @@ Jsou dvě funkce. **`api`** – operace `save-ai-key`, `ai-complete`, `transcrib
 - odpovídají s CORS hlavičkami jen pro domény v `APP_ORIGIN`, s `Cache-Control: no-store` a `X-Content-Type-Options: nosniff`,
 - při neočekávané chybě vrátí obecnou hlášku bez detailů (nic neprozradí o vnitřku),
 - mají časový limit na volání poskytovatele (2 min, přepis 5 min).
+
+**Asistent nápovědy (`help-chat`)** používá klíč provozovatele (`HELP_AI_KEY`), proto má tvrdé limity (20 dotazů na uživatele a 400 celkem za 24 h, dotaz ≤ 800 znaků, odpověď ≤ 700 tokenů) a doporučený měsíční strop útraty u Anthropic. Model nedostává žádná data uživatele, jen dotaz, krátkou historii konverzace a veřejnou příručku. Pravidla v promptu odmítají úkoly mimo aplikaci (ochrana proti zneužití jako bezplatné AI). Odpověď se ve frontendu escapuje, takže případný podvržený HTML nebo skript se nevykoná. Znění dotazů se ukládá bez vazby na účet a maže po 90 dnech.
 
 **`public`** (bez ověření JWT na bráně) – `request-invite`, `decide-invite`, `admin-requests`:
 
@@ -262,9 +264,9 @@ Toto je technický podklad, ne právní rada. Pro ostrý provoz s cizími uživa
 
 | Sada | Co ověřuje | Výsledek |
 |---|---|---|
-| `test/rls.test.mjs` | Pravidla RLS na skutečném Postgresu (PGlite): izolace map, souborů, klíčů, profilů, zákaz povýšení role, blokace, anonymní přístup, sdílení (vlastník / editor / čtenář), veřejný odkaz, žádosti o pozvánku, vynucení 2FA (`aal2`), pojistky zamčených map | 55/55 |
-| `test/functions.test.ts` | Serverové funkce s falešným poskytovatelem: šifrování, vazba šifry na uživatele, nezveřejnění klíče v chybách, SSRF, limity, přístup k cizím souborům, práva správce, žádosti o pozvánku a jejich schvalování, 2FA a zrušení 2FA správcem | 37/37 |
-| `test/e2e_prod.py` | Aplikace v prohlížeči se simulovaným backendem: přihlášení, pozvánka, ukládání, přílohy, štítky, značky, výběr více, zobrazení včetně Ganttu a časové osy, nastavení klíčů, správa uživatelů, nahrávky s odhadem, záloha a obnova, importy, mobil, 2FA, zamčené mapy (v DB jen šifra, šifrované přílohy, blokace AI a sdílení) | 191/191 |
+| `test/rls.test.mjs` | Pravidla RLS na skutečném Postgresu (PGlite): izolace map, souborů, klíčů, profilů, zákaz povýšení role, blokace, anonymní přístup, sdílení (vlastník / editor / čtenář), veřejný odkaz, žádosti o pozvánku, vynucení 2FA (`aal2`), pojistky zamčených map, tabulky asistenta | 57/57 |
+| `test/functions.test.ts` | Serverové funkce s falešným poskytovatelem: šifrování, vazba šifry na uživatele, nezveřejnění klíče v chybách, SSRF, limity, přístup k cizím souborům, práva správce, žádosti o pozvánku a jejich schvalování, 2FA a zrušení 2FA správcem, asistent nápovědy | 43/43 |
+| `test/e2e_prod.py` | Aplikace v prohlížeči se simulovaným backendem: přihlášení, pozvánka, ukládání, přílohy, štítky, značky, výběr více, zobrazení včetně Ganttu a časové osy, nastavení klíčů, správa uživatelů, nahrávky s odhadem, záloha a obnova, importy, mobil, 2FA, zamčené mapy (v DB jen šifra, šifrované přílohy, blokace AI a sdílení), asistent nápovědy | 201/201 |
 
 Spuštění popisuje [dev/06-testy-nasazeni-provoz.md](dev/06-testy-nasazeni-provoz.md).
 
