@@ -1,0 +1,27 @@
+# Udržuje projekt Supabase na Free plánu aktivní (Free projekty se po týdnu bez aktivity pozastavují).
+# Jednou denně udělá skutečný dotaz do databáze přes veřejné API (funkce public_map s neplatným tokenem
+# → databáze ho vyhodnotí a vrátí null). Používá jen veřejný klíč, který je stejně v config.js na webu.
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: '17 6 * * *'   # denně 6:17 UTC (7:17 / 8:17 v Praze)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dotaz do databáze
+        run: |
+          set -euo pipefail
+          CFG=$(curl -fsS --retry 3 https://mindbranch.cz/config.js)
+          URL=$(printf '%s' "$CFG" | grep -o '"supabaseUrl": *"[^"]*"' | sed 's/.*: *"\(.*\)"/\1/')
+          KEY=$(printf '%s' "$CFG" | grep -o '"supabaseAnonKey": *"[^"]*"' | sed 's/.*: *"\(.*\)"/\1/')
+          test -n "$URL" && test -n "$KEY"
+          CODE=$(curl -sS -o /tmp/out -w '%{http_code}' --retry 3 -X POST "$URL/rest/v1/rpc/public_map" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+            -d '{"p_token":"keepalive"}')
+          echo "HTTP $CODE: $(head -c 200 /tmp/out)"
+          test "$CODE" = 200

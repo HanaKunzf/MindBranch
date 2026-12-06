@@ -49,6 +49,10 @@ Supabase po OAuth / magic linku přesměruje jen na povolené adresy. Pro náhle
 
 Samostatné stagingové Supabase zatím není – rizikové změny schématu proto testuj na lokálním stacku nebo na větvi Supabase (Branching), než je aplikuješ do produkce.
 
+### Úspora kreditů Netlify a keep-alive Supabase
+- `netlify.toml` → `ignore`: produkční build proběhne jen při změně `web/` nebo `tools/netlify-config.mjs`. Merge, který mění jen dokumentaci, testy, migrace, serverové funkce nebo workflow, nový deploy nespustí (a nestojí kredity). Náhledy PR se stavějí vždy.
+- `.github/workflows/keepalive.yml`: na Free plánu Supabase pozastavuje projekty po týdnu bez aktivity. Workflow jednou denně načte veřejný `config.js` z mindbranch.cz a zavolá `rpc/public_map` s neplatným tokenem (skutečný dotaz do DB, odpověď `null`). Spustit ručně: GitHub → Actions → *Supabase keep-alive* → *Run workflow*. GitHub plánované workflow ve veřejném repu vypne po 60 dnech bez commitu – pak ho stačí znovu zapnout v Actions. Po přechodu na Pro workflow smaž.
+
 ## 6.4 Monitoring a logy
 
 | Co | Kde |
