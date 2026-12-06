@@ -2,3 +2,7 @@
 [build]
   publish = "web"
   command = "node tools/netlify-config.mjs"
+  # Nový produkční deploy (15 kreditů) jen při změně webu; změny dokumentace, testů,
+  # migrací, serverových funkcí nebo GitHub workflow build přeskočí.
+  # Náhledy PR se stavějí vždy (exit 1 = stavět).
+  ignore = "if [ \"$CONTEXT\" != production ]; then exit 1; fi; git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- web/ tools/netlify-config.mjs"
