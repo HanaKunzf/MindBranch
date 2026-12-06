@@ -70,7 +70,13 @@ Aplikace nemá vlastní analytiku ani error tracking (záměrně – soukromí).
 ## 6.5 Zálohy a obnova
 
 - **Uživatelská záloha:** úvodní stránka → Zálohovat vše (ZIP, viz [frontend 3.14](03-frontend.md#314-import-export-záloha)).
-- **Databáze:** bezplatný tarif Supabase nemá automatické denní zálohy – pravidelně `npx supabase db dump -f backup.sql` (schéma) a `npx supabase db dump --data-only -f data.sql`. Placený tarif: Database → Backups (+ PITR).
+- **Databáze – noční záloha (GitHub Actions `db-backup.yml`):** Free tarif Supabase nemá automatické zálohy, proto workflow *Záloha databáze* každou noc (1:23 UTC) udělá `supabase db dump` (role, struktura, data včetně `auth.users`), zabalí je a zašifruje GPG (AES-256) heslem `BACKUP_PASSPHRASE`. Výsledek je artefakt běhu, drží se 90 dní. Secrets: `SUPABASE_DB_URL` (Session pooler, GitHub runnery nemají IPv6) a `BACKUP_PASSPHRASE`. Jednou měsíčně si jednu zálohu stáhni mimo GitHub. Placený tarif: Database → Backups (+ PITR), workflow pak může zůstat jako druhá kopie.
+- **Obnova ze zálohy** (vyzkoušet nanečisto na novém prázdném projektu, ne na produkci):
+  1. GitHub → Actions → *Záloha databáze* → běh → Artifacts → stáhnout a rozbalit ZIP.
+  2. `gpg --decrypt mindbranch-db-….tar.gz.gpg > zaloha.tar.gz` (zadat `BACKUP_PASSPHRASE`) a `tar -xzf zaloha.tar.gz`.
+  3. Do cílového projektu: `psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "<připojovací řetězec cíle>"`.
+  4. Ručně znovu: nastavení Auth (Site URL, přesměrování, SMTP, Google, MFA), Vault (`mindbranch_kek` – **bez stejného klíče nejdou dešifrovat uložené AI klíče uživatelů**), `private.app_config`, secrets funkcí, nasazení funkcí, bucket `attachments` a soubory (DB záloha je neobsahuje), `config.js` na Netlify.
+  5. Zamčené mapy jsou v záloze jako šifra a otevřou se původním heslem uživatele.
 - **Storage:** soubory v bucketu `attachments` záloha DB nepokrývá; uživatelské ZIP zálohy je obsahují.
 - **Kód:** GitHub; Netlify drží historii deployů – **rollback webu** = Deploys → starší deploy → *Publish deploy* (nic nestojí).
 - **Rollback DB:** migrace nemají automatický „down“; vrácení = nová migrace, která změnu odstraní.

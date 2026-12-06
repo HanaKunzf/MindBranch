@@ -1,0 +1,60 @@
+# Noční záloha databáze Supabase (Free plán nemá automatické zálohy).
+# Výstup: šifrovaný archiv (GPG, AES-256) jako artefakt běhu, uchovávaný 90 dní.
+# Potřebné secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL    – připojovací řetězec "Session pooler" (Supabase → Connect), včetně hesla
+#   BACKUP_PASSPHRASE  – heslo k záloze (uložené i ve správci hesel; bez něj zálohu neobnovíš)
+# Obnova: docs/dev/06-testy-nasazeni-provoz.md → „Obnova ze zálohy“.
+name: Záloha databáze
+on:
+  schedule:
+    - cron: '23 1 * * *'   # denně 1:23 UTC (2:23 / 3:23 v Praze)
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: db-backup, cancel-in-progress: false }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Kontrola nastavení
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          [ -n "$DB" ] || { echo "::error::Chybí secret SUPABASE_DB_URL"; exit 1; }
+          [ ${#PASS} -ge 16 ] || { echo "::error::Chybí secret BACKUP_PASSPHRASE (aspoň 16 znaků)"; exit 1; }
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Export (role, struktura, data)
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          if supabase db dump --help 2>&1 | grep -q -- '--db-url'; then F="--db-url"; else F="--remote"; fi
+          supabase db dump $F "$DB" -f out/roles.sql --role-only
+          supabase db dump $F "$DB" -f out/schema.sql
+          supabase db dump $F "$DB" -f out/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          for f in roles schema data; do test -s out/$f.sql || { echo "::error::Prázdný soubor $f.sql"; exit 1; }; done
+          grep -q 'public.maps' out/schema.sql || { echo "::error::Ve struktuře chybí tabulka maps"; exit 1; }
+          grep -q 'COPY "auth"."users"\|COPY auth.users' out/data.sql && echo "auth.users: ano" || echo "::warning::V datech nejsou uživatelské účty (auth.users)"
+          date -u +%FT%TZ > out/CREATED_UTC
+          ls -la out
+      - name: Šifrování
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          NAME="mindbranch-db-$(date -u +%Y%m%d-%H%M).tar.gz"
+          tar -czf "$NAME" -C out .
+          printf '%s' "$PASS" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 -o "$NAME.gpg" "$NAME"
+          shred -u "$NAME" out/*.sql
+          echo "ARCHIVE=$NAME.gpg" >> "$GITHUB_ENV"
+          ls -la "$NAME.gpg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCHIVE }}
+          path: ${{ env.ARCHIVE }}
+          retention-days: 90
+          if-no-files-found: error
