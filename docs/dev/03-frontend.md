@@ -93,6 +93,7 @@ Mapa se ukládá jako `maps.data = {root, nodes}`; ostatní metadata jsou sloupc
 | `open` | bool | karta rozbalená přímo v mapě |
 | `priority` | 1–3 | značka priority |
 | `progress` | 0 / 50 / 100 (AI zaokrouhluje na 25) | průběh úkolu |
+| `icons` | pole z `phone`, `wait`, `mail`, `alert`, `question` (pořadí podle `MKI`) | ikony; `iconsOf(n)` vrací jen platné, `setIcon(k)` přepíná u výběru, filtr `TAGF='§<k>'`; import mapuje ikony MindManageru/FreeMindu přes `iconFrom()` |
 | `desc` | text | doplňující text (max ~4 000 znaků z AI) |
 | `files` | pole | přílohy (`kind: file` s cestou ve Storage, nebo `kind: link`) |
 | `start` | `YYYY-MM-DD` | začátek úkolu (Gantt, časová osa, vícedenní událost v kalendáři) |
@@ -210,7 +211,7 @@ Chyby se vyhazují jako `{code, message}` s českou hláškou; volající je zob
 | `rename` | `id`, `text` | přejmenování |
 | `delete` | `id` | smazání větve (ne kořene) |
 | `move` | `id`, `parent` | přesun |
-| `mark` | `id`, `priority?`, `progress?`, `text_more?`, `start?`, `due?`, `time?`, `who?` | značky, text, termíny |
+| `mark` | `id`, `priority?`, `progress?`, `icons?`, `text_more?`, `start?`, `due?`, `time?`, `who?` | značky, ikony, text, termíny |
 
 Max. 100 operací v jednom `commit()` (jedno undo). Prompty jsou anglicky s pravidlem „odpovídej jazykem mapy“.
 
