@@ -25,7 +25,7 @@ jobs:
           [ -n "$DB" ] || { echo "::error::Chybí secret SUPABASE_DB_URL"; exit 1; }
           [ ${#PASS} -ge 16 ] || { echo "::error::Chybí secret BACKUP_PASSPHRASE (aspoň 16 znaků)"; exit 1; }
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with: { version: 2.122.1 }   # pevná verze – 'latest' volá GitHub API a narážel na limit
       - name: Export (role, struktura, data)
         env:
           DB: ${{ secrets.SUPABASE_DB_URL }}
