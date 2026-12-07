@@ -224,6 +224,7 @@ Max. 100 operací v jednom `commit()` (jedno undo). Prompty jsou anglicky s prav
 | MindManager `.mmap` | `parseMMAP` (ZIP → `Document.xml`) | témata, poznámky, priorita, průběh, `StartDate` → `start`, `DueDate` → `due`, zdroje → `who`, odkazy, plovoucí témata pod kořen |
 | XMind `.xmind` | `parseXMind` / `parseXMindXml` | témata, poznámky |
 | FreeMind `.mm`, OPML | `parseFreeMind`, `parseOPML` | témata, poznámky |
+| MindManager 2002–X5 `.mmp` | `parseMMP` (async, `TextDecoder("windows-1250")`, `DecompressionStream("deflate")`) | binární serializace MFC: témata = objekty `TopicC`/`ItemC` (značka třídy, bajt `0x33`, CString), počet potomků = WORD po `0x00 0xFF` před prvním potomkem, odkaz = CString za `0x32`, poznámka prostá (do značky `~`!@#…TeCfMt`) nebo zlib za `dule\x0f\0\0\0`; plovoucí `TopicC` pod kořen; název mapy z hlavičky. Testovací soubor generuje `test/fixtures/make_mmp.py`. |
 
 Export: Markdown osnova (`mdOf` – značky, štítky, `od`/`do`, text, odkazy) a JSON (`pack`). `.ics` pro jednotlivé téma (`icsFor`, vícedenní celodenní událost při `start < due`).
 
