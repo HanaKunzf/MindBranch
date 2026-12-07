@@ -52,7 +52,8 @@ Značky nastavíš v **kartě tématu** (sekce Značky) nebo na kartě **Značky
 
 - **Priorita 1–3** (zkratka `Ctrl+1` až `Ctrl+3`),
 - **Průběh úkolu** 0 %, 50 %, Hotovo,
-- **Bez značek** smaže prioritu i průběh,
+- **Ikony:** Zavolat (telefon), Čeká se (hodiny), Napsat (obálka), Důležité (!), Otázka (?) – jedno téma může mít víc ikon najednou, klikem je zapneš i vypneš,
+- **Bez značek** smaže prioritu, průběh i ikony,
 - **Termín** otevře kartu tématu na datu.
 
 **Více témat najednou:** `Ctrl` (Mac: `⌘`) + klik přidá téma do výběru; na telefonu zapni **Domů → Vybrat více** a klepej na témata. Karta pak hromadně nastaví značky a přidá nebo odebere štítky u všech vybraných, stejně fungují i tlačítka na kartě Značky. `Esc` výběr zruší.
@@ -84,7 +85,7 @@ Karta **Zobrazení**:
 
 Ve všech pohledech funguje filtr podle hlavní větve. Na telefonu se přetahuje za úchyt ⋮⋮.
 
-**Filtr podle štítku:** klik na štítek v kartě nebo **Zobrazení → Štítek** (přehled všech štítků s počty). Témata se štítkem se zvýrazní, ostatní ztlumí a sbalené větve se rozbalí; v kalendáři a na nástěnkách se ostatní skryjí. Filtr zrušíš křížkem v liště nahoře.
+**Filtr podle štítku nebo ikony:** klik na štítek v kartě nebo **Zobrazení → Štítek** (přehled všech použitých ikon a štítků s počty – např. všechno, co je potřeba *Zavolat*). Témata se štítkem se zvýrazní, ostatní ztlumí a sbalené větve se rozbalí; v kalendáři a na nástěnkách se ostatní skryjí. Filtr zrušíš křížkem v liště nahoře.
 
 ## 7. AI
 
@@ -161,7 +162,7 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
   **Odkud to vzít:** Notion (označ bloky → kopírovat, odrážkový seznam zachová odsazení), Word / Google Dokumenty (víceúrovňový seznam), e-mail nebo poznámky. ChatGPT / Claude požádej: *„Napiš to jako odrážkovou osnovu s odsazením, bez dalšího textu.“*
 
   Z vloženého textu se převezme jen struktura a názvy témat. Značky, štítky, termíny a poznámky přenese jen JSON z exportu.
-- **Úvodní stránka → Import → soubor:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy a plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
+- **Úvodní stránka → Import → soubor:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy, plovoucí témata a ikony, které odpovídají ikonám MindBranch (telefon, hodiny, obálka, vykřičník, otazník). Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
 - **⋯ u dlaždice → Exportovat:** osnova v Markdownu (vložíš do Wordu, Notionu, e-mailu) nebo JSON.
 
 ## 8b. Sdílení a spolupráce

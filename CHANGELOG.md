@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.12.0 – 7. 12. 2026
+- **Nové ikony:** Zavolat (telefon), Čeká se (hodiny), Napsat (obálka), Důležité (!), Otázka (?). V kartě tématu, v pásu Značky, v mapě i v seznamových pohledech, filtr podle ikony (Zobrazení → Štítek), export do Markdownu, AI je umí nastavovat. Import z MindManageru (.mmap) a FreeMindu převezme odpovídající ikony.
+- **Oprava:** po vytvoření nové větve (Tab / Enter) se editační pole zobrazilo nad nadřízenou větví, protože se umisťovalo podle začátku animace. Teď je přímo na nové větvi.
+
 ## Provoz – 6. 12. 2026
 - **Noční šifrovaná záloha databáze** (GitHub Actions *Záloha databáze*, artefakty 90 dní) a návod na obnovu.
 - **Keep-alive** pro Supabase Free a úspora kreditů Netlify (produkční deploy jen při změně webu).

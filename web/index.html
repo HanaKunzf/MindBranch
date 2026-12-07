@@ -54,7 +54,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .grp>div{display:flex;gap:2px;flex:1;align-items:flex-start}
 .grp>span{font-size:11px;color:var(--muted);text-align:center;padding:2px 0 3px;white-space:nowrap}
 .rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:54px;min-height:60px;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:12px;white-space:nowrap}
-.rb svg.i{width:24px;height:24px}
+.rb svg.i,.rb svg.rbi{width:24px;height:24px}
 .rb:hover:not(:disabled){background:var(--hov);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
 .rb:disabled{opacity:.35;cursor:default}
 .rb.on{background:var(--hov);border-color:var(--accent)}
@@ -613,7 +613,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <li><b>Přílohy:</b> soubor do 50 MB nebo odkaz (OneDrive, Google Disk). Soubory vidíš ty a lidé, se kterými mapu sdílíš.</li>
     <li>Termín přidáš do kalendáře tlačítky <b>Google Kalendář</b>, <b>Outlook 365</b> nebo <b>Stáhnout .ics</b> (Apple Kalendář a další). Upozornění si případně nastavíš přímo v kalendáři.</li></ul></div></details>
   <details><summary>Značky a hromadné úpravy</summary><div><ul>
-    <li>Značky (priorita 1–3, průběh 0 / 50 / 100 %) nastavíš v kartě tématu nebo na kartě <b>Značky</b> v horní liště.</li>
+    <li>Značky (priorita 1–3, průběh 0 / 50 / 100 % a ikony Zavolat, Čeká se, Napsat, Důležité, Otázka) nastavíš v kartě tématu nebo na kartě <b>Značky</b> v horní liště. Podle ikony jde i filtrovat (Zobrazení → Štítek).</li>
     <li>Více témat najednou: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + klik, na telefonu <b>Domů → Vybrat více</b>. Karta pak nastaví značky a přidá nebo odebere štítky u všech vybraných.</li>
     <li><kbd>Esc</kbd> nebo klik do prázdna výběr zruší.</li></ul></div></details>
   <details><summary>Zobrazení a filtr štítků</summary><div><ul>
@@ -781,7 +781,7 @@ function wrapText(t,font,max){mctx.font=font;const out=[];for(const para of Stri
     const tt=line?line+' '+w:w;if(line&&mctx.measureText(tt).width>max){out.push(line);line=w}else line=tt}out.push(line)}return out}
 const CW=320;
 function measure(id){const n=M.nodes[id],sh=shape(id),s=ST[sh],files=n.files||[],hasX=!!(n.desc||files.length);
-  const mk=(n.priority?1:0)+(n.progress!=null?1:0),card=!!(n.open&&hasX);n._st=sh;n._sh=card&&sh==='line'?'box':sh;n._x=hasX;n._card=card;
+  const mk=(n.priority?1:0)+(n.progress!=null?1:0)+iconsOf(n).length,card=!!(n.open&&hasX);n._st=sh;n._sh=card&&sh==='line'?'box':sh;n._x=hasX;n._card=card;
   n._mw=mk?mk*22+4:0;n._nw=hasX?28:0;n._m=meta(n);
   const font=`${s.w} ${s.s}px ${FONT}`;n._l=wrapText(n.text||' ',font,card?CW-s.px*2-n._mw-n._nw:s.max);mctx.font=font;
   let tw=Math.max(...n._l.map(l=>mctx.measureText(l).width),24),mh=0;
@@ -808,11 +808,22 @@ function orgPlace(pid){const P=M.nodes[pid],pt=T[pid],ks=kids(pid);if(!ks.length
 /* ---------- render ---------- */
 let elN={},elE={};
 function visible(){const out=[];const walk=id=>{out.push(id);for(const c of kids(id))walk(c)};walk(M.root);return out}
+const MKI=[['phone','Zavolat','#2f7bd8'],['wait','Čeká se','#8a63d2'],['mail','Napsat','#1f9aa5'],['alert','Důležité','#d9433b'],['question','Otázka','#e08a1e']];
+const MKI_K=MKI.map(x=>x[0]),mkiOf=k=>MKI.find(x=>x[0]===k);
+const iconsOf=n=>Array.isArray(n.icons)?MKI_K.filter(k=>n.icons.includes(k)):[];
+function iconGlyph(k,cx){const c=mkiOf(k)[2];let g='';
+  if(k==='alert'||k==='question')g=`<text x="0" y="0.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#fff">${k==='alert'?'!':'?'}</text>`;
+  else if(k==='phone')g='<path d="M-3.6-4.6c.6-.6 1.5-.5 1.9.2l.9 1.5c.3.5.2 1.1-.2 1.5l-.6.5c.5 1.2 1.4 2.1 2.6 2.6l.5-.6c.4-.4 1-.5 1.5-.2l1.5.9c.7.4.8 1.3.2 1.9l-.8.8c-.9.9-2.3 1-3.4.3C-.7 3.9-3.1 1.5-4.4-1.4c-.5-1.1-.3-2.4.5-3.2z" fill="#fff"/>';
+  else if(k==='wait')g='<circle r="5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M0-2.8V0l2 1.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  else if(k==='mail')g='<rect x="-5" y="-3.6" width="10" height="7.2" rx="1" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M-4.6-3l4.6 3.4 4.6-3.4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linejoin="round"/>';
+  return `<g transform="translate(${cx} 0)"><circle r="9" fill="${c}"/>${g}<title>${mkiOf(k)[1]}</title></g>`}
+const iconSvg=k=>`<svg class="pg" viewBox="-12 -12 24 24" aria-label="${mkiOf(k)[1]}">${iconGlyph(k,0)}</svg>`;
 function marker(n,x){let s='';
   if(n.priority){s+=`<circle cx="${x+9}" cy="0" r="9" fill="${PRI[n.priority-1]}"/><text x="${x+9}" y="0" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#fff">${n.priority}</text>`;x+=22}
   if(n.progress!=null){const p=n.progress,cx=x+9;s+=`<circle cx="${cx}" cy="0" r="8.5" fill="var(--card)" stroke="#3aa655" stroke-width="1.6"/>`;
     if(p>=100)s+=`<circle cx="${cx}" cy="0" r="8.5" fill="#3aa655"/><path d="M${cx-4} 0l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-    else if(p>0){const a=2*Math.PI*p/100,ex=cx+7*Math.sin(a),ey=-7*Math.cos(a);s+=`<path d="M${cx} 0V-7A7 7 0 ${p>50?1:0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}Z" fill="#3aa655"/>`}}
+    else if(p>0){const a=2*Math.PI*p/100,ex=cx+7*Math.sin(a),ey=-7*Math.cos(a);s+=`<path d="M${cx} 0V-7A7 7 0 ${p>50?1:0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}Z" fill="#3aa655"/>`}x+=22}
+  for(const k of iconsOf(n)){s+=iconGlyph(k,x+9);x+=22}
   return s}
 function renderStructure(){const vis=visible();let eh='',nh='';
   for(const id of vis){const n=M.nodes[id],sh=n._sh,c=colorOf(id),s=ST[n._st],dir=T[id].dir,w=n.w,h=n.h;
@@ -871,7 +882,7 @@ function ensureVisible(id){const t=T[id];if(!t)return;const n=M.nodes[id],p=toSc
   let dx=0,dy=0;if(p.x-mx<0)dx=mx-p.x;const pr=$('#props'),R=(!pr.hidden&&innerWidth>700)?pr.getBoundingClientRect().left-10:innerWidth;if(p.x+mx>R)dx=R-mx-p.x;if(p.y<top)dy=top-p.y;if(p.y>bot)dy=bot-p.y;if(dx||dy){view.x+=dx;view.y+=dy;setView()}}
 
 /* ---------- history + mutations ---------- */
-const KEYS=['side','color','collapsed','priority','progress','desc','files','open','start','due','time','dur','remind','who','gcal','tags'];
+const KEYS=['side','color','collapsed','priority','progress','desc','files','open','start','due','time','dur','remind','who','gcal','tags','icons'];
 const tagStr=t=>typeof t==='string'?t:t&&typeof t==='object'?Object.keys(t).sort((a,b)=>a-b).map(k=>t[k]).join(''):'';
 function fixTags(n){if(n&&Array.isArray(n.tags)){n.tags=n.tags.map(tagStr).map(x=>x.trim()).filter(Boolean);if(!n.tags.length)delete n.tags}return n}
 function strip(nodes){const o={};for(const id in nodes){const n=nodes[id];if(n.note&&!n.desc)n.desc=n.note;o[id]={id:n.id,text:n.text,parent:n.parent,children:[...n.children]};for(const k of KEYS){const v=n[k];if(v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))o[id][k]=k==='tags'?v.map(tagStr).filter(Boolean):Array.isArray(v)?v.map(x=>x&&typeof x==='object'?{...x}:x):v}}return o}
@@ -904,7 +915,7 @@ function setLayout(l){if(M.layout===l)return;commit(()=>{M.layout=l});fit()}
 
 /* ---------- inline edit ---------- */
 const ed=$('#ed');let editId=null;
-function startEdit(id,selectAll,initial){if(roBlock())return;const n=M.nodes[id],t=T[id];if(!t)return;editId=id;const c=cur[id]||t,p=toScreen(c.x,c.y);
+function startEdit(id,selectAll,initial){if(roBlock())return;const n=M.nodes[id],t=T[id];if(!t)return;editId=id;const p=toScreen(t.x,t.y); // cílová pozice – nová větev se teprve vysouvá z rodiče
   const w=Math.max(180,Math.min(innerWidth-20,n.w*view.k+40)),h=Math.max(46,Math.min(n.h,60)*view.k);
   Object.assign(ed.style,{left:Math.max(10,Math.min(innerWidth-w-10,p.x-w/2))+'px',top:(p.y-h/2)+'px',width:w+'px',height:h+'px',fontSize:Math.max(16,ST[n._st].s*view.k)+'px',fontWeight:ST[n._st].w});
   ed.value=initial!=null?initial:n.text;ed.hidden=false;ed.focus();if(selectAll&&initial==null)ed.select();else ed.setSelectionRange(ed.value.length,ed.value.length)}
@@ -976,14 +987,14 @@ function nav(k){const n=M.nodes[sel],dir=T[sel].dir,P=n.parent&&M.nodes[n.parent
 /* ---------- ribbon ---------- */
 const RIB={
  'Domů':[['Vložit',[['sub','Podtéma',()=>addChild(),1],['top','Téma',()=>addSib(),1]]],['Výběr',[['pick','Vybrat více',togglePickMode,0,'pick']]],['Úpravy',[['edit','Přejmenovat',()=>startEdit(sel,true),1],['del','Odstranit',delSel,1],['fold','Sbalit větev',()=>fold(),1]]],['Karta',[['card','Karta',()=>toggleProps(true),1],['expand','Rozbalit',()=>toggleOpen(sel),1]]],['Mapa',[['fit','Vycentrovat',fit],['lock','Zámek',openLock,0,'lock']]]],
- 'Značky':[['Priorita',[['p1','Priorita 1',()=>togglePri(1),1],['p2','Priorita 2',()=>togglePri(2),1],['p3','Priorita 3',()=>togglePri(3),1]]],['Průběh úkolu',[['g0','0 %',()=>toggleProg(0),1],['g50','50 %',()=>toggleProg(50),1],['g100','Hotovo',()=>toggleProg(100),1]]],['',[['clear','Bez značek',clearMarks,1],['cal','Termín',()=>{toggleProps(true);$('#pDue').focus()},1]]]],
+ 'Značky':[['Priorita',[['p1','Priorita 1',()=>togglePri(1),1],['p2','Priorita 2',()=>togglePri(2),1],['p3','Priorita 3',()=>togglePri(3),1]]],['Průběh úkolu',[['g0','0 %',()=>toggleProg(0),1],['g50','50 %',()=>toggleProg(50),1],['g100','Hotovo',()=>toggleProg(100),1]]],['Ikony',MKI.map(([k,l])=>['i:'+k,l,()=>setIcon(k),1])],['',[['clear','Bez značek',clearMarks,1],['cal','Termín',()=>{toggleProps(true);$('#pDue').focus()},1]]]],
  'Návrh':[['Rozvržení',[['map','Mapa',()=>setLayout('map'),0,'map',1],['right','Vpravo',()=>setLayout('right'),0,'right',1],['org','Organigram',()=>setLayout('org'),0,'org',1]]],['Formát',[['color','Barva větve',b=>showPop(b),1]]]],
  'Zobrazení':[['Zobrazení',[['map','Mapa',()=>showView('map'),0,'v:map'],['outline','Osnova',()=>showView('outline'),0,'v:outline'],['calv','Kalendář',()=>showView('cal'),0,'v:cal'],['gantt','Gantt',()=>showView('gantt'),0,'v:gantt'],['tline','Časová osa',()=>showView('timeline'),0,'v:timeline'],['prio','Priority',()=>showView('prio'),0,'v:prio'],['board','Stav úkolů',()=>showView('board'),0,'v:board'],['matrix','Matice',()=>showView('matrix'),0,'v:matrix']]],['Filtr',[['tag','Štítek',e=>openTagMenu(e),0,'tagf']]],['Úrovně mapy',[['l1','Úroveň 1',()=>showLevel(1),0,null,1],['l2','Úroveň 2',()=>showLevel(2),0,null,1],['all','Vše',()=>showLevel(0),0,null,1]]],['Lupa',[['zin','Přiblížit',()=>zoom(1.2),0,null,1],['zout','Oddálit',()=>zoom(1/1.2),0,null,1],['fit','Celá mapa',fit,0,null,1]]]],
  'AI':[['Témata',[['spark','Nápady',()=>aiExpand(sel),1],['steps','Rozdělit na kroky',()=>aiOps('Rozděl vybrané téma na konkrétní kroky (podtémata) v logickém pořadí.'),1]]],['Mapa',[['risk','Najít rizika',()=>aiOps('Přidej hlavní větev Rizika s nejdůležitějšími riziky této mapy, každé s krátkým opatřením jako podtématem.')],['group','Uspořádat',()=>aiOps('Uspořádej mapu logičtěji: seskup podobná témata, sjednoť názvy, nic důležitého nemaž.')],['newai','Nová mapa z AI',newAiMap]]],['Nahrávka',[['media','Z audia / videa',startMedia]]]]};
 let tab='Domů';
 $('#tabs').innerHTML=Object.keys(RIB).map(t=>`<button class="tab" role="tab" data-tab="${t}" aria-selected="${t===tab}">${t}</button>`).join('');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));renderRibbon()});
-function btnIcon(k){if(/^p\d$/.test(k))return`<span class="mk" style="background:${PRI[k[1]-1]}">${k[1]}</span>`;
+function btnIcon(k){if(k.startsWith('i:'))return iconSvg(k.slice(2)).replace('class="pg"','class="pg rbi"');if(/^p\d$/.test(k))return`<span class="mk" style="background:${PRI[k[1]-1]}">${k[1]}</span>`;
   if(/^g\d+$/.test(k))return`<svg class="i" viewBox="-12 -12 24 24" style="stroke:none">${marker({progress:+k.slice(1)},-9)}</svg>`;return ic(k)}
 function isOn(k){if(!k||!M)return false;if(k==='tagf')return!!TAGF;if(k==='lock')return!!M.lock;if(k==='pick')return PICK;return k.startsWith('v:')?VIEW===k.slice(2):(M.layout||'map')===k}
 function renderRibbon(){let h='';RIB[tab].forEach((g,gi)=>{h+=`<div class="grp"><div>`;g[1].forEach((b,bi)=>{const on=isOn(b[4]);h+=`<button class="rb${on?' on':''}" data-g="${gi}" data-b="${bi}" data-need="${b[3]?1:0}">${btnIcon(b[0])}<span>${b[1]}</span></button>`});h+=`</div><span>${g[0]}</span></div>`});
@@ -991,8 +1002,10 @@ function renderRibbon(){let h='';RIB[tab].forEach((g,gi)=>{h+=`<div class="grp">
 $('#ribbon').addEventListener('click',e=>{const b=e.target.closest('.rb');if(!b||b.disabled)return;RIB[tab][b.dataset.g][1][b.dataset.b][2](b)});
 function setMark(k,v){const ids=targets();if(!ids.length)return;const all=ids.every(id=>M.nodes[id][k]===v);commit(()=>{for(const id of ids){if(all||v==null)delete M.nodes[id][k];else M.nodes[id][k]=v}})}
 function togglePri(p){setMark('priority',p)}
+function setIcon(k){const ids=targets();if(!ids.length||!MKI_K.includes(k))return;const all=ids.every(id=>iconsOf(M.nodes[id]).includes(k));
+  commit(()=>{for(const id of ids){const n=M.nodes[id];let a=iconsOf(n);a=all?a.filter(x=>x!==k):[...new Set([...a,k])];a=MKI_K.filter(x=>a.includes(x));if(a.length)n.icons=a;else delete n.icons}})}
 function toggleProg(p){setMark('progress',p)}
-function clearMarks(){const ids=targets();if(ids.length)commit(()=>{for(const id of ids){delete M.nodes[id].priority;delete M.nodes[id].progress}})}
+function clearMarks(){const ids=targets();if(ids.length)commit(()=>{for(const id of ids){delete M.nodes[id].priority;delete M.nodes[id].progress;delete M.nodes[id].icons}})}
 $('#colors').innerHTML=`<button class="sw auto" data-c="" aria-label="Automatická barva"></button>`+PAL.map(p=>`<button class="sw" data-c="${p}" style="background:${p}" aria-label="Barva"></button>`).join('');
 $('#colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!sel)return;const c=b.dataset.c;setProp('color',c||null);hidePop()});
 function showPop(btn){const p=$('#colPop'),r=btn.getBoundingClientRect();p.hidden=false;const pr=p.getBoundingClientRect();p.style.left=Math.max(10,Math.min(innerWidth-pr.width-10,r.left))+'px';p.style.top=(r.bottom+6)+'px'}
@@ -1027,15 +1040,17 @@ function syncProps(){const p=$('#props');p.hidden=!propsOpen||!sel||!M.nodes[sel
   syncCal(n)}
 /* ---------- štítky ---------- */
 let TAGF=null;
-const hasTagF=id=>{const n=M.nodes[id];return!!(n&&(n.tags||[]).some(t=>t.toLowerCase()===TAGF))};
+const hasTagF=id=>{const n=M.nodes[id];if(!n)return false;if(TAGF&&TAGF.startsWith('§'))return iconsOf(n).includes(TAGF.slice(1));return(n.tags||[]).some(t=>t.toLowerCase()===TAGF)};
 function tagDim(id){if(!TAGF)return'';if(hasTagF(id))return' tmatch';for(const k of M.nodes[id].children||[])if(subHas(k))return'';return' dim'}
 function subHas(id){if(hasTagF(id))return true;for(const k of M.nodes[id].children||[])if(subHas(k))return true;return false}
 function setTagF(t){TAGF=t?t.toLowerCase():null;if(TAGF){let open=false;for(const n of Object.values(M.nodes))if(hasTagF(n.id)){let p=M.nodes[n.parent];while(p){if(p.collapsed){p.collapsed=false;open=true}p=M.nodes[p.parent]}}if(open)changed()}
   syncTagF();refresh(true);renderRibbon();if(VIEW!=='map')renderView()}
-function syncTagF(){const el=$('#tagf');if(!el)return;if(!TAGF||!M){el.hidden=true;return}const name=allTags().find(t=>t.toLowerCase()===TAGF)||TAGF;const c=Object.values(M.nodes).filter(n=>hasTagF(n.id)).length;
-  el.hidden=false;el.style.top=(topH()+10)+'px';el.querySelector('b').textContent='#'+name;el.querySelector('span').textContent=c===1?'1 téma':c>1&&c<5?`${c} témata`:`${c} témat`}
+function syncTagF(){const el=$('#tagf');if(!el)return;if(!TAGF||!M){el.hidden=true;return}const ico=TAGF.startsWith('§')&&mkiOf(TAGF.slice(1)),name=ico?ico[1]:(allTags().find(t=>t.toLowerCase()===TAGF)||TAGF);const c=Object.values(M.nodes).filter(n=>hasTagF(n.id)).length;
+  el.hidden=false;el.style.top=(topH()+10)+'px';el.querySelector('b').textContent=(ico?'':'#')+name;el.querySelector('span').textContent=c===1?'1 téma':c>1&&c<5?`${c} témata`:`${c} témat`}
 function openTagMenu(e){const m=$('#tagMenu'),tags=allTags();const cnt=t=>Object.values(M.nodes).filter(n=>(n.tags||[]).some(x=>x.toLowerCase()===t.toLowerCase())).length;
-  m.innerHTML=tags.length?tags.map(t=>`<button type="button" role="menuitemradio" aria-checked="${t.toLowerCase()===TAGF}" data-tag="${esc(t)}"><span class="tag" style="--tc:${tagCol(t)}">${esc(t)}</span> <small>${cnt(t)}</small></button>`).join('')+(TAGF?'<button type="button" data-tag="">Zrušit filtr</button>':''):'<p class="hint" style="padding:8px 10px;margin:0">V mapě zatím nejsou žádné štítky. Přidáš je v kartě tématu.</p>';
+  const icoUsed=MKI.filter(([k])=>Object.values(M.nodes).some(n=>iconsOf(n).includes(k)));
+  const icoH=icoUsed.map(([k,l])=>`<button type="button" role="menuitemradio" aria-checked="${TAGF==='§'+k}" data-tag="§${k}">${iconSvg(k)} ${l} <small>${Object.values(M.nodes).filter(n=>iconsOf(n).includes(k)).length}</small></button>`).join('');
+  m.innerHTML=icoH+(tags.length?tags.map(t=>`<button type="button" role="menuitemradio" aria-checked="${t.toLowerCase()===TAGF}" data-tag="${esc(t)}"><span class="tag" style="--tc:${tagCol(t)}">${esc(t)}</span> <small>${cnt(t)}</small></button>`).join('')+(TAGF?'<button type="button" data-tag="">Zrušit filtr</button>':''):(icoH?(TAGF?'<button type="button" data-tag="">Zrušit filtr</button>':''):'<p class="hint" style="padding:8px 10px;margin:0">V mapě zatím nejsou žádné štítky ani ikony. Přidáš je v kartě tématu.</p>'));
   const anchor=(e&&e.getBoundingClientRect?e:$('header'));setTimeout(()=>{const r=anchor.getBoundingClientRect();m.hidden=false;m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px'},0)}
 const tagCol=t=>{let h=0;for(const c of t.toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 const allTags=()=>{const m=new Map();for(const x of Object.values(M.nodes))for(const t of x.tags||[])if(!m.has(t.toLowerCase()))m.set(t.toLowerCase(),t);return[...m.values()].sort((a,b)=>a.localeCompare(b,'cs'))};
@@ -1043,6 +1058,7 @@ function renderMarks(){const ids=targets(),box=$('#pMarks');if(!ids.length){box.
   const b=(k,v,label,inner)=>`<button type="button" class="mkb" data-k="${k}" data-v="${v}" aria-pressed="${all(k,v)}" title="${label}">${inner}</button>`;
   box.innerHTML=[1,2,3].map(p=>b('priority',p,'Priorita '+p,`<span class="mk" style="background:${PRI[p-1]}">${p}</span>`)).join('')+'<span class="mksep"></span>'+
     [[0,'0 %'],[50,'50 %'],[100,'Hotovo']].map(([v,l])=>b('progress',v,l,`<svg class="pg" viewBox="-12 -12 24 24">${marker({progress:v},-9)}</svg>`)).join('')+
+    '<span class="mksep"></span>'+MKI.map(([k,l])=>`<button type="button" class="mkb" data-k="icon" data-v="${k}" aria-pressed="${ids.every(id=>iconsOf(M.nodes[id]).includes(k))}" title="${l}">${iconSvg(k)}</button>`).join('')+
     `<button type="button" class="mkb clr" data-k="clear" title="Bez značek">Bez značek</button>`}
 function renderTags(n){if(MULTI.size>1){const ids=targets(),m=new Map();for(const id of ids)for(const t of M.nodes[id].tags||[])m.set(t.toLowerCase(),t);n={tags:[...m.values()]}}
   const box=$('#pTags');box.innerHTML='';(n.tags||[]).forEach((t,i)=>{const c=document.createElement('span');c.className='tag';c.style.setProperty('--tc',tagCol(t));const lb=document.createElement('button');lb.type='button';lb.className='tl';lb.textContent=t;lb.title='Zvýraznit v mapě všechna témata se štítkem '+t;lb.onclick=()=>setTagF(TAGF===t.toLowerCase()?null:t);c.append(lb);
@@ -1052,7 +1068,7 @@ function removeTag(t){const lt=t.toLowerCase(),ids=targets();commit(()=>{for(con
 function addTag(raw){const ids=targets();if(!ids.length)return;const parts=String(raw).split(',').map(t=>t.replace(/^#/,'').trim().replace(/\s+/g,' ').slice(0,30)).filter(Boolean);if(!parts.length)return;
   const known=new Map(allTags().map(t=>[t.toLowerCase(),t]));commit(()=>{for(const id of ids){const n=M.nodes[id];n.tags=n.tags||[];for(let t of parts){t=known.get(t.toLowerCase())||t;if(n.tags.length<10&&!n.tags.some(x=>x.toLowerCase()===t.toLowerCase()))n.tags.push(t)}}})}
 function togglePickMode(){PICK=!PICK;if(!PICK&&MULTI.size>1){MULTI.clear();renderStructure()}renderRibbon();syncUI();say(PICK?'Výběr více: klepni na témata, která chceš označit. Značky a štítky pak přidáš v kartě.':'')}
-$('#pMarks').addEventListener('click',e=>{const b=e.target.closest('.mkb');if(!b)return;if(b.dataset.k==='clear')clearMarks();else setMark(b.dataset.k,+b.dataset.v)});
+$('#pMarks').addEventListener('click',e=>{const b=e.target.closest('.mkb');if(!b)return;if(b.dataset.k==='clear')clearMarks();else if(b.dataset.k==='icon')setIcon(b.dataset.v);else setMark(b.dataset.k,+b.dataset.v)});
 $('#pTagIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addTag(e.target.value);e.target.value=''}else if(e.key==='Backspace'&&!e.target.value&&sel&&MULTI.size<2&&(M.nodes[sel].tags||[]).length){const n=M.nodes[sel];commit(()=>{n.tags.pop();if(!n.tags.length)delete n.tags})}});
 $('#pTagIn').addEventListener('change',e=>{if(e.target.value.trim()){addTag(e.target.value);e.target.value=''}});
 const saveField=(s,k,fn)=>$(s).addEventListener('change',e=>{if(!sel)return;let v=e.target.value.trim();v=fn?fn(v):(v||null);const cur=M.nodes[sel][k];if((cur??null)!==(v??null))setProp(k,v)});
@@ -1105,7 +1121,7 @@ const isEmpty=()=>M.nodes[M.root].children.length===0;
 /* ---------- AI ---------- */
 function say(t,err){const m=$('#msg');m.textContent=t||'';m.classList.toggle('err',!!err);clearTimeout(say.t);if(t&&!aiBusy)say.t=setTimeout(()=>m.textContent='',8000)}
 function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('AI nevrátila platná data.');return JSON.parse(t.slice(a,b+1))}
-function outline(){let s='';const w=(id,d)=>{const n=M.nodes[id];s+='  '.repeat(d)+`- [${id}] ${n.text}${n.priority?` (P${n.priority})`:''}${n.progress!=null?` (${n.progress}%)`:''}${n.desc?` (text: ${n.desc.slice(0,80).replace(/\n/g,' ')})`:''}${n.start?` (start ${n.start})`:''}${n.due?` (due ${n.due}${n.time?' '+n.time:''})`:''}\n`;for(const c of n.children)w(c,d+1)};w(M.root,0);return s}
+function outline(){let s='';const w=(id,d)=>{const n=M.nodes[id];s+='  '.repeat(d)+`- [${id}] ${n.text}${n.priority?` (P${n.priority})`:''}${n.progress!=null?` (${n.progress}%)`:''}${iconsOf(n).length?` (ikony: ${iconsOf(n).join(',')})`:''}${n.desc?` (text: ${n.desc.slice(0,80).replace(/\n/g,' ')})`:''}${n.start?` (start ${n.start})`:''}${n.due?` (due ${n.due}${n.time?' '+n.time:''})`:''}\n`;for(const c of n.children)w(c,d+1)};w(M.root,0);return s}
 async function ask(prompt,label){if(lockBlock('Použití AI'))return null;if(!sample||aiBusy)return null;const ctl=new AbortController();aiBusy=ctl;$('#aiForm').classList.add('busy');say(label||'AI přemýšlí…');syncUI();
   try{const r=await sample(prompt,{signal:ctl.signal,modelTier:'default'});return parseJSON(r.text)}
   catch(e){if(e?.code==='not_granted'){sample=null;say('AI nebyla povolena.',true)}else if(e?.code==='rate_limited')say('AI je teď vytížená, zkus to za chvíli.',true);else say((e&&e.message)||'AI se nepodařilo zavolat.',true);return null}
@@ -1119,7 +1135,7 @@ async function aiExpand(id){if(!id||!M.nodes[id])return;const path=[];let n=M.no
   const j=await ask(`Mind map. Path from the central topic to the selected topic: ${path.join(' > ')}.\nExisting subtopics of "${M.nodes[id].text}": ${JSON.stringify(ex)}.\nSuggest 4–6 new, distinct, practical subtopics for "${M.nodes[id].text}" that do not repeat existing ones. Return JSON: {"items":["..."]}. ${RULES}`,'AI hledá nápady…');
   if(!j||!Array.isArray(j.items)||!M.nodes[id])return;const added=[];commit(()=>{for(const t of j.items.slice(0,8))if(t)added.push(addNode(id,String(t).slice(0,120)))});
   if(added.length){ensureVisible(added[added.length-1]);say(`Přidáno ${added.length} nápadů.`)}}
-async function aiOps(instr){const j=await ask(`You are editing a mind map (MindManager-style: topics can have priority 1–3, task progress 0–100 %, a longer supplementary text, a due/end date YYYY-MM-DD with optional time HH:MM, an optional start date YYYY-MM-DD for project schedules (Gantt) and a person responsible). Current map as an outline, ids in brackets:\n${outline()}\n${sel?`Selected topic: [${sel}] ${M.nodes[sel].text}\n`:''}Request: "${instr}"\n\nReturn JSON: {"message":"one short sentence to the user","ops":[...]}\nAllowed ops:\n{"op":"add","ref":"a1","parent":"<id or earlier ref>","text":"..."}\n{"op":"rename","id":"<id>","text":"..."}\n{"op":"delete","id":"<id>"}\n{"op":"move","id":"<id or ref>","parent":"<id or ref>"}\n{"op":"mark","id":"<id or ref>","priority":1,"progress":50,"text_more":"longer supplementary text","start":"2027-01-10","due":"2027-01-31","time":"09:00","who":"..."} (any subset; priority 0 or progress -1 removes)\nUse only ids that exist. Never delete the central topic. If the request is a question, answer in "message" and return no ops. ${RULES}`);
+async function aiOps(instr){const j=await ask(`You are editing a mind map (MindManager-style: topics can have priority 1–3, task progress 0–100 %, a longer supplementary text, a due/end date YYYY-MM-DD with optional time HH:MM, an optional start date YYYY-MM-DD for project schedules (Gantt) and a person responsible, and marker icons: phone=call someone, wait=pending/waiting, mail=write to someone, alert=important, question=open question). Current map as an outline, ids in brackets:\n${outline()}\n${sel?`Selected topic: [${sel}] ${M.nodes[sel].text}\n`:''}Request: "${instr}"\n\nReturn JSON: {"message":"one short sentence to the user","ops":[...]}\nAllowed ops:\n{"op":"add","ref":"a1","parent":"<id or earlier ref>","text":"..."}\n{"op":"rename","id":"<id>","text":"..."}\n{"op":"delete","id":"<id>"}\n{"op":"move","id":"<id or ref>","parent":"<id or ref>"}\n{"op":"mark","id":"<id or ref>","priority":1,"progress":50,"text_more":"longer supplementary text","start":"2027-01-10","due":"2027-01-31","time":"09:00","who":"...","icons":["phone"]} (any subset; priority 0 or progress -1 removes; icons replaces the list, [] removes)\nUse only ids that exist. Never delete the central topic. If the request is a question, answer in "message" and return no ops. ${RULES}`);
   if(!j)return;const ops=Array.isArray(j.ops)?j.ops:[];let cnt=0,first=null;
   if(ops.length)commit(()=>{const refs={},rid=x=>refs[x]||x;
     for(const o of ops.slice(0,100)){try{const id=rid(o.id);
@@ -1130,7 +1146,7 @@ async function aiOps(instr){const j=await ask(`You are editing a mind map (MindM
       else if(o.op==='mark'&&M.nodes[id]){const n=M.nodes[id];
         if(o.priority!=null){const p=+o.priority;if(p>=1&&p<=3)n.priority=p;else delete n.priority}
         if(o.progress!=null){const p=+o.progress;if(p>=0&&p<=100)n.progress=Math.round(p/25)*25;else delete n.progress}
-        const more=typeof o.text_more==='string'?o.text_more:typeof o.note==='string'?o.note:null;if(more!=null)n.desc=more.slice(0,4000);if(typeof o.time==='string'&&/^\d{2}:\d{2}$/.test(o.time))n.time=o.time;if(typeof o.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.due))n.due=o.due;if(typeof o.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.start))n.start=o.start;if(typeof o.who==='string')n.who=o.who.slice(0,40);cnt++}}catch(_){}}});
+        const more=typeof o.text_more==='string'?o.text_more:typeof o.note==='string'?o.note:null;if(more!=null)n.desc=more.slice(0,4000);if(typeof o.time==='string'&&/^\d{2}:\d{2}$/.test(o.time))n.time=o.time;if(typeof o.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.due))n.due=o.due;if(typeof o.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.start))n.start=o.start;if(typeof o.who==='string')n.who=o.who.slice(0,40);if(Array.isArray(o.icons)){const a=MKI_K.filter(k=>o.icons.includes(k));if(a.length)n.icons=a;else delete n.icons}cnt++}}catch(_){}}});
   if(first)ensureVisible(first);say((j.message?String(j.message):'Hotovo.')+(cnt?` (${cnt} změn)`:''))}
 $('#aiForm').addEventListener('submit',e=>{e.preventDefault();if(!sample){if(ME)openSettings();return}const v=$('#prompt').value.trim();if(!v)return;$('#prompt').value='';$('#prompt').blur();isEmpty()?aiGenerate(v):aiOps(v)});
 
@@ -1214,7 +1230,7 @@ addEventListener('resize',()=>{if(HOME)$('#home').style.top=$('header').getBound
 function newBlank(){hideHome();openMap(newMap(),true);select(M.root);startEdit(M.root,true)}
 function newAiMap(){hideHome();openMap(newMap(),true);syncUI();$('#prompt').focus();say(sample?'Napiš téma a AI vytvoří celou mapu.':'Nejdřív si v Nastavení AI ulož svůj klíč.',!sample);if(!sample)openSettings()}
 function toMd(){return mdOf(M)}
-function mdOf(M){let s=`# ${M.title}\n\n`;const w=(id,d)=>{const n=M.nodes[id],tags=[n.priority?'P'+n.priority:'',n.progress!=null?n.progress+' %':'',n.start?'od '+n.start:'',n.due?'do '+n.due+(n.time?' '+n.time:''):'',n.who||'',...(n.tags||[]).map(t=>'#'+t)].filter(Boolean);
+function mdOf(M){let s=`# ${M.title}\n\n`;const w=(id,d)=>{const n=M.nodes[id],tags=[n.priority?'P'+n.priority:'',n.progress!=null?n.progress+' %':'',n.start?'od '+n.start:'',n.due?'do '+n.due+(n.time?' '+n.time:''):'',n.who||'',...iconsOf(n).map(k=>mkiOf(k)[1]),...(n.tags||[]).map(t=>'#'+t)].filter(Boolean);
   s+='  '.repeat(d)+'- '+n.text+(tags.length?` (${tags.join(', ')})`:'')+'\n';if(n.desc)s+='  '.repeat(d+1)+'> '+n.desc.replace(/\n+/g,' ')+'\n';for(const f of n.files||[])if(f.kind==='link')s+='  '.repeat(d+1)+`> [${f.name}](${f.url})\n`;for(const c of n.children)w(c,d+1)};w(M.root,0);return s}
 function openExp(){$('#mdOut').value=toMd();$('#expSheet').hidden=false}
 function openImp(){$('#expSheet').hidden=true;$('#impSheet').hidden=false;setTimeout(()=>$('#imp').focus(),30)}
@@ -1248,7 +1264,7 @@ const pass=n=>!vFilter||!M.nodes[vFilter]||isDesc(n.id,vFilter);
 const GRIP='<span class="gr" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>';
 function itemHTML(n,o={}){const b=branchOf(n),bits=[];if(!o.noBranch&&b.id!==n.id)bits.push(b.text);
   if(n.due)bits.push(o.noDate?(n.time||''):(n.start&&n.start<n.due?fmtDate(n.start)+'–':'')+fmtDate(n.due)+(n.time?' '+n.time:''));if(n.who)bits.push(n.who);const bt=bits.filter(Boolean);
-  const mk=(n.priority?`<span class="pm" style="background:${PRI[n.priority-1]}">${n.priority}</span>`:'')+(n.progress!=null?`<svg class="pg" viewBox="-12 -12 24 24">${marker({progress:n.progress},-9)}</svg>`:'');
+  const mk=(n.priority?`<span class="pm" style="background:${PRI[n.priority-1]}">${n.priority}</span>`:'')+(n.progress!=null?`<svg class="pg" viewBox="-12 -12 24 24">${marker({progress:n.progress},-9)}</svg>`:'')+iconsOf(n).map(iconSvg).join('');
   const ex=(n.desc||(n.files&&n.files.length))?`<svg class="ix" viewBox="0 0 24 24" aria-label="Má kartu">${I.card}</svg>`:'';
   return`<button type="button" class="it${late(n)?' late':''}${n.progress===100?' done':''}${sel===n.id?' cur':''}" data-id="${n.id}"><span class="dot" style="background:${colorOf(n.id)}"></span><span class="tx">${mk}<b>${esc(n.text)}</b>${ex}${bt.length?`<small>${esc(bt.join(' · '))}</small>`:''}</span>${o.drag?GRIP:''}</button>`}
 function vHead(extra=''){const br=M.nodes[M.root].children.map(id=>`<option value="${id}"${vFilter===id?' selected':''}>${esc(M.nodes[id].text)}</option>`).join('');
@@ -1860,11 +1876,14 @@ function downloadIcs(){if(!sel)return;const n=M.nodes[sel],txt=icsFor(n);if(!txt
 /* ---------- import: MindManager, XMind, FreeMind, OPML ---------- */
 const loadJSZip=()=>new Promise((ok,ko)=>{if(window.JSZip)return ok(window.JSZip);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=()=>ok(window.JSZip);sc.onerror=()=>ko(new Error('Nepodařilo se načíst nástroj pro rozbalení souboru.'));document.head.append(sc)});
 const kidsBy=(el,name)=>[...el.children].filter(c=>c.localName===name);
+const iconFrom=v=>{v=String(v||'').toLowerCase();if(/phone|telefon|call/.test(v))return'phone';if(/exclam|alert|important|warning|attention/.test(v))return'alert';if(/question|help|unknown/.test(v))return'question';if(/clock|time|hourglass|wait|pending|stopwatch|calendar/.test(v))return'wait';if(/mail|letter|envelope|message/.test(v))return'mail';return null};
+const iconsFrom=list=>{const a=[...new Set(list.map(iconFrom).filter(Boolean))];return a.length?a:undefined};
 function parseMMAP(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw new Error('Soubor MindManageru se nepodařilo přečíst.');
   const conv=t=>{const o={text:'',children:[]};const tx=kidsBy(t,'Text')[0];o.text=(tx&&tx.getAttribute('PlainText'))||'';
     const ng=kidsBy(t,'NotesGroup')[0];if(ng){const nx=[...ng.getElementsByTagNameNS('*','NotesXhtmlData')][0];const raw=nx?(nx.getAttribute('PreviewPlainText')||nx.textContent||''):'';o.desc=raw.replace(/\s+\n/g,'\n').replace(/[ \t]+/g,' ').trim()}
     const tk=kidsBy(t,'Task')[0];if(tk){const pr=(tk.getAttribute('TaskPriority')||'').match(/Prio(\d)/);if(pr)o.priority=Math.min(3,+pr[1]);const pc=tk.getAttribute('TaskPercentage');if(pc!=null&&pc!=='')o.progress=Math.round(Math.min(100,Math.max(0,+pc))/25)*25;
       const due=(tk.getAttribute('DueDate')||'').match(/^(\d{4}-\d{2}-\d{2})/);if(due)o.due=due[1];const st=(tk.getAttribute('StartDate')||'').match(/^(\d{4}-\d{2}-\d{2})/);if(st&&(!o.due||st[1]<o.due))o.start=st[1];const res=tk.getAttribute('Resources');if(res)o.who=res.split(/[;,]/)[0].trim()}
+    const ig=kidsBy(t,'IconsGroup')[0];if(ig){o.icons=iconsFrom([...ig.getElementsByTagNameNS('*','Icon')].map(i=>(i.getAttribute('IconType')||'')+' '+(i.getAttribute('IconSignature')||'')))}
     const hl=kidsBy(t,'Hyperlink')[0];const url=hl&&(hl.getAttribute('Url')||'');if(/^https?:\/\//i.test(url))o.url=url.replace(/^http:/i,'https:');
     const st=kidsBy(t,'SubTopics')[0];if(st)for(const c of kidsBy(st,'Topic'))o.children.push(conv(c));return o};
   const one=[...doc.getElementsByTagNameNS('*','OneTopic')][0];const rootEl=one?kidsBy(one,'Topic')[0]:[...doc.getElementsByTagNameNS('*','Topic')][0];if(!rootEl)throw new Error('V souboru jsem nenašla žádná témata.');
@@ -1875,12 +1894,12 @@ function parseXMind(json){const sheets=Array.isArray(json)?json:[json];const r=s
 function parseXMindXml(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');const top=[...doc.getElementsByTagName('topic')][0];if(!top)throw new Error('Soubor XMind neobsahuje mapu.');
   const conv=t=>{const ti=kidsBy(t,'title')[0];const ch=kidsBy(t,'children')[0];const kids=ch?kidsBy(ch,'topics').flatMap(ts=>kidsBy(ts,'topic')):[];return{text:ti?ti.textContent:'',children:kids.map(conv)}};return conv(top)}
 function parseFreeMind(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');const top=doc.querySelector('map > node');if(!top)throw new Error('Soubor FreeMind neobsahuje mapu.');
-  const conv=n=>{const rc=kidsBy(n,'richcontent').find(r=>r.getAttribute('TYPE')==='NOTE');const lk=n.getAttribute('LINK')||'';return{text:n.getAttribute('TEXT')||(kidsBy(n,'richcontent').find(r=>r.getAttribute('TYPE')==='NODE')?.textContent.trim())||'',desc:rc?rc.textContent.trim():'',url:/^https:\/\//.test(lk)?lk:undefined,children:kidsBy(n,'node').map(conv)}};return conv(top)}
+  const conv=n=>{const rc=kidsBy(n,'richcontent').find(r=>r.getAttribute('TYPE')==='NOTE');const lk=n.getAttribute('LINK')||'';return{text:n.getAttribute('TEXT')||(kidsBy(n,'richcontent').find(r=>r.getAttribute('TYPE')==='NODE')?.textContent.trim())||'',desc:rc?rc.textContent.trim():'',url:/^https:\/\//.test(lk)?lk:undefined,icons:iconsFrom(kidsBy(n,'icon').map(i=>i.getAttribute('BUILTIN'))),children:kidsBy(n,'node').map(conv)}};return conv(top)}
 function parseOPML(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');const body=doc.querySelector('body');if(!body)throw new Error('Soubor OPML neobsahuje osnovu.');
   const conv=o=>({text:o.getAttribute('text')||o.getAttribute('title')||'',desc:o.getAttribute('_note')||'',children:kidsBy(o,'outline').map(conv)});const tops=kidsBy(body,'outline').map(conv);
   const title=doc.querySelector('head > title')?.textContent||'Importovaná mapa';return tops.length===1?tops[0]:{text:title,children:tops}}
 function mapFromTree(tree,title){const m=newMap(String(tree.text||title||'Importovaná mapa').slice(0,120));M=m;let count=0;
-  const apply=(id,t)=>{const n=M.nodes[id];if(t.desc)n.desc=String(t.desc).slice(0,20000);if(t.priority)n.priority=t.priority;if(t.progress!=null&&!isNaN(t.progress))n.progress=t.progress;if(t.due)n.due=t.due;if(t.who)n.who=t.who.slice(0,40);if(t.url)n.files=[{kind:'link',name:t.url.replace(/^https:\/\/(www\.)?/,'').slice(0,60),url:t.url}]};
+  const apply=(id,t)=>{const n=M.nodes[id];if(t.desc)n.desc=String(t.desc).slice(0,20000);if(t.priority)n.priority=t.priority;if(t.progress!=null&&!isNaN(t.progress))n.progress=t.progress;if(t.due)n.due=t.due;if(t.who)n.who=t.who.slice(0,40);if(Array.isArray(t.icons)){const a=MKI_K.filter(k=>t.icons.includes(k));if(a.length)n.icons=a}if(t.url)n.files=[{kind:'link',name:t.url.replace(/^https:\/\/(www\.)?/,'').slice(0,60),url:t.url}]};
   apply(m.root,tree);const walk=(pid,list)=>{for(const c of list){if(++count>3000)return;const id=addNode(pid,String(c.text||'(bez názvu)').slice(0,120));apply(id,c);walk(id,c.children||[])}};walk(m.root,tree.children||[]);
   m.title=String(title||tree.text||'Importovaná mapa').slice(0,120);return m}
 async function importFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();const base=file.name.replace(/\.[^.]+$/,'');let tree;

@@ -1,0 +1,1 @@
+<map version="1.0.1"><node TEXT="Ikony FM"><node TEXT="Napsat Petrovi"><icon BUILTIN="Mail"/><icon BUILTIN="help"/></node><node TEXT="Důležité"><icon BUILTIN="messagebox_warning"/></node><node TEXT="Bez ikony"><icon BUILTIN="ksmiletris"/></node></node></map>
