@@ -109,6 +109,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 #props label.btn{display:inline-flex;align-items:center;cursor:pointer;font-size:15px;color:var(--ink)}
 .askfab{position:fixed;z-index:8;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
 .askfab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 10px 26px rgba(0,0,0,.28)}.askfab:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.askfab[aria-expanded=true]{transform:scale(.92)}
+.plinks{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:-4px 0 10px;font-size:13px}.plinks span{color:var(--mut,#667)}.plinks a{color:var(--accent);text-decoration:none;overflow-wrap:anywhere}.plinks a:hover{text-decoration:underline}
+.lki{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;border:1px solid var(--line);color:var(--accent);font-size:12px;font-weight:700;line-height:18px;cursor:pointer}.lki:hover{background:var(--hov)}
+.lkmenu{position:fixed;z-index:40;display:flex;flex-direction:column;min-width:200px;max-width:min(420px,92vw);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:4px}.lkmenu[hidden]{display:none}.lkmenu a{padding:8px 10px;border-radius:7px;color:var(--accent);text-decoration:none;font-size:14px;overflow-wrap:anywhere}.lkmenu a:hover{background:var(--hov)}
+#cv .lk,#cv .lkf{cursor:pointer}
 .ask{position:fixed;z-index:8;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);width:min(400px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 120px));display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 14px;box-shadow:var(--shadow),0 12px 40px rgba(0,0,0,.18);animation:askIn .18s ease-out}
 .ask[hidden]{display:none}@keyframes askIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.ask,.askfab{animation:none;transition:none}}
 .askhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.ask h3{margin:0;font-size:16px}.askx{border:0;background:transparent;color:inherit;font-size:18px;width:36px;height:36px;border-radius:8px;cursor:pointer}.askx:hover{background:var(--hov)}
@@ -413,6 +417,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <p class="hint keep multi-only" id="pMulti"></p>
   <label>Název<input id="pName" maxlength="120"></label>
   <label>Doplňující text<textarea id="pDesc" placeholder="Podrobnosti, souvislosti, odkazy… V mapě je text sbalený, rozbalíš ho šipkou u tématu."></textarea></label>
+  <div id="pLinks" class="plinks" hidden></div>
   <div class="sec keep">Značky</div>
   <div class="mkrow keep" id="pMarks" role="group" aria-label="Značky"></div>
   <div class="sec keep">Štítky</div>
@@ -782,14 +787,14 @@ function wrapText(t,font,max){mctx.font=font;const out=[];for(const para of Stri
 const CW=320;
 function measure(id){const n=M.nodes[id],sh=shape(id),s=ST[sh],files=n.files||[],hasX=!!(n.desc||files.length);
   const mk=(n.priority?1:0)+(n.progress!=null?1:0)+iconsOf(n).length,card=!!(n.open&&hasX);n._st=sh;n._sh=card&&sh==='line'?'box':sh;n._x=hasX;n._card=card;
-  n._mw=mk?mk*22+4:0;n._nw=hasX?28:0;n._m=meta(n);
-  const font=`${s.w} ${s.s}px ${FONT}`;n._l=wrapText(n.text||' ',font,card?CW-s.px*2-n._mw-n._nw:s.max);mctx.font=font;
+  n._mw=mk?mk*22+4:0;n._nw=hasX?28:0;n._lk=nodeLinks(n).length;n._lkw=n._lk?26:0;n._m=meta(n);
+  const font=`${s.w} ${s.s}px ${FONT}`;n._l=wrapText(n.text||' ',font,card?CW-s.px*2-n._mw-n._nw-n._lkw:s.max);mctx.font=font;
   let tw=Math.max(...n._l.map(l=>mctx.measureText(l).width),24),mh=0;
   if(n._m){mctx.font=`400 12px ${FONT}`;tw=Math.max(tw,mctx.measureText(n._m).width);mh=17}
-  n._tw=tw;const head=Math.max(n._l.length*s.lh+mh,mk||hasX?20:0);n._head=head;
+  n._tw=tw;const head=Math.max(n._l.length*s.lh+mh,mk||hasX||n._lk?20:0);n._head=head;
   if(card){n._d=n.desc?wrapText(n.desc,`400 13px ${FONT}`,CW-s.px*2).slice(0,120):[];n._f=files.slice(0,12);
     n.w=CW;n.h=s.py*2+head+(n._d.length?12+n._d.length*18:0)+(n._f.length?12+n._f.length*24:0)}
-  else{n.w=Math.ceil(tw+n._mw+n._nw+s.px*2);n.h=head+s.py*2}}
+  else{n.w=Math.ceil(tw+n._mw+n._nw+n._lkw+s.px*2);n.h=head+s.py*2}}
 function measureAll(){for(const id in M.nodes)measure(id)}
 function kids(id){const n=M.nodes[id];return n.collapsed?[]:n.children}
 function gap(id){return id===M.root?24:depth(id)===1?12:6}
@@ -833,24 +838,27 @@ function renderStructure(){const vis=visible();let eh='',nh='';
     else if(cs==='box')body=`<rect class="b" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="8" style="fill:color-mix(in srgb,${c} ${n._card&&n._st==='line'?6:15}%,var(--card))" stroke="${c}" stroke-width="1.5"/>`;
     else body=`<rect class="b" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="transparent"/><line x1="${-w/2}" y1="${h/2}" x2="${w/2}" y2="${h/2}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
     const onRoot=cs==='root',tf=onRoot?'#fff':'var(--ink)',mc=onRoot?'#cfe0f7':late(n)?'#d9433b':'var(--muted)';
-    let x0,ty0;if(n._card){x0=-w/2+s.px;ty0=-h/2+s.py+(n._head-(n._l.length*s.lh+(n._m?17:0)))/2}else{x0=-(n._mw+n._tw+n._nw)/2;ty0=-(n._l.length*s.lh+(n._m?17:0))/2}
+    let x0,ty0;if(n._card){x0=-w/2+s.px;ty0=-h/2+s.py+(n._head-(n._l.length*s.lh+(n._m?17:0)))/2}else{x0=-(n._mw+n._tw+n._nw+n._lkw)/2;ty0=-(n._l.length*s.lh+(n._m?17:0))/2}
     const tx=x0+n._mw;
     let t=`<text font-size="${s.s}" font-weight="${s.w}" fill="${tf}">`;n._l.forEach((l,i)=>{t+=`<tspan x="${tx}" y="${ty0+s.lh*(i+.5)}" dominant-baseline="central">${esc(l)}</tspan>`});t+='</text>';
     if(n._m)t+=`<text font-size="12" fill="${mc}"${late(n)?' font-weight="700"':''}><tspan x="${tx}" y="${ty0+n._l.length*s.lh+8.5}" dominant-baseline="central">${esc(n._m)}</tspan></text>`;
     const mk=n._mw?`<g transform="translate(0,${n._l.length>1||n._m?ty0+s.lh/2:0})">${marker(n,x0)}</g>`:'';
     let xp='';if(n._x){const cx=n._card?w/2-s.px-10:x0+n._mw+n._tw+16,cy=n._card?-h/2+s.py+10:(n._l.length>1||n._m?ty0+s.lh/2:0);
       xp=`<g class="xp" data-x="${id}" transform="translate(${cx},${cy})"><circle r="16" fill="transparent"/><rect x="-11" y="-10" width="22" height="20" rx="5" fill="${onRoot?'rgba(255,255,255,.15)':'var(--card)'}" stroke="${onRoot?'#cfe0f7':c}" stroke-width="1.2"/><path d="${n._card?'M-4 2l4-4 4 4':'M-4 -2l4 4 4-4'}" stroke="${tf}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+    let lk='';if(n._lk){const lx=n._card?w/2-s.px-10-(n._x?28:0):x0+n._mw+n._tw+(n._x?28:0)+16,ly=n._card?-h/2+s.py+10:(n._l.length>1||n._m?ty0+s.lh/2:0);
+      lk=`<g class="lk" data-lk="${id}" transform="translate(${lx},${ly})" role="link" aria-label="Otevřít odkaz"><circle r="15" fill="transparent"/><rect x="-11" y="-10" width="22" height="20" rx="5" fill="${onRoot?'rgba(255,255,255,.15)':'var(--card)'}" stroke="${onRoot?'#cfe0f7':c}" stroke-width="1.2"/><path d="M-3 3l6-6M-1-3h4v4" stroke="${onRoot?'#fff':'var(--accent)'}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${n._lk>1?`<text x="9" y="-8" font-size="9" font-weight="700" fill="${onRoot?'#fff':'var(--accent)'}">${n._lk}</text>`:''}<title>${n._lk>1?'Odkazy ('+n._lk+')':'Otevřít odkaz'}</title></g>`}
     let cb='';if(n._card){let y=-h/2+s.py+n._head+6;const L=-w/2+s.px,R=w/2-s.px,lc=onRoot?'rgba(255,255,255,.3)':'var(--line)';
       cb+=`<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${lc}"/>`;y+=6;
       if(n._d.length){cb+=`<text font-size="13" fill="${tf}">`;n._d.forEach((l,i)=>{cb+=`<tspan x="${L}" y="${y+18*(i+.5)}" dominant-baseline="central">${esc(l)}</tspan>`});cb+='</text>';y+=n._d.length*18+12}
       n._f.forEach((f,i)=>{const yy=y+24*i+12,nm=f.name.length>38?f.name.slice(0,36)+'…':f.name;
-        cb+=`<g transform="translate(${L},${yy})" stroke="${onRoot?'#cfe0f7':c}" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="${f.kind==='link'?'M2 4l4-4M1 1.5 0 2.5a2.5 2.5 0 0 0 3.5 3.5l1-1M7 2.5l1-1A2.5 2.5 0 0 0 4.5-2L3.5-1':'M7 -3v7a3 3 0 0 1-6 0v-8a2 2 0 0 1 4 0v7a1 1 0 0 1-2 0v-6'}"/></g><text font-size="13" fill="${onRoot?'#cfe0f7':'var(--accent)'}"><tspan x="${L+16}" y="${yy}" dominant-baseline="central">${esc(nm)}</tspan></text>`})}
+        const fu=f.kind==='link'&&safeUrl(f.url)?f.url:'';cb+=fu?`<g class="lkf" data-u="${esc(fu)}">`:'';
+        cb+=`<g transform="translate(${L},${yy})" stroke="${onRoot?'#cfe0f7':c}" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="${f.kind==='link'?'M2 4l4-4M1 1.5 0 2.5a2.5 2.5 0 0 0 3.5 3.5l1-1M7 2.5l1-1A2.5 2.5 0 0 0 4.5-2L3.5-1':'M7 -3v7a3 3 0 0 1-6 0v-8a2 2 0 0 1 4 0v7a1 1 0 0 1-2 0v-6'}"/></g><text font-size="13" fill="${onRoot?'#cfe0f7':'var(--accent)'}"><tspan x="${L+16}" y="${yy}" dominant-baseline="central">${esc(nm)}</tspan></text>`+(fu?`<rect x="${L-4}" y="${yy-11}" width="${R-L+8}" height="22" fill="transparent"/></g>`:'')})}
     const nt='';
     let tog='';if(n.parent&&n.children.length){const [gx,gy]=dir===0?[0,h/2+11]:[dir*(w/2+11),sh==='line'?h/2:0];
       tog=`<g class="tog" data-t="${id}" transform="translate(${gx},${gy})"><circle r="9" fill="var(--card)" stroke="${c}" stroke-width="1.5"/><path d="M-4 0h8${n.collapsed?'M0 -4v8':''}" stroke="var(--ink)" stroke-width="1.6"/></g>`}
     const pc=PEERSEL[id];const pr=pc?`<rect class="peer" x="${-w/2-7}" y="${-h/2-7}" width="${w+14}" height="${h+14}" rx="${sh==='root'?19:sh==='box'?13:9}" stroke="${pc}"/>`:'';
     const sl=pr+((sel===id||MULTI.has(id))?`<rect class="sel" x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="${sh==='root'?17:sh==='box'?11:7}"/>`:'');
-    nh+=`<g class="n${dm}" data-id="${id}">${sl}${body}${mk}${t}${cb}${xp}${tog}</g>`}
+    nh+=`<g class="n${dm}" data-id="${id}">${sl}${body}${mk}${t}${cb}${xp}${lk}${tog}</g>`}
   gE.innerHTML=eh;gN.innerHTML=nh;elN={};elE={};
   gN.querySelectorAll('.n').forEach(g=>elN[g.dataset.id]=g);gE.querySelectorAll('.e').forEach(p=>elE[p.dataset.e]=p);applyFrame()}
 function edgePath(pid,id){const P=M.nodes[pid],C=M.nodes[id],a=cur[pid],b=cur[id];if(!a||!b||!T[id])return'';const dir=T[id].dir;
@@ -929,8 +937,8 @@ ed.addEventListener('blur',()=>endEdit(true));
 const ptrs=new Map();let mode=null,start=null,drag=null,lastTap={id:null,t:0},pinch=null;
 cv.addEventListener('pointerdown',e=>{if(editId)ed.blur();hidePop();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,vx:view.x,vy:view.y};mode='pinch';if(drag)cancelDrag();return}
-  const tog=e.target.closest('.tog'),xp=e.target.closest('.xp'),g=e.target.closest('.n');start={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
-  if(tog){mode='tog';start.id=tog.dataset.t}else if(xp){mode='xp';start.id=xp.dataset.x}else if(g){mode='node';start.id=g.dataset.id}else{mode='pan';cv.classList.add('panning')}});
+  const tog=e.target.closest('.tog'),xp=e.target.closest('.xp'),lkb=e.target.closest('.lk'),lkf=e.target.closest('.lkf'),g=e.target.closest('.n');start={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
+  if(lkb){mode='lk';start.id=lkb.dataset.lk}else if(lkf){mode='lkf';start.u=lkf.dataset.u}else if(tog){mode='tog';start.id=tog.dataset.t}else if(xp){mode='xp';start.id=xp.dataset.x}else if(g){mode='node';start.id=g.dataset.id}else{mode='pan';cv.classList.add('panning')}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(mode==='pinch'){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),k=Math.max(.2,Math.min(3,pinch.k*d/pinch.d)),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
     const r=svg.getBoundingClientRect(),wx=(pinch.mx-r.left-pinch.vx)/pinch.k,wy=(pinch.my-r.top-pinch.vy)/pinch.k;view.k=k;view.x=mx-r.left-wx*k;view.y=my-r.top-wy*k;setView();return}
@@ -945,6 +953,8 @@ function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.
   const moved=start?Math.hypot(e.clientX-start.x,e.clientY-start.y):0;
   if(mode==='tog'&&moved<8)fold(start.id);
   else if(mode==='xp'&&moved<8)toggleOpen(start.id);
+  else if(mode==='lk'&&moved<8)openNodeLinks(start.id,e.clientX,e.clientY);
+  else if(mode==='lkf'&&moved<8)openLink(start.u);
   else if(mode==='node'&&(e.ctrlKey||e.metaKey||e.shiftKey||PICK)&&moved<8){togglePick(start.id)}
   else if(mode==='node'){const id=start.id,now=Date.now();if(lastTap.id===id&&now-lastTap.t<380){startEdit(id,true);lastTap={id:null,t:0}}else{select(id);lastTap={id,t:now}}}
   else if(mode==='drag')drop(e);
@@ -1020,11 +1030,27 @@ const ALLOWED={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif
 function toggleProps(v){propsOpen=v;syncProps();if(v&&innerWidth>700&&sel)$('#pDesc').focus()}
 $('#pClose').onclick=()=>toggleProps(false);
 const fileUrl=f=>f.kind==='link'?f.url:null;
-const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u);
+const safeUrl=u=>typeof u==='string'&&/^https?:\/\//i.test(u);
+/* Rozpoznání odkazů v textu: jen http(s)://… a www.… (holá doména ne – "konec věty.Další" by se omylem stal odkazem). */
+const LK_RE=/(?:https?:\/\/[^\s<>"'`{}|\\^\[\]]+|(?<![@\w.\/-])www\.[a-z0-9À-ſ-]+\.[^\s<>"'`]+)/gi;
+function linksIn(str){const out=[];if(!str)return out;String(str).replace(LK_RE,(m,off)=>{let t=m;
+  while(/[.,;:!?'"»“”„)\]}>]$/.test(t)){if(t.endsWith(')')&&(t.match(/\(/g)||[]).length>=(t.match(/\)/g)||[]).length)break;t=t.slice(0,-1)}
+  if(t.length<4)return m;const u=/^https?:\/\//i.test(t)?t.replace(/^(https?)/i,x=>x.toLowerCase()):'https://'+t;
+  try{const x=new URL(u);if((x.protocol==='http:'||x.protocol==='https:')&&x.hostname.includes('.'))out.push({text:t,url:x.href,start:off,end:off+t.length})}catch(_){}return m});return out}
+function nodeLinks(n){const seen=new Set(),out=[];const add=(url,label)=>{const k=url.replace(/\/$/,'').toLowerCase();if(!seen.has(k)){seen.add(k);out.push({url,label})}};
+  for(const l of linksIn(n.text))add(l.url,l.text);for(const l of linksIn(n.desc))add(l.url,l.text);
+  for(const f of n.files||[])if(f.kind==='link'&&safeUrl(f.url))add(f.url,f.name||f.url);return out}
+function openLink(u){if(safeUrl(u))window.open(u,'_blank','noopener,noreferrer')}
+function linkMenu(links,x,y){let m=$('#lkMenu');if(!m){m=document.createElement('div');m.id='lkMenu';m.className='lkmenu';m.setAttribute('role','menu');document.body.append(m);
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('#lkMenu'))m.hidden=true},true);document.addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true})}
+  m.innerHTML=links.map(l=>`<a role="menuitem" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label.length>60?l.label.slice(0,58)+'…':l.label)}</a>`).join('');
+  m.hidden=false;m.style.left=Math.min(x,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(y+8,innerHeight-m.offsetHeight-8)+'px';m.onclick=e=>{if(e.target.closest('a'))setTimeout(()=>m.hidden=true,0)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.lki');if(!b)return;e.stopPropagation();e.preventDefault();openNodeLinks(b.dataset.lki,e.clientX,e.clientY)},true);
+function openNodeLinks(id,x,y){const L=nodeLinks(M.nodes[id]);if(!L.length)return;if(L.length===1)openLink(L[0].url);else linkMenu(L,x,y)}
 const fmtSize=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' kB';
 function syncProps(){const p=$('#props');p.hidden=!propsOpen||!sel||!M.nodes[sel];if(p.hidden)return;p.style.top=(topH()+10)+'px';const n=M.nodes[sel];
   $('#pTitle').textContent=n.text;const set=(s,v)=>{if(document.activeElement!==$(s))$(s).value=v};
-  set('#pName',n.text);set('#pDesc',n.desc||'');set('#pStart',n.start||'');set('#pDue',n.due||'');set('#pTime',n.time||'');set('#pWho',n.who||'');set('#pDur',String(n.dur||60));
+  set('#pName',n.text);set('#pDesc',n.desc||'');renderPLinks();set('#pStart',n.start||'');set('#pDue',n.due||'');set('#pTime',n.time||'');set('#pWho',n.who||'');set('#pDur',String(n.dur||60));
   $('#pDur').disabled=!n.time;
   const many=MULTI.size>1;$('#props').classList.toggle('multi',many);if(many){$('#pTitle').textContent=`Vybráno ${MULTI.size} témat`;$('#pMulti').textContent='Značky a štítky se změní u všech vybraných témat. Další téma přidáš nebo odebereš Ctrl/⌘ + klikem (na mobilu přes Domů → Vybrat více).'}
   renderMarks();renderTags(n);
@@ -1075,8 +1101,11 @@ const saveField=(s,k,fn)=>$(s).addEventListener('change',e=>{if(!sel)return;let 
 saveField('#pName','text',v=>v||M.nodes[sel].text);saveField('#pDesc','desc');saveField('#pDue','due');saveField('#pStart','start');saveField('#pWho','who');
 saveField('#pTime','time');saveField('#pDur','dur',v=>+v||60);
 $('#pDesc').addEventListener('input',()=>{if(sel)syncCal({...M.nodes[sel],desc:$('#pDesc').value})});
+function renderPLinks(){const el=$('#pLinks');const L=[...linksIn($('#pName').value),...linksIn($('#pDesc').value)].filter((l,i,a)=>a.findIndex(x=>x.url===l.url)===i).slice(0,20);
+  el.hidden=!L.length;el.innerHTML=L.length?'<span>Odkazy v textu:</span>'+L.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(l.text.length>48?l.text.slice(0,46)+'…':l.text)}</a>`).join(''):''}
+$('#pDesc').addEventListener('input',renderPLinks);$('#pName').addEventListener('input',renderPLinks);
 $('#pLinkB').onclick=()=>{linkOpen=!linkOpen;syncProps();if(linkOpen)$('#pLinkUrl').focus()};
-$('#pLinkOk').onclick=()=>{let u=$('#pLinkUrl').value.trim();if(!u||!sel)return;if(!/^https?:\/\//i.test(u))u='https://'+u;u=u.replace(/^http:/i,'https:');
+$('#pLinkOk').onclick=()=>{let u=$('#pLinkUrl').value.trim();if(!u||!sel)return;if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))return;u=x.href}catch(_){return say('Tohle nevypadá jako webová adresa.')}
   let name=$('#pLinkName').value.trim();if(!name){try{name=new URL(u).hostname.replace(/^www\./,'')}catch(_){name=u}}
   commit(()=>{const n=M.nodes[sel];n.files=[...(n.files||[]),{kind:'link',name,url:u}]});$('#pLinkUrl').value=$('#pLinkName').value='';linkOpen=false;syncProps()};
 $('#pUp').addEventListener('change',async e=>{const list=[...e.target.files];e.target.value='';if(!sel||!list.length)return;const id=sel,mapId=M.id,hint=$('#upHint');hint.dataset.busy='1';
@@ -1266,7 +1295,8 @@ function itemHTML(n,o={}){const b=branchOf(n),bits=[];if(!o.noBranch&&b.id!==n.i
   if(n.due)bits.push(o.noDate?(n.time||''):(n.start&&n.start<n.due?fmtDate(n.start)+'–':'')+fmtDate(n.due)+(n.time?' '+n.time:''));if(n.who)bits.push(n.who);const bt=bits.filter(Boolean);
   const mk=(n.priority?`<span class="pm" style="background:${PRI[n.priority-1]}">${n.priority}</span>`:'')+(n.progress!=null?`<svg class="pg" viewBox="-12 -12 24 24">${marker({progress:n.progress},-9)}</svg>`:'')+iconsOf(n).map(iconSvg).join('');
   const ex=(n.desc||(n.files&&n.files.length))?`<svg class="ix" viewBox="0 0 24 24" aria-label="Má kartu">${I.card}</svg>`:'';
-  return`<button type="button" class="it${late(n)?' late':''}${n.progress===100?' done':''}${sel===n.id?' cur':''}" data-id="${n.id}"><span class="dot" style="background:${colorOf(n.id)}"></span><span class="tx">${mk}<b>${esc(n.text)}</b>${ex}${bt.length?`<small>${esc(bt.join(' · '))}</small>`:''}</span>${o.drag?GRIP:''}</button>`}
+  const nl=nodeLinks(n).length,lkI=nl?`<span class="lki" data-lki="${n.id}" title="${nl>1?'Odkazy ('+nl+')':'Otevřít odkaz'}" aria-label="Otevřít odkaz">↗${nl>1?nl:''}</span>`:'';
+  return`<button type="button" class="it${late(n)?' late':''}${n.progress===100?' done':''}${sel===n.id?' cur':''}" data-id="${n.id}"><span class="dot" style="background:${colorOf(n.id)}"></span><span class="tx">${mk}<b>${esc(n.text)}</b>${ex}${lkI}${bt.length?`<small>${esc(bt.join(' · '))}</small>`:''}</span>${o.drag?GRIP:''}</button>`}
 function vHead(extra=''){const br=M.nodes[M.root].children.map(id=>`<option value="${id}"${vFilter===id?' selected':''}>${esc(M.nodes[id].text)}</option>`).join('');
   return`<div class="vh"><h2>${VNAMES[VIEW]}</h2>${extra}${VIEW!=='outline'?`<select id="vF" aria-label="Filtr větve"><option value="">Všechny větve</option>${br}</select>`:''}</div>`}
 function vOutline(){let h=vHead()+`<div class="ol"><div class="olr root">${esc(M.nodes[M.root].text)}</div>`;
