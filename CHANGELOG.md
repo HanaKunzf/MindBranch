@@ -4,6 +4,10 @@
 - **Nové ikony:** Zavolat (telefon), Čeká se (hodiny), Napsat (obálka), Důležité (!), Otázka (?). V kartě tématu, v pásu Značky, v mapě i v seznamových pohledech, filtr podle ikony (Zobrazení → Štítek), export do Markdownu, AI je umí nastavovat. Import z MindManageru (.mmap) a FreeMindu převezme odpovídající ikony.
 - **Oprava:** po vytvoření nové větve (Tab / Enter) se editační pole zobrazilo nad nadřízenou větví, protože se umisťovalo podle začátku animace. Teď je přímo na nové větvi.
 
+## Provoz – 6. 12. 2026
+- **Noční šifrovaná záloha databáze** (GitHub Actions *Záloha databáze*, artefakty 90 dní) a návod na obnovu.
+- **Keep-alive** pro Supabase Free a úspora kreditů Netlify (produkční deploy jen při změně webu).
+
 ## v1.11.0 – 6. 12. 2026
 - **Asistent nápovědy:** kulatá ikona vpravo dole (a odkaz v Nápovědě) otevře okno asistenta, které odpovídá na dotazy k ovládání aplikace podle uživatelské příručky (česky, stručně, s návrhy otázek a navazující konverzací). Nevidí mapy ani účet, odmítá úkoly mimo aplikaci. Funguje bez vlastního klíče (platí provozovatelka), limit 20 dotazů za 24 h na uživatele a 400 celkem.
 - Server: nová operace `api/help-chat` (Claude Haiku, příručka v cachovaném promptu), tajná proměnná `HELP_AI_KEY`. DB: migrace `20261206100000_help_chat` (`help_usage`, `help_questions` – dotazy bez vazby na účet, mazání po 90 dnech). Generátor příručky pro asistenta `tools/helpdoc.mjs`.
