@@ -66,7 +66,7 @@ Kliknutím na téma se na počítači vpravo otevře jeho karta (na telefonu př
 - **Název a doplňující text.** V mapě je text schovaný. Šipkou u tématu ho rozbalíš přímo v mapě a uvidíš celý text i přílohy.
 - **Značky:** priorita a průběh (viz kapitola 4).
 - **Štítky:** napiš štítek a stiskni `Enter` (víc najednou oddělíš čárkou). Aplikace našeptává štítky, které už v mapě jsou; odebereš je křížkem nebo `Backspace`. V mapě se štítky zobrazí jako `#štítek`.
-- **Klikací odkazy:** adresa začínající `http://`, `https://` nebo `www.` v názvu tématu nebo v doplňujícím textu se rozpozná sama. V mapě se u tématu ukáže ikonka ↗ (s počtem, když je odkazů víc) – klik otevře odkaz v nové záložce, u více odkazů nabídne výběr. Stejná ikonka je v seznamových pohledech (osnova, kanban…) a pod doplňujícím textem v kartě. Holá doména bez `www` (např. `firma.cz`) se odkazem nestane, aby z textu bez mezery za tečkou nevznikl odkaz omylem – napiš `www.firma.cz` nebo `https://firma.cz`. Odkazy v přílohách jdou v rozbalené kartě v mapě taky rozkliknout.
+- **Klikací odkazy:** adresa začínající `http://`, `https://` nebo `www.` v názvu tématu nebo v doplňujícím textu se rozpozná sama. V mapě se u tématu ukáže ikonka ↗ (s počtem, když je odkazů víc) – klik otevře odkaz v nové záložce, u více odkazů nabídne výběr. Stejná ikonka je v seznamových pohledech (osnova, kanban…). V kartě i v rozbalené kartě v mapě jsou odkazy klikací přímo v textu – v kartě se text upravuje po kliknutí do textu mimo odkaz nebo na tužku ✎. Odkazů může být v jednom textu kolik chceš. Holá doména bez `www` (např. `firma.cz`) se odkazem nestane, aby z textu bez mezery za tečkou nevznikl odkaz omylem – napiš `www.firma.cz` nebo `https://firma.cz`. Odkazy v přílohách jdou v rozbalené kartě v mapě taky rozkliknout.
 - **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory vidíš ty a lidé, se kterými mapu sdílíš.
 - **Termín a trvání:** *Začátek* a *Konec / termín* (obojí nepovinné), čas (nepovinný), délka, kdo zodpovídá. Po termínu se datum zbarví červeně. Úkol se začátkem i koncem se v Ganttu a na časové ose ukáže jako pruh, jen s koncem jako milník ◆.
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
@@ -111,7 +111,7 @@ Klíč se uloží šifrovaně na serveru a do aplikace se už nevrátí. Uvidí�
 - **Nová mapa z AI:** napiš téma do spodního pole a AI vytvoří celou mapu.
 - **AI → Nápady:** návrhy podtémat k vybranému tématu.
 - **Rozdělit na kroky, Najít rizika, Uspořádat** mapu.
-- **Volný pokyn** do spodního pole, např. „označ nejdůležitější úkoly prioritou 1“ nebo „přidej ke každé větvi termín v lednu“. AI umí přidávat, přejmenovávat, přesouvat i mazat témata a nastavovat značky, texty a termíny.
+- **Volný pokyn** do spodního pole, např. „označ nejdůležitější úkoly prioritou 1“ nebo „přidej ke každé větvi termín v lednu“. AI umí přidávat, přejmenovávat, přesouvat i mazat témata a nastavovat značky, texty, termíny a odkazy (i víc odkazů na jednu kartu). Text karty AI doplňuje, nepřepisuje – pokud ji výslovně nepožádáš o přepsání.
 
 ### 7.3 Mapa z audia nebo videa
 

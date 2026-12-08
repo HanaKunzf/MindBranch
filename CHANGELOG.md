@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.13.2 – 8. 12. 2026
+- **Odkazy přímo v textu karty:** doplňující text se v kartě zobrazuje s klikacími odkazy na místě, kde jsou napsané (místo seznamu pod textem). Upravuje se po kliknutí do textu mimo odkaz nebo na tužku ✎. Klikací jsou odkazy i v rozbalené kartě v mapě, včetně dlouhých adres zalomených do více řádků.
+- **AI a odkazy:** AI umí přidat na jednu kartu víc odkazů najednou, vidí odkazy, které už karta má, a text karty doplňuje místo přepisování (dřív viděla jen jeho začátek a mohla zbytek smazat).
+
 ## v1.13.1 – 8. 12. 2026
 - **Oprava importu na telefonu:** tlačítko *Vybrat soubor* v okně Import na mobilu neotevřelo výběr souboru nebo soubory map (.mmap, .mmp, .mm, .xmind) zašedilo. Na telefonu se teď výběr nefiltruje podle přípon, nepodporovaný soubor skončí srozumitelnou hláškou.
 

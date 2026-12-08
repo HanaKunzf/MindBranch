@@ -39,5 +39,5 @@ npm run test:functions   # serverové funkce (Node 22+)
 npm run test:e2e         # aplikace v prohlížeči (Playwright + Chromium)
 ```
 
-Stav při vydání v1.13.1: RLS 57/57, funkce 43/43, E2E 251/251.
+Stav při vydání v1.13.2: RLS 57/57, funkce 43/43, E2E 255/255.
 - [docs/dev/07-vyvojovy-proces.md](docs/dev/07-vyvojovy-proces.md) – týdenní sprinty, větve, kontrolní seznam vydání
