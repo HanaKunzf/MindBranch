@@ -382,9 +382,10 @@ with sync_playwright() as p:
     imp('ikony.mmap'); check('MindManager: ikony telefon, hodiny, obálka, otazník', node(pg, 'Zavolat dodavateli').get('icons') == ['phone', 'wait'] and node(pg, 'Napsat e-mail').get('icons') == ['mail', 'question'], node(pg, 'Zavolat dodavateli'))
     imp('ukazka.mmp')
     hv = node(pg, 'Havaj'); kids = pg.evaluate("(()=>{const N=__mm.M.nodes,h=Object.values(N).find(n=>n.text==='Havaj');return h.children.map(c=>N[c].text)})()")
-    check('MindManager 2002 (.mmp): název mapy, kořen a čeština (cp1250)', pg.evaluate("__mm.M.title") == 'Výlety a plány' and pg.evaluate("__mm.M.nodes[__mm.M.root].text") == 'Cestovani' and node(pg, 'Rybníky Slověnice – Hůrky'), pg.evaluate("__mm.M.title"))
-    check('.mmp: struktura větví podle počtu potomků', kids == ['Letenky', 'https://www.example.org/havaj-tipy'] and (node(pg, 'Letenky') or {}).get('children') and (node(pg, 'Kemp u moře') or {}).get('parent') == pg.evaluate("__mm.M.root"), kids)
-    check('.mmp: plovoucí hlavní téma pod kořenem i s podtématy', (node(pg, 'PLÁN') or {}).get('parent') == pg.evaluate("__mm.M.root") and node(pg, 'Září – Chorvatsko'))
+    rt = pg.evaluate("__mm.M.root"); cz = node(pg, 'Cestovani') or {}
+    check('MindManager 2002 (.mmp): název mapy, centrální téma a čeština (cp1250)', pg.evaluate("__mm.M.title") == 'Výlety a plány' and pg.evaluate("__mm.M.nodes[__mm.M.root].text") == 'Moje cesty' and node(pg, 'Rybníky Slověnice – Hůrky'), (pg.evaluate("__mm.M.title"), pg.evaluate("__mm.M.nodes[__mm.M.root].text")))
+    check('.mmp: hlavní témata pod centrálním tématem, jejich podtémata pod nimi (ne o úroveň výš)', cz.get('parent') == rt and (node(pg, 'PLÁN') or {}).get('parent') == rt and (node(pg, 'Kemp u moře') or {}).get('parent') == cz.get('id') and kids == ['Letenky', 'https://www.example.org/havaj-tipy'] and (node(pg, 'Letenky') or {}).get('children'), kids)
+    check('.mmp: plovoucí téma pod centrálním tématem', (node(pg, 'Nápady na později') or {}).get('parent') == rt and (node(pg, 'Září – Chorvatsko') or {}).get('parent') == (node(pg, 'PLÁN') or {}).get('id'))
     check('.mmp: poznámky (komprimovaná i prostá)', 'Ubytování na místě' in (hv or {}).get('desc', '') and 'Letenka v akci' in hv['desc'] and (node(pg, 'Kemp u moře') or {}).get('desc') == 'Z Arles asi 30 km k moři.', hv)
     check('.mmp: odkazy – https jako odkaz v kartě, http v textu', node(pg, 'https://www.example.org/havaj-tipy')['files'][0]['url'] == 'https://www.example.org/havaj-tipy' and 'Odkaz: http://example.cz/akce-letenky' in node(pg, 'http://example.cz/akce-letenky').get('desc', ''))
     imp('poskozeny.mmp'); check('.mmp: nečitelný soubor – srozumitelná chyba místo pádu', 'žádná témata' in pg.inner_text('#msg'), pg.inner_text('#msg'))

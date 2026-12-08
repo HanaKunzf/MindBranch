@@ -2147,9 +2147,13 @@ async function parseMMP(d){const dec=new TextDecoder('windows-1250'),n=d.length;
     out.push({text:fixText(dec.decode(it.b)).slice(0,500)||'(bez názvu)',kids,url,desc})}
   const conv=r=>{const t={text:r.text,children:[]};if(r.desc)t.desc=r.desc;
     if(r.url){const u=/^www\./i.test(r.url)?'https://'+r.url:r.url;if(/^https:\/\//i.test(u))t.url=u;else t.desc=(t.desc?t.desc+'\n\n':'')+'Odkaz: '+u}return t};
-  const root=conv(out[0]),stack=[[root,out[0].kids]];
+  // Centrální téma není TopicC: je to CString za 32 FF 33 v hlavičce dokumentu a počet hlavních témat je WORD po FF před prvním tématem.
+  // Starší parser bral první hlavní téma jako kořen – ostatní hlavní témata pak skončila o úroveň níž (jako jeho podtémata).
+  const t0=items[0].tag;let central=null;for(let i=Math.max(0,t0-4000);i<t0-3;i++)if(d[i]===0x32&&d[i+1]===0xff&&d[i+2]===0x33){const c=cstr(i+3),t=c&&text(c.b);if(t&&c.e<=t0)central=t}
+  const rootKids=t0>=4&&d[t0-3]===0xff&&d[t0-4]===0?d[t0-2]|d[t0-1]<<8:0;
+  const root=central&&rootKids?{text:fixText(central).slice(0,500),children:[]}:conv(out[0]),stack=[[root,central&&rootKids?rootKids:out[0].kids]];
   if(d[0]===0x32){const c=cstr(1),t=c&&text(c.b);if(t)root.docTitle=t.trim().slice(0,120)}
-  for(const r of out.slice(1)){const t=conv(r);while(stack.length&&stack[stack.length-1][1]<=0)stack.pop();
+  for(const r of central&&rootKids?out:out.slice(1)){const t=conv(r);while(stack.length&&stack[stack.length-1][1]<=0)stack.pop();
     if(stack.length){const top=stack[stack.length-1];top[0].children.push(t);top[1]--}else root.children.push(t);
     if(r.kids>0)stack.push([t,r.kids])}
   return root}
