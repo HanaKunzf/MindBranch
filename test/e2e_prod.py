@@ -62,6 +62,7 @@ window.__MM_BACKEND = {
     if (o.test) return {text: 'funguje', provider: S.keys.chat.provider, model: S.keys.chat.model, usage: {input_tokens: 10, output_tokens: 2}};
     if (prompt.includes('TRANSCRIPT')) return {text: JSON.stringify({root: 'Porada týmu', children: [{text: 'Úkoly', children: [{text: 'Objednat ochranné brýle'}]}, {text: 'Rozhodnutí', children: [{text: 'Audit v březnu'}]}]}), provider: S.keys.chat.provider, model: S.keys.chat.model, usage: {input_tokens: 2100, output_tokens: 900}};
     if (prompt.includes('Create a mind map')) return {text: '{"root":"Výlet","children":[{"text":"Doprava","children":[{"text":"Vlak"}]},{"text":"Jídlo"}]}', provider: 'anthropic', model: 'm', usage: {}};
+    if (window.__aiNext) { const x = window.__aiNext; window.__aiNext = null; return {text: x, usage: {}}; }
     return {text: '{"message":"Hotovo","ops":[]}', usage: {}}; },
   async transcribe(b) { log('transcribe', b); return {text: 'Dobrý den, na poradě jsme se dohodli objednat ochranné brýle a audit bude v březnu.', provider: S.keys.transcribe.provider, model: S.keys.transcribe.model, usage: {seconds: b.duration}}; },
   async admin(b) { log('admin', b); if (b.action === 'requests') return {requests: S.reqDone ? [] : [{id: '33333333-3333-3333-3333-333333333333', email: 'petra@example.cz', name: 'Petra', note: 'Plánování akcí', status: 'pending', created_at: new Date().toISOString()}]}; if (b.action === 'decide-request') { S.reqDone = true; save(); return {ok: true}; } if (b.action === 'list') return {users: [{id: 'u1', email: 'hana@example.cz', role: 'admin', disabled: false, confirmed: true, last_sign_in_at: new Date().toISOString()}, {id: '22222222-2222-2222-2222-222222222222', email: 'petr@example.cz', role: 'member', disabled: b._dis || false, confirmed: false}]}; return {ok: true}; },
@@ -392,10 +393,13 @@ with sync_playwright() as p:
     lid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='Napsat Petrovi').id")
     pg.evaluate("window.__opened=[];window.open=(u)=>{window.__opened.push(u);return null}")
     pg.evaluate(f"__mm.sel='{lid}'"); pg.evaluate("toggleProps(true)"); pg.wait_for_timeout(200)
-    pg.fill('#pDesc', 'Viz https://webdesignlab.cz a www.seznam.cz/mapy, mail hana@firma.cz, konec věty.Další věta, verze 1.2, soubor.pdf, webdesignlab.cz'); pg.keyboard.press('Tab'); pg.wait_for_timeout(300)
-    hrefs = pg.evaluate("[...document.querySelectorAll('#pLinks a')].map(a=>a.href)")
-    check('odkazy: v kartě rozpozná https i www; holou doménu, e-mail, čísla, soubory a chybějící mezeru za tečkou ignoruje', hrefs == ['https://webdesignlab.cz/', 'https://www.seznam.cz/mapy'], hrefs)
-    check('odkazy: v kartě se otevírají do nové záložky bezpečně', pg.evaluate("[...document.querySelectorAll('#pLinks a')].every(a=>a.target==='_blank'&&a.rel.includes('noopener'))"))
+    pg.click('#pDescEd'); pg.fill('#pDesc', 'Viz https://webdesignlab.cz a www.seznam.cz/mapy, mail hana@firma.cz, konec věty.Další věta, verze 1.2, soubor.pdf, webdesignlab.cz'); pg.keyboard.press('Tab'); pg.wait_for_timeout(400)
+    hrefs = pg.evaluate("[...document.querySelectorAll('#pDescView a')].map(a=>a.href)")
+    check('odkazy: v kartě klikací přímo v textu (https, www); holou doménu, e-mail, čísla, soubory a chybějící mezeru za tečkou ignoruje', pg.is_visible('#pDescView') and pg.is_hidden('#pDesc') and hrefs == ['https://webdesignlab.cz/', 'https://www.seznam.cz/mapy'], hrefs)
+    check('odkazy: v textu karty se otevírají do nové záložky bezpečně', pg.evaluate("[...document.querySelectorAll('#pDescView a')].every(a=>a.target==='_blank'&&a.rel.includes('noopener'))") and 'konec věty.Další' in pg.inner_text('#pDescView'))
+    pg.click('#pDescView', position={'x': 5, 'y': 5}); pg.wait_for_timeout(200)
+    check('odkazy: klik do textu mimo odkaz přepne na úpravu', pg.is_visible('#pDesc') and pg.evaluate("document.activeElement.id") == 'pDesc')
+    pg.keyboard.press('Tab'); pg.wait_for_timeout(300)
     toggle_off = pg.evaluate("toggleProps(false)"); pg.wait_for_timeout(200)
     check('odkazy: v mapě ikonka ↗ s počtem odkazů', pg.locator(f'.lk[data-lk="{lid}"]').count() == 1 and '2' in pg.locator(f'.lk[data-lk="{lid}"]').text_content())
     pg.locator(f'.lk[data-lk="{lid}"] rect').click(); pg.wait_for_timeout(200)
@@ -403,15 +407,27 @@ with sync_playwright() as p:
     check('odkazy: víc odkazů → nabídka k výběru', pg.is_visible('#lkMenu') and mh == ['https://webdesignlab.cz/', 'https://www.seznam.cz/mapy'], mh)
     pg.keyboard.press('Escape')
     pg.evaluate(f"__mm.sel='{lid}'"); pg.evaluate("toggleProps(true)"); pg.wait_for_timeout(200)
-    pg.fill('#pDesc', 'Rezervace na http://kemp.example.cz/rezervace.'); pg.keyboard.press('Tab'); pg.wait_for_timeout(300)
+    pg.click('#pDescEd'); pg.fill('#pDesc', 'Rezervace na http://kemp.example.cz/rezervace.'); pg.keyboard.press('Tab'); pg.wait_for_timeout(300)
     pg.evaluate("toggleProps(false)"); pg.wait_for_timeout(200); pg.evaluate("window.__opened=[]")
     pg.locator(f'.lk[data-lk="{lid}"] rect').click(); pg.wait_for_timeout(200)
     check('odkazy: jeden odkaz (i http) se otevře rovnou, bez tečky na konci', pg.evaluate("window.__opened") == ['http://kemp.example.cz/rezervace'], pg.evaluate("window.__opened"))
     check('odkazy: kliknutí na ikonku nespustí úpravu tématu', pg.evaluate("document.getElementById('ed').hidden"))
+    pg.evaluate("__mm.M.nodes['%s'].open=true" % lid); pg.evaluate("refresh(true)"); pg.wait_for_timeout(400); pg.evaluate("window.__opened=[]")
+    pg.locator(f'.n[data-id="{lid}"] .lkt').first.click(); pg.wait_for_timeout(200)
+    check('odkazy: v rozbalené kartě v mapě je odkaz v textu klikací', pg.evaluate("window.__opened") == ['http://kemp.example.cz/rezervace'], pg.evaluate("window.__opened"))
+    pg.evaluate("__mm.M.nodes['%s'].open=false" % lid); pg.evaluate("refresh(true)"); pg.wait_for_timeout(300)
     pg.evaluate("showView('outline')"); pg.wait_for_timeout(300)
     pg.locator(f'.lki[data-lki="{lid}"]').click(); pg.wait_for_timeout(200)
     check('odkazy: v osnově ikonka ↗ otevře odkaz', pg.evaluate("window.__opened.length") == 2)
     pg.evaluate("showView('map')"); pg.wait_for_timeout(200)
+    # ---- AI: více odkazů na jedné kartě ----
+    hid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='Napsat Petrovi').id")
+    pg.evaluate("__mm.M.nodes['%s'].desc='Původní poznámka'" % hid)
+    pg.evaluate("window.__aiNext=JSON.stringify({message:'ok',ops:[{op:'mark',id:'%s',links:['https://a.example.cz/1','www.b.example.cz','https://a.example.cz/1','nesmysl'],text_add:'Další tipy: https://c.example.cz a www.d.example.cz'}]})" % hid)
+    pg.evaluate("__mm.aiOps('dej sem odkazy')"); pg.wait_for_timeout(400)
+    an = node(pg, 'Napsat Petrovi')
+    check('AI: přidá víc odkazů na jednu kartu (bez duplicit a nesmyslů) a text doplní, nepřepíše', [f['url'] for f in an.get('files', []) if f['kind'] == 'link'] == ['https://a.example.cz/1', 'https://www.b.example.cz/'] and an['desc'].startswith('Původní poznámka') and 'c.example.cz' in an['desc'] and pg.evaluate("nodeLinks(__mm.M.nodes['%s']).length" % hid) == 4, an)
+    check('AI: vidí v osnově existující odkazy karty', 'odkazy: https://' in pg.evaluate("outline()"))
     check('importy se uložily jako nové mapy', len({c['id'] for c in calls(pg, 'saveMap')}) >= 6)
     # vložení textu z úvodní stránky (bez odrážek, jen odsazení + smíšené odrážky)
     pg.click('#bHome'); pg.wait_for_timeout(400); pg.click('#home [data-h="import"]'); pg.wait_for_timeout(200)

@@ -1,6 +1,20 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.13.2",
+  "date": "8. 12. 2026",
+  "items": [
+   {
+    "t": "Odkazy přímo v textu karty",
+    "h": "<b>Odkazy přímo v textu karty:</b> doplňující text se v kartě zobrazuje s klikacími odkazy na místě, kde jsou napsané (místo seznamu pod textem). Upravuje se po kliknutí do textu mimo odkaz nebo na tužku ✎. Klikací jsou odkazy i v rozbalené kartě v mapě, včetně dlouhých adres zalomených do více řádků."
+   },
+   {
+    "t": "AI a odkazy",
+    "h": "<b>AI a odkazy:</b> AI umí přidat na jednu kartu víc odkazů najednou, vidí odkazy, které už karta má, a text karty doplňuje místo přepisování (dřív viděla jen jeho začátek a mohla zbytek smazat)."
+   }
+  ]
+ },
+ {
   "v": "1.13.1",
   "date": "8. 12. 2026",
   "items": [
