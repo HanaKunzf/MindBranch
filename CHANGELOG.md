@@ -1,5 +1,8 @@
 # Historie verzí
 
+## v1.13.1 – 8. 12. 2026
+- **Oprava importu na telefonu:** tlačítko *Vybrat soubor* v okně Import na mobilu neotevřelo výběr souboru nebo soubory map (.mmap, .mmp, .mm, .xmind) zašedilo. Na telefonu se teď výběr nefiltruje podle přípon, nepodporovaný soubor skončí srozumitelnou hláškou.
+
 ## v1.13.0 – 8. 12. 2026
 - **Import starých map MindManageru 2002–X5 (.mmp):** názvy témat (české kódování windows-1250), struktura větví, plovoucí hlavní témata, poznámky (i komprimované) a odkazy. Ověřeno na skutečném souboru z MindManageru 4.6 (72 témat). Nečitelný soubor skončí srozumitelnou chybou.
 - **Složky map:** třídění map na úvodní stránce (Všechny mapy / složky / Bez složky), přesun přes ⋯, přejmenování a smazání složky (mapy zůstanou). Uloženo v nastavení účtu, bez změny databáze; jde to i u sdílených map.

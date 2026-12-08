@@ -812,6 +812,13 @@ with sync_playwright() as p:
     check('žádné JS chyby (asistent)', not errs, errs)
     ctx.close()
     ctx, pg, errs = page_with(b, logged=True, viewport={'width': 390, 'height': 844}, mobile=True)
+    pg.wait_for_timeout(1200)
+    if pg.locator('#home').is_hidden(): pg.click('#bHome'); pg.wait_for_timeout(400)
+    pg.click('#home [data-h="import"]'); pg.wait_for_timeout(400)
+    with pg.expect_file_chooser(timeout=5000) as fc:
+        pg.tap('#impSheet label.btn')
+    check('mobil: import souboru – výběr souboru se otevře a bez filtru přípon (iOS/Android by .mmap/.mm zašedily)', fc.value is not None and pg.get_attribute('#impFile', 'accept') is None)
+    pg.click('#impSheet [data-close]'); pg.wait_for_timeout(200)
     check('mobil: úvodní stránka, dlaždice na šířku', pg.locator('#home').is_visible() and pg.evaluate("document.querySelector('.tile').getBoundingClientRect().right<=390"))
     pg.screenshot(path=f'{OUT}/p7a_mobile_home.png')
     check('mobil: bez vodorovného přetečení', pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))

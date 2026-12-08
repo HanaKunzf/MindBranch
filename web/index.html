@@ -224,7 +224,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
 .panel h2{margin:0 0 12px;font-size:20px;font-weight:700}
 .panel h4{margin:16px 0 6px;font-size:15px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font-weight:600}
+.btn{cursor:pointer;height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font-weight:600}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .maps{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
 .maps li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:2px 2px 2px 12px}
@@ -733,7 +733,7 @@ Web pro kavárnu
   </details>
   <div class="row" style="margin-top:8px"><button class="btn pri" id="bImp">Vytvořit mapu z textu</button></div>
   <h4>Nebo soubor</h4>
-  <div class="row"><label class="btn">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .txt, .json)<input type="file" id="impFile" accept=".mmap,.mmp,.xmind,.mm,.opml,.md,.txt,.json" hidden></label><button class="btn" data-close>Zavřít</button></div>
+  <div class="row"><label class="btn">Vybrat soubor (.mmap, .mmp, .xmind, .mm, .opml, .md, .txt, .json)<input type="file" id="impFile" accept=".mmap,.mmp,.xmind,.mm,.opml,.md,.txt,.json" hidden></label><button class="btn" data-close>Zavřít</button></div>
 </div></div>
 
 <script>
@@ -1408,6 +1408,8 @@ function fromMd(txt){let title='';const items=[];
   const m=newMap(one?tops[0].text:(title||'Importovaná mapa'));M=m;const st=[{ind:-1,id:m.root}];
   for(const it of items){if(one&&it===tops[0]){st[0].ind=it.ind;continue}while(st.length>1&&st[st.length-1].ind>=it.ind)st.pop();const id=addNode(st[st.length-1].id,it.text);st.push({ind:it.ind,id})}
   m.title=title||m.nodes[m.root].text;return m}
+/* Na telefonu (iOS, Android) filtr přípon .mmap/.mm/.xmind/.mmp nezná, soubory zašedí nebo výběr vůbec neotevře – filtr tam nepoužíváme, typ ověří importFile. */
+if(matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))$('#impFile').removeAttribute('accept');
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const prev=M;say('Importuji '+f.name+'…');
   try{const m=await importFile(f);hideHome();openMap(m,true);$('#expSheet').hidden=true;$('#impSheet').hidden=true;say(`Importováno: ${Object.keys(m.nodes).length} témat.`)}catch(err){M=prev;say('Import se nepodařil: '+(err?.message||''),true)}});
 $('#bImp').onclick=()=>{const t=$('#imp').value.trim();if(!t)return;const prev=M;try{let m;
