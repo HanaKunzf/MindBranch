@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#1d4f91">
 <meta name="referrer" content="no-referrer">
 <script src="config.js"></script>
+<script src="novinky.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -109,6 +110,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 #props label.btn{display:inline-flex;align-items:center;cursor:pointer;font-size:15px;color:var(--ink)}
 .askfab{position:fixed;z-index:8;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
 .askfab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 10px 26px rgba(0,0,0,.28)}.askfab:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.askfab[aria-expanded=true]{transform:scale(.92)}
+.plinks{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:-4px 0 10px;font-size:13px}.plinks span{color:var(--mut,#667)}.plinks a{color:var(--accent);text-decoration:none;overflow-wrap:anywhere}.plinks a:hover{text-decoration:underline}
+.lki{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;border:1px solid var(--line);color:var(--accent);font-size:12px;font-weight:700;line-height:18px;cursor:pointer}.lki:hover{background:var(--hov)}
+.lkmenu{position:fixed;z-index:40;display:flex;flex-direction:column;min-width:200px;max-width:min(420px,92vw);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:4px}.lkmenu[hidden]{display:none}.lkmenu a{padding:8px 10px;border-radius:7px;color:var(--accent);text-decoration:none;font-size:14px;overflow-wrap:anywhere}.lkmenu a:hover{background:var(--hov)}
+#cv .lk,#cv .lkf{cursor:pointer}
 .ask{position:fixed;z-index:8;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);width:min(400px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 120px));display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 14px;box-shadow:var(--shadow),0 12px 40px rgba(0,0,0,.18);animation:askIn .18s ease-out}
 .ask[hidden]{display:none}@keyframes askIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.ask,.askfab{animation:none;transition:none}}
 .askhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.ask h3{margin:0;font-size:16px}.askx{border:0;background:transparent;color:inherit;font-size:18px;width:36px;height:36px;border-radius:8px;cursor:pointer}.askx:hover{background:var(--hov)}
@@ -136,6 +141,12 @@ body.at-home .brand{display:block}
 .hacts{display:flex;gap:8px;flex-wrap:wrap}
 .hacts .btn{display:inline-flex;align-items:center;gap:8px}
 .hacts .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.folders{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.fchip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}.fchip small{color:var(--mut,#778);margin-left:4px}.fchip.on{background:var(--accent);border-color:var(--accent);color:#fff}.fchip.on small{color:#e8f0ff}.fchip .fic{opacity:.6;margin-right:4px}
+.fnew{display:inline-flex;gap:6px;align-items:center}.fnew input,.fren{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;width:150px;background:var(--card);color:var(--ink)}.fact{display:inline-flex;gap:6px;margin-left:auto}
+#folderMenu .mh{display:block;padding:8px 12px 4px;font-size:12px;color:var(--mut,#778);font-weight:600}#folderMenu .fnew{padding:6px 8px}#folderMenu .fnew input{width:140px}.tbadge.fb{background:var(--hov)}
+.nwb{position:fixed;left:50%;transform:translateX(-50%);z-index:30;width:min(560px,calc(100vw - 20px));background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px 10px}.nwb[hidden]{display:none}.nwb h3{margin:0 30px 2px 0;font-size:17px}.nwb ul{margin:8px 0 10px;padding-left:20px;font-size:14px;line-height:1.45}.nwb .x{position:absolute;top:8px;right:8px}.nwb .hint{margin:4px 0 0;font-size:12px}
+#abList details{border-bottom:1px solid var(--line);padding:8px 0}#abList summary{cursor:pointer}#abList ul{margin:8px 0;padding-left:20px;line-height:1.5}
 .htools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
 .htools input{flex:1 1 240px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px;font-size:16px}
 .htools select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px;font-size:15px}
@@ -166,7 +177,7 @@ body.at-home .brand{display:block}
 .menu{position:fixed;z-index:9;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;display:grid}
 .menu[hidden]{display:none}
 .menu button{height:44px;border:0;background:transparent;text-align:left;padding:0 10px;border-radius:6px}
-.menu button:hover{background:var(--hov)}.menu .danger{color:#d9433b}
+.menu button:hover{background:var(--hov)}.menu .danger{color:#d9433b}.btn.danger{color:#d9433b}
 .icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
 .icg button{height:54px;border-radius:12px;border:3px solid transparent;display:grid;place-items:center;color:#fff}
 .icg button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -380,7 +391,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <p class="hint">Registrace je jen na pozvánku. O přístup požádej správkyni aplikace.</p>
   <p class="hint alinks"><a href="o-aplikaci.html">Co je MindBranch</a> · <a href="soukromi.html">Ochrana osobních údajů</a></p>
 </div></div>
-<div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amAcc">Můj účet</button><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amTheme">Vzhled: podle systému</button><button id="amOut">Odhlásit</button></div>
+<div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amAcc">Můj účet</button><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amTheme">Vzhled: podle systému</button><button id="amAbout">O aplikaci a novinky</button><button id="amOut">Odhlásit</button></div>
 <section id="vw" hidden aria-live="polite"></section>
 <div id="viewBar" hidden><b></b><small></small><a href="o-aplikaci.html" target="_blank" rel="noopener">Vytvořeno v MindBranch</a></div>
 <section id="home" hidden aria-label="Moje mapy"></section>
@@ -388,7 +399,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
 <div id="tourOffer" hidden role="dialog" aria-labelledby="toT"><b id="toT">Chceš krátkou prohlídku aplikace?</b><p>Za dvě minuty ti na téhle ukázce ukážu všechny hlavní funkce. Kdykoli ji přeskočíš.</p><div class="row"><button class="btn pri" type="button" id="toYes">Spustit prohlídku</button><button class="btn" type="button" id="toNo">Teď ne</button></div></div>
 <div class="menu" id="tagMenu" hidden role="menu" aria-label="Filtr podle štítku"></div>
 <div id="tagf" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/></svg>Filtr <b></b> · <span></span><button type="button" class="ib" id="tagfX" aria-label="Zrušit filtr">×</button></div>
-<div class="menu" id="tileMenu" hidden role="menu"><button data-m="open" role="menuitem">Otevřít</button><button data-m="edit" role="menuitem">Upravit název, popis a ikonu</button><button data-m="share" role="menuitem">Sdílet…</button><button data-m="lock" role="menuitem">Zámek heslem…</button><button data-m="export" role="menuitem">Exportovat</button><button data-m="leave" class="danger" role="menuitem">Opustit sdílenou mapu</button><button data-m="del" class="danger" role="menuitem">Smazat mapu</button></div>
+<div class="menu" id="tileMenu" hidden role="menu"><button data-m="open" role="menuitem">Otevřít</button><button data-m="edit" role="menuitem">Upravit název, popis a ikonu</button><button data-m="share" role="menuitem">Sdílet…</button><button data-m="lock" role="menuitem">Zámek heslem…</button><button data-m="move" role="menuitem">Přesunout do složky…</button><button data-m="dup" role="menuitem">Duplikovat mapu</button><button data-m="export" role="menuitem">Exportovat</button><button data-m="leave" class="danger" role="menuitem">Opustit sdílenou mapu</button><button data-m="del" class="danger" role="menuitem">Smazat mapu</button></div>
 <div id="cv"><svg id="svg" aria-label="MindBranch"><g id="world"><g id="edges"></g><g id="nodes"></g></g></svg></div>
 
 <header>
@@ -413,6 +424,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <p class="hint keep multi-only" id="pMulti"></p>
   <label>Název<input id="pName" maxlength="120"></label>
   <label>Doplňující text<textarea id="pDesc" placeholder="Podrobnosti, souvislosti, odkazy… V mapě je text sbalený, rozbalíš ho šipkou u tématu."></textarea></label>
+  <div id="pLinks" class="plinks" hidden></div>
   <div class="sec keep">Značky</div>
   <div class="mkrow keep" id="pMarks" role="group" aria-label="Značky"></div>
   <div class="sec keep">Štítky</div>
@@ -586,11 +598,18 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <form class="askf" id="askForm"><textarea id="askQ" rows="2" maxlength="800" placeholder="Napiš, s čím potřebuješ poradit…" aria-label="Dotaz pro asistenta"></textarea><button class="btn pri" type="submit" id="askGo">Zeptat se</button></form>
     <p class="hint" id="askSt">Asistent odpovídá podle této nápovědy a <b>nevidí tvoje mapy ani účet</b>. Dotaz jde poskytovateli AI (Anthropic) bez tvého jména a e-mailu; znění dotazů anonymně uchováváme 90 dní kvůli zlepšování nápovědy. Limit 20 dotazů za den.</p>
   </section>
+<div class="nwb" id="nwBanner" hidden role="dialog" aria-labelledby="nwH"><button class="ib x" type="button" id="nwClose" aria-label="Zavřít novinky">✕</button><h3 id="nwH">Novinky</h3><div class="nwd hint"></div><ul></ul><div class="row"><button class="btn pri" type="button" id="nwMore">Zobrazit podrobnosti</button><button class="btn" type="button" id="nwSkip">Přeskočit</button></div><p class="hint">Kdykoli znovu v menu účtu → O aplikaci a novinky.</p></div>
+<div class="sheet" id="aboutSheet" hidden><div class="panel help">
+  <h2>O aplikaci a novinky</h2>
+  <p class="hint"><span id="abVer"></span> · <a href="o-aplikaci.html" target="_blank" rel="noopener">Web aplikace</a> · <a href="soukromi.html" target="_blank" rel="noopener">Ochrana osobních údajů</a></p>
+  <div id="abList"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" type="button" data-close>Zavřít</button></div>
+</div></div>
 <div class="sheet" id="helpSheet" hidden><div class="panel help">
   <h2>Nápověda</h2>
   <p class="hint"><a href="o-aplikaci.html" target="_blank" rel="noopener">O aplikaci</a> · <a href="soukromi.html" target="_blank" rel="noopener">Ochrana osobních údajů</a></p>
   <p class="row"><button class="btn pri" type="button" id="bTour">Spustit prohlídku aplikace</button><button class="btn" type="button" id="bOnb">Zobrazit průvodce „Jak začít“ na úvodní stránce</button></p>
-  <p class="row"><button class="btn" type="button" id="bAskH">💬 Zeptej se asistenta</button></p>
+  <p class="row"><button class="btn" type="button" id="bAskH">💬 Zeptej se asistenta</button><button class="btn" type="button" id="bAbout">Co je nového (všechny verze)</button></p>
   <details open><summary>Rychlý start</summary><div><ul>
     <li>Klikni na téma: na počítači se vpravo otevře jeho <b>karta</b>. <kbd>Tab</kbd> přidá podtéma, <kbd>Enter</kbd> téma vedle. Psaním rovnou přepíšeš název.</li>
     <li>Mapa se po každé změně sama přeskupí a průběžně ukládá (vpravo nahoře „Uloženo“).</li>
@@ -602,6 +621,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <tr><td><kbd>F2</kbd>, mezerník, dvojklik</td><td>přejmenovat</td></tr><tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>smazat téma i s větví</td></tr>
     <tr><td>šipky</td><td>pohyb mezi tématy</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>zpět / znovu</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd>–<kbd>3</kbd></td><td>priorita 1–3</td></tr><tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + klik</td><td>výběr více témat</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>duplikovat téma i s podřízenou větví</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>duplikovat jen téma</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>zrušit výběr</td></tr><tr><td><kbd>F1</kbd></td><td>tato nápověda</td></tr>
     <tr><td>přetažení tématu na jiné</td><td>přesun pod něj</td></tr><tr><td>přetažení do prázdna</td><td>změna pořadí</td></tr>
     <tr><td>kolečko myši / dva prsty</td><td>zoom; tažením plochy posun</td></tr></table>
@@ -611,6 +631,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <li>V mapě je text sbalený. Šipkou u tématu ho rozbalíš.</li>
     <li><b>Štítky:</b> napiš štítek a stiskni <kbd>Enter</kbd> nebo čárku. Aplikace našeptává štítky, které už v mapě máš. Odebereš je křížkem.</li>
     <li><b>Přílohy:</b> soubor do 50 MB nebo odkaz (OneDrive, Google Disk). Soubory vidíš ty a lidé, se kterými mapu sdílíš.</li>
+    <li><b>Klikací odkazy:</b> adresa začínající <code>http://</code>, <code>https://</code> nebo <code>www.</code> v názvu nebo textu tématu se rozpozná sama. V mapě a v seznamech se ukáže ikonka ↗ – klik otevře odkaz v nové záložce, u více odkazů nabídne výběr. V kartě jsou odkazy pod textem. Holá doména (<code>firma.cz</code>) se odkazem nestane – napiš <code>www.firma.cz</code>.</li>
     <li>Termín přidáš do kalendáře tlačítky <b>Google Kalendář</b>, <b>Outlook 365</b> nebo <b>Stáhnout .ics</b> (Apple Kalendář a další). Upozornění si případně nastavíš přímo v kalendáři.</li></ul></div></details>
   <details><summary>Značky a hromadné úpravy</summary><div><ul>
     <li>Značky (priorita 1–3, průběh 0 / 50 / 100 % a ikony Zavolat, Čeká se, Napsat, Důležité, Otázka) nastavíš v kartě tématu nebo na kartě <b>Značky</b> v horní liště. Podle ikony jde i filtrovat (Zobrazení → Štítek).</li>
@@ -639,10 +660,12 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <li>Přepis se uloží do tématu „Zdroj“, nahrávka jako příloha (pokud chceš). Po zpracování uvidíš skutečnou spotřebu.</li>
     <li>Ceny pro odhad uprav v Nastavení AI podle ceníku svého modelu.</li></ul></div></details>
   <details><summary>Úvodní stránka, import, export a záloha</summary><div><ul>
-    <li><b>Úvodní stránka</b>: mapy jako dlaždice s ikonou, popisem a datem úpravy, hledání a řazení. Přes ⋯ u dlaždice mapu otevřeš, upravíš název, popis a ikonu, nasdílíš, exportuješ nebo smažeš.</li>
+    <li><b>Úvodní stránka</b>: mapy jako dlaždice s ikonou, popisem a datem úpravy, hledání a řazení. Přes ⋯ u dlaždice mapu otevřeš, upravíš název, popis a ikonu, nasdílíš, přesuneš do složky, zduplikuješ, exportuješ nebo smažeš.</li>
+    <li><b>Složky:</b> řádek nad dlaždicemi – Všechny mapy, tvoje složky a Bez složky. Novou složku založíš polem <b>Nová složka</b>, mapu do ní dáš přes <b>⋯ → Přesunout do složky</b>. Otevřenou složku přejmenuješ nebo smažeš (mapy zůstanou v Bez složky). Hledání prohledává všechny složky. Složky jsou jen tvoje – můžeš do nich řadit i mapy sdílené od jiných.</li>
+    <li><b>Duplikovat mapu</b> (⋯ u dlaždice): vlastní kopie „… (kopie)“ i se zkopírovanými přílohami. Zamčenou mapu nejdřív odemkni zrušením zámku. Jednotlivé téma duplikuješ přes <b>Domů → Duplikovat</b>.</li>
     <li><b>Import → Vložit text</b>: vlož osnovu z Notionu, Wordu, e-mailu nebo chatu s AI. Každý řádek je téma, odsazení nebo odrážky (<code>-</code> <code>*</code> <code>1.</code>) určují podúroveň, první nadpis <code>#</code> je název mapy. Ukázku najdeš přímo v okně importu (<b>Ukázka, jak má text vypadat</b>). Když osnovu chystá ChatGPT nebo Claude, napiš mu: „Napiš to jako odrážkovou osnovu s odsazením, bez dalšího textu.“</li>
-    <li><b>Import → soubor</b>: MindManager (.mmap), XMind (.xmind), FreeMind (.mm), OPML, Markdown, JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy i plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.</li>
-    <li><b>Export</b> (⋯ u dlaždice): osnova v Markdownu (do Wordu, Notionu…) nebo JSON, který přenese úplně všechno.</li>
+    <li><b>Import → soubor</b>: MindManager (.mmap i starý .mmp z verzí 2002–X5), XMind (.xmind), FreeMind (.mm), OPML, Markdown, JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy i plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.</li>
+    <li><b>Export</b> (⋯ u dlaždice nebo Domů → Export): <b>Excel</b> (všechna témata jako tabulka s filtrem – úroveň, větev, značky, termíny, zodpovědný, štítky, text, odkazy), <b>PDF</b> (mapa tak, jak ji vidíš, a volitelně celá osnova), osnova v Markdownu (do Wordu, Notionu…) nebo JSON, který přenese úplně všechno.</li>
     <li><b>Zálohovat vše</b> stáhne ZIP s tvými mapami (JSON i čitelné osnovy), přílohami, nastavením a přehledem spotřeby AI. API klíče se nezálohují. <b>Obnovit</b> nahraje mapy ze ZIP zpět jako kopie.</li></ul></div></details>
   <details><summary>Zamčené mapy (heslo)</summary><div><ul>
     <li><b>Domů → Zámek</b> (nebo ⋯ u dlaždice → Zámek heslem): mapa i nahrané soubory se zašifrují přímo v prohlížeči tvým heslem. Bez hesla ji nepřečte nikdo – ani správkyně, ani AI.</li>
@@ -675,6 +698,9 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
 
 <div class="sheet" id="expSheet" hidden><div class="panel">
   <h2>Export a import</h2>
+  <h4>Stáhnout soubor</h4>
+  <div class="row"><button class="btn pri" id="bXlsx" type="button">Excel (.xlsx)</button><button class="btn pri" id="bPdf" type="button">PDF</button><label class="chk"><input type="checkbox" id="pdfOutline" checked> PDF i s osnovou</label></div>
+  <p class="hint">Excel: všechna témata jako tabulka (úroveň, větev, priorita, průběh, termíny, zodpovědný, ikony, štítky, text, odkazy) s filtrem. PDF: mapa tak, jak ji vidíš (sbalené větve zůstanou sbalené), a volitelně celá osnova.</p>
   <h4>Osnova (Markdown)</h4>
   <textarea id="mdOut" readonly></textarea>
   <div class="row" style="margin-top:8px"><button class="btn pri" id="cpMd">Kopírovat osnovu</button><button class="btn" id="cpJson">Kopírovat JSON</button></div>
@@ -707,7 +733,7 @@ Web pro kavárnu
   </details>
   <div class="row" style="margin-top:8px"><button class="btn pri" id="bImp">Vytvořit mapu z textu</button></div>
   <h4>Nebo soubor</h4>
-  <div class="row"><label class="btn">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .txt, .json)<input type="file" id="impFile" accept=".mmap,.xmind,.mm,.opml,.md,.txt,.json" hidden></label><button class="btn" data-close>Zavřít</button></div>
+  <div class="row"><label class="btn">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .txt, .json)<input type="file" id="impFile" accept=".mmap,.mmp,.xmind,.mm,.opml,.md,.txt,.json" hidden></label><button class="btn" data-close>Zavřít</button></div>
 </div></div>
 
 <script>
@@ -741,6 +767,7 @@ const I={ // ribbon icons (24px)
  card:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',expand:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 11l4 4 4-4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/>',
  outline:'<path d="M4 6h2M9 6h11M7 12h2M12 12h8M7 18h2M12 18h8"/>',calv:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',prio:'<path d="M5 21V4h11l-2 4 2 4H5"/>',board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',matrix:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>',
  gantt:'<path d="M3 4v16h18"/><rect x="6" y="6" width="7" height="3" rx="1"/><rect x="9" y="11" width="9" height="3" rx="1"/><rect x="13" y="16" width="6" height="3" rx="1"/>',tline:'<path d="M3 12h18"/><circle cx="7" cy="12" r="2"/><circle cx="14" cy="12" r="2"/><path d="M7 8V5M14 16v3M19 9l2 3-2 3"/>',
+ dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
  media:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/><path d="M7 12h5"/>',imp:'<path d="M12 15V3M7 10l5 5 5-5M5 14v6h14v-6"/>',
  backup:'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>',restore:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
@@ -782,14 +809,14 @@ function wrapText(t,font,max){mctx.font=font;const out=[];for(const para of Stri
 const CW=320;
 function measure(id){const n=M.nodes[id],sh=shape(id),s=ST[sh],files=n.files||[],hasX=!!(n.desc||files.length);
   const mk=(n.priority?1:0)+(n.progress!=null?1:0)+iconsOf(n).length,card=!!(n.open&&hasX);n._st=sh;n._sh=card&&sh==='line'?'box':sh;n._x=hasX;n._card=card;
-  n._mw=mk?mk*22+4:0;n._nw=hasX?28:0;n._m=meta(n);
-  const font=`${s.w} ${s.s}px ${FONT}`;n._l=wrapText(n.text||' ',font,card?CW-s.px*2-n._mw-n._nw:s.max);mctx.font=font;
+  n._mw=mk?mk*22+4:0;n._nw=hasX?28:0;n._lk=nodeLinks(n).length;n._lkw=n._lk?26:0;n._m=meta(n);
+  const font=`${s.w} ${s.s}px ${FONT}`;n._l=wrapText(n.text||' ',font,card?CW-s.px*2-n._mw-n._nw-n._lkw:s.max);mctx.font=font;
   let tw=Math.max(...n._l.map(l=>mctx.measureText(l).width),24),mh=0;
   if(n._m){mctx.font=`400 12px ${FONT}`;tw=Math.max(tw,mctx.measureText(n._m).width);mh=17}
-  n._tw=tw;const head=Math.max(n._l.length*s.lh+mh,mk||hasX?20:0);n._head=head;
+  n._tw=tw;const head=Math.max(n._l.length*s.lh+mh,mk||hasX||n._lk?20:0);n._head=head;
   if(card){n._d=n.desc?wrapText(n.desc,`400 13px ${FONT}`,CW-s.px*2).slice(0,120):[];n._f=files.slice(0,12);
     n.w=CW;n.h=s.py*2+head+(n._d.length?12+n._d.length*18:0)+(n._f.length?12+n._f.length*24:0)}
-  else{n.w=Math.ceil(tw+n._mw+n._nw+s.px*2);n.h=head+s.py*2}}
+  else{n.w=Math.ceil(tw+n._mw+n._nw+n._lkw+s.px*2);n.h=head+s.py*2}}
 function measureAll(){for(const id in M.nodes)measure(id)}
 function kids(id){const n=M.nodes[id];return n.collapsed?[]:n.children}
 function gap(id){return id===M.root?24:depth(id)===1?12:6}
@@ -833,24 +860,27 @@ function renderStructure(){const vis=visible();let eh='',nh='';
     else if(cs==='box')body=`<rect class="b" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="8" style="fill:color-mix(in srgb,${c} ${n._card&&n._st==='line'?6:15}%,var(--card))" stroke="${c}" stroke-width="1.5"/>`;
     else body=`<rect class="b" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="transparent"/><line x1="${-w/2}" y1="${h/2}" x2="${w/2}" y2="${h/2}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
     const onRoot=cs==='root',tf=onRoot?'#fff':'var(--ink)',mc=onRoot?'#cfe0f7':late(n)?'#d9433b':'var(--muted)';
-    let x0,ty0;if(n._card){x0=-w/2+s.px;ty0=-h/2+s.py+(n._head-(n._l.length*s.lh+(n._m?17:0)))/2}else{x0=-(n._mw+n._tw+n._nw)/2;ty0=-(n._l.length*s.lh+(n._m?17:0))/2}
+    let x0,ty0;if(n._card){x0=-w/2+s.px;ty0=-h/2+s.py+(n._head-(n._l.length*s.lh+(n._m?17:0)))/2}else{x0=-(n._mw+n._tw+n._nw+n._lkw)/2;ty0=-(n._l.length*s.lh+(n._m?17:0))/2}
     const tx=x0+n._mw;
     let t=`<text font-size="${s.s}" font-weight="${s.w}" fill="${tf}">`;n._l.forEach((l,i)=>{t+=`<tspan x="${tx}" y="${ty0+s.lh*(i+.5)}" dominant-baseline="central">${esc(l)}</tspan>`});t+='</text>';
     if(n._m)t+=`<text font-size="12" fill="${mc}"${late(n)?' font-weight="700"':''}><tspan x="${tx}" y="${ty0+n._l.length*s.lh+8.5}" dominant-baseline="central">${esc(n._m)}</tspan></text>`;
     const mk=n._mw?`<g transform="translate(0,${n._l.length>1||n._m?ty0+s.lh/2:0})">${marker(n,x0)}</g>`:'';
     let xp='';if(n._x){const cx=n._card?w/2-s.px-10:x0+n._mw+n._tw+16,cy=n._card?-h/2+s.py+10:(n._l.length>1||n._m?ty0+s.lh/2:0);
       xp=`<g class="xp" data-x="${id}" transform="translate(${cx},${cy})"><circle r="16" fill="transparent"/><rect x="-11" y="-10" width="22" height="20" rx="5" fill="${onRoot?'rgba(255,255,255,.15)':'var(--card)'}" stroke="${onRoot?'#cfe0f7':c}" stroke-width="1.2"/><path d="${n._card?'M-4 2l4-4 4 4':'M-4 -2l4 4 4-4'}" stroke="${tf}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+    let lk='';if(n._lk){const lx=n._card?w/2-s.px-10-(n._x?28:0):x0+n._mw+n._tw+(n._x?28:0)+16,ly=n._card?-h/2+s.py+10:(n._l.length>1||n._m?ty0+s.lh/2:0);
+      lk=`<g class="lk" data-lk="${id}" transform="translate(${lx},${ly})" role="link" aria-label="Otevřít odkaz"><circle r="15" fill="transparent"/><rect x="-11" y="-10" width="22" height="20" rx="5" fill="${onRoot?'rgba(255,255,255,.15)':'var(--card)'}" stroke="${onRoot?'#cfe0f7':c}" stroke-width="1.2"/><path d="M-3 3l6-6M-1-3h4v4" stroke="${onRoot?'#fff':'var(--accent)'}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${n._lk>1?`<text x="9" y="-8" font-size="9" font-weight="700" fill="${onRoot?'#fff':'var(--accent)'}">${n._lk}</text>`:''}<title>${n._lk>1?'Odkazy ('+n._lk+')':'Otevřít odkaz'}</title></g>`}
     let cb='';if(n._card){let y=-h/2+s.py+n._head+6;const L=-w/2+s.px,R=w/2-s.px,lc=onRoot?'rgba(255,255,255,.3)':'var(--line)';
       cb+=`<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${lc}"/>`;y+=6;
       if(n._d.length){cb+=`<text font-size="13" fill="${tf}">`;n._d.forEach((l,i)=>{cb+=`<tspan x="${L}" y="${y+18*(i+.5)}" dominant-baseline="central">${esc(l)}</tspan>`});cb+='</text>';y+=n._d.length*18+12}
       n._f.forEach((f,i)=>{const yy=y+24*i+12,nm=f.name.length>38?f.name.slice(0,36)+'…':f.name;
-        cb+=`<g transform="translate(${L},${yy})" stroke="${onRoot?'#cfe0f7':c}" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="${f.kind==='link'?'M2 4l4-4M1 1.5 0 2.5a2.5 2.5 0 0 0 3.5 3.5l1-1M7 2.5l1-1A2.5 2.5 0 0 0 4.5-2L3.5-1':'M7 -3v7a3 3 0 0 1-6 0v-8a2 2 0 0 1 4 0v7a1 1 0 0 1-2 0v-6'}"/></g><text font-size="13" fill="${onRoot?'#cfe0f7':'var(--accent)'}"><tspan x="${L+16}" y="${yy}" dominant-baseline="central">${esc(nm)}</tspan></text>`})}
+        const fu=f.kind==='link'&&safeUrl(f.url)?f.url:'';cb+=fu?`<g class="lkf" data-u="${esc(fu)}">`:'';
+        cb+=`<g transform="translate(${L},${yy})" stroke="${onRoot?'#cfe0f7':c}" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="${f.kind==='link'?'M2 4l4-4M1 1.5 0 2.5a2.5 2.5 0 0 0 3.5 3.5l1-1M7 2.5l1-1A2.5 2.5 0 0 0 4.5-2L3.5-1':'M7 -3v7a3 3 0 0 1-6 0v-8a2 2 0 0 1 4 0v7a1 1 0 0 1-2 0v-6'}"/></g><text font-size="13" fill="${onRoot?'#cfe0f7':'var(--accent)'}"><tspan x="${L+16}" y="${yy}" dominant-baseline="central">${esc(nm)}</tspan></text>`+(fu?`<rect x="${L-4}" y="${yy-11}" width="${R-L+8}" height="22" fill="transparent"/></g>`:'')})}
     const nt='';
     let tog='';if(n.parent&&n.children.length){const [gx,gy]=dir===0?[0,h/2+11]:[dir*(w/2+11),sh==='line'?h/2:0];
       tog=`<g class="tog" data-t="${id}" transform="translate(${gx},${gy})"><circle r="9" fill="var(--card)" stroke="${c}" stroke-width="1.5"/><path d="M-4 0h8${n.collapsed?'M0 -4v8':''}" stroke="var(--ink)" stroke-width="1.6"/></g>`}
     const pc=PEERSEL[id];const pr=pc?`<rect class="peer" x="${-w/2-7}" y="${-h/2-7}" width="${w+14}" height="${h+14}" rx="${sh==='root'?19:sh==='box'?13:9}" stroke="${pc}"/>`:'';
     const sl=pr+((sel===id||MULTI.has(id))?`<rect class="sel" x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="${sh==='root'?17:sh==='box'?11:7}"/>`:'');
-    nh+=`<g class="n${dm}" data-id="${id}">${sl}${body}${mk}${t}${cb}${xp}${tog}</g>`}
+    nh+=`<g class="n${dm}" data-id="${id}">${sl}${body}${mk}${t}${cb}${xp}${lk}${tog}</g>`}
   gE.innerHTML=eh;gN.innerHTML=nh;elN={};elE={};
   gN.querySelectorAll('.n').forEach(g=>elN[g.dataset.id]=g);gE.querySelectorAll('.e').forEach(p=>elE[p.dataset.e]=p);applyFrame()}
 function edgePath(pid,id){const P=M.nodes[pid],C=M.nodes[id],a=cur[pid],b=cur[id];if(!a||!b||!T[id])return'';const dir=T[id].dir;
@@ -903,6 +933,18 @@ function select(id){sel=id;MULTI.clear();trackSel();const auto=id&&innerWidth>70
 function addChild(id=sel){if(!id)return;let nid;commit(()=>{nid=addNode(id,'Nové téma')});sel=nid;renderStructure();ensureVisible(nid);startEdit(nid,true)}
 function addSib(id=sel){if(!id)return;const n=M.nodes[id];if(!n.parent)return addChild(id);const P=M.nodes[n.parent];let nid;
   commit(()=>{nid=addNode(n.parent,'Nové téma',P.children.indexOf(id)+1);if(n.side)M.nodes[nid].side=n.side});sel=nid;renderStructure();ensureVisible(nid);startEdit(nid,true)}
+/* Duplikace tématu: kopie hned pod originál (stejný rodič), volitelně i s celou podvětví. Přílohy sdílí stejný soubor. */
+function cloneNode(id,parent,deep){const n=M.nodes[id],nid=uid(),c=JSON.parse(JSON.stringify(strip({[id]:n})[id]));c.id=nid;c.parent=parent;c.children=[];
+  if(parent!==M.root)delete c.side;else c.side=n.side||sideFor();M.nodes[nid]=c;if(deep)for(const ch of n.children)c.children.push(cloneNode(ch,nid,true));return nid}
+function dupNode(id=sel,deep=true){if(!id||!M.nodes[id])return;if(id===M.root)return say('Hlavní téma nejde duplikovat – duplikuj celou mapu na úvodní stránce.');
+  const n=M.nodes[id],P=M.nodes[n.parent];let nid;commit(()=>{nid=cloneNode(id,n.parent,deep);P.children.splice(P.children.indexOf(id)+1,0,nid)});
+  sel=nid;renderStructure();ensureVisible(nid);syncUI();say(deep&&n.children.length?'Téma zduplikováno i s podvětví.':'Téma zduplikováno.')}
+function dupAsk(btn){if(!sel)return;const n=M.nodes[sel];if(sel===M.root)return dupNode(sel);if(!n.children.length)return dupNode(sel,false);
+  let m=$('#dupMenu');if(!m){m=document.createElement('div');m.id='dupMenu';m.className='menu';m.setAttribute('role','menu');
+    m.innerHTML='<button data-d="1" role="menuitem">Téma i s podřízenou větví</button><button data-d="0" role="menuitem">Jen téma (bez podřízených)</button>';document.body.append(m);
+    m.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;m.hidden=true;dupNode(sel,b.dataset.d==='1')});
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('#dupMenu')&&!e.target.closest('[data-b]'))m.hidden=true},true)}
+  const r=(btn&&btn.getBoundingClientRect?btn:document.body).getBoundingClientRect();m.hidden=false;m.style.position='fixed';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left))+'px';m.style.top=(btn&&btn.getBoundingClientRect?r.bottom+6:120)+'px'}
 function delSel(){if(!sel||sel===M.root)return;const n=M.nodes[sel],P=M.nodes[n.parent],i=P.children.indexOf(sel);
   commit(()=>removeNode(sel));sel=P.children[Math.min(i,P.children.length-1)]||P.id;renderStructure();syncUI()}
 // Sbalení a úrovně jsou u map jen ke čtení (sdílené pro čtení, veřejný náhled) jen místní – nic se neukládá ani nevysílá.
@@ -929,8 +971,8 @@ ed.addEventListener('blur',()=>endEdit(true));
 const ptrs=new Map();let mode=null,start=null,drag=null,lastTap={id:null,t:0},pinch=null;
 cv.addEventListener('pointerdown',e=>{if(editId)ed.blur();hidePop();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,vx:view.x,vy:view.y};mode='pinch';if(drag)cancelDrag();return}
-  const tog=e.target.closest('.tog'),xp=e.target.closest('.xp'),g=e.target.closest('.n');start={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
-  if(tog){mode='tog';start.id=tog.dataset.t}else if(xp){mode='xp';start.id=xp.dataset.x}else if(g){mode='node';start.id=g.dataset.id}else{mode='pan';cv.classList.add('panning')}});
+  const tog=e.target.closest('.tog'),xp=e.target.closest('.xp'),lkb=e.target.closest('.lk'),lkf=e.target.closest('.lkf'),g=e.target.closest('.n');start={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
+  if(lkb){mode='lk';start.id=lkb.dataset.lk}else if(lkf){mode='lkf';start.u=lkf.dataset.u}else if(tog){mode='tog';start.id=tog.dataset.t}else if(xp){mode='xp';start.id=xp.dataset.x}else if(g){mode='node';start.id=g.dataset.id}else{mode='pan';cv.classList.add('panning')}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(mode==='pinch'){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),k=Math.max(.2,Math.min(3,pinch.k*d/pinch.d)),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
     const r=svg.getBoundingClientRect(),wx=(pinch.mx-r.left-pinch.vx)/pinch.k,wy=(pinch.my-r.top-pinch.vy)/pinch.k;view.k=k;view.x=mx-r.left-wx*k;view.y=my-r.top-wy*k;setView();return}
@@ -945,6 +987,8 @@ function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.
   const moved=start?Math.hypot(e.clientX-start.x,e.clientY-start.y):0;
   if(mode==='tog'&&moved<8)fold(start.id);
   else if(mode==='xp'&&moved<8)toggleOpen(start.id);
+  else if(mode==='lk'&&moved<8)openNodeLinks(start.id,e.clientX,e.clientY);
+  else if(mode==='lkf'&&moved<8)openLink(start.u);
   else if(mode==='node'&&(e.ctrlKey||e.metaKey||e.shiftKey||PICK)&&moved<8){togglePick(start.id)}
   else if(mode==='node'){const id=start.id,now=Date.now();if(lastTap.id===id&&now-lastTap.t<380){startEdit(id,true);lastTap={id:null,t:0}}else{select(id);lastTap={id,t:now}}}
   else if(mode==='drag')drop(e);
@@ -971,6 +1015,7 @@ document.addEventListener('keydown',e=>{const tag=document.activeElement?.tagNam
   if(VIEW!=='map')return;
   if(!sel||!M.nodes[sel])return;
   if(mod&&['1','2','3'].includes(e.key)){e.preventDefault();setProp('priority',M.nodes[sel].priority==+e.key?null:+e.key);return}
+  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();dupNode(sel,!e.shiftKey);return}
   if(e.key==='Tab'||e.key==='Insert'){e.preventDefault();addChild()}else if(e.key==='Enter'){e.preventDefault();addSib()}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel()}
   else if(e.key==='F2'||e.key===' '){e.preventDefault();startEdit(sel,true)}
@@ -986,7 +1031,7 @@ function nav(k){const n=M.nodes[sel],dir=T[sel].dir,P=n.parent&&M.nodes[n.parent
 
 /* ---------- ribbon ---------- */
 const RIB={
- 'Domů':[['Vložit',[['sub','Podtéma',()=>addChild(),1],['top','Téma',()=>addSib(),1]]],['Výběr',[['pick','Vybrat více',togglePickMode,0,'pick']]],['Úpravy',[['edit','Přejmenovat',()=>startEdit(sel,true),1],['del','Odstranit',delSel,1],['fold','Sbalit větev',()=>fold(),1]]],['Karta',[['card','Karta',()=>toggleProps(true),1],['expand','Rozbalit',()=>toggleOpen(sel),1]]],['Mapa',[['fit','Vycentrovat',fit],['lock','Zámek',openLock,0,'lock']]]],
+ 'Domů':[['Vložit',[['sub','Podtéma',()=>addChild(),1],['top','Téma',()=>addSib(),1]]],['Výběr',[['pick','Vybrat více',togglePickMode,0,'pick']]],['Úpravy',[['edit','Přejmenovat',()=>startEdit(sel,true),1],['del','Odstranit',delSel,1],['dup','Duplikovat',b=>dupAsk(b),1],['fold','Sbalit větev',()=>fold(),1]]],['Karta',[['card','Karta',()=>toggleProps(true),1],['expand','Rozbalit',()=>toggleOpen(sel),1]]],['Mapa',[['fit','Vycentrovat',fit],['lock','Zámek',openLock,0,'lock'],['exp','Export',openExp]]]],
  'Značky':[['Priorita',[['p1','Priorita 1',()=>togglePri(1),1],['p2','Priorita 2',()=>togglePri(2),1],['p3','Priorita 3',()=>togglePri(3),1]]],['Průběh úkolu',[['g0','0 %',()=>toggleProg(0),1],['g50','50 %',()=>toggleProg(50),1],['g100','Hotovo',()=>toggleProg(100),1]]],['Ikony',MKI.map(([k,l])=>['i:'+k,l,()=>setIcon(k),1])],['',[['clear','Bez značek',clearMarks,1],['cal','Termín',()=>{toggleProps(true);$('#pDue').focus()},1]]]],
  'Návrh':[['Rozvržení',[['map','Mapa',()=>setLayout('map'),0,'map',1],['right','Vpravo',()=>setLayout('right'),0,'right',1],['org','Organigram',()=>setLayout('org'),0,'org',1]]],['Formát',[['color','Barva větve',b=>showPop(b),1]]]],
  'Zobrazení':[['Zobrazení',[['map','Mapa',()=>showView('map'),0,'v:map'],['outline','Osnova',()=>showView('outline'),0,'v:outline'],['calv','Kalendář',()=>showView('cal'),0,'v:cal'],['gantt','Gantt',()=>showView('gantt'),0,'v:gantt'],['tline','Časová osa',()=>showView('timeline'),0,'v:timeline'],['prio','Priority',()=>showView('prio'),0,'v:prio'],['board','Stav úkolů',()=>showView('board'),0,'v:board'],['matrix','Matice',()=>showView('matrix'),0,'v:matrix']]],['Filtr',[['tag','Štítek',e=>openTagMenu(e),0,'tagf']]],['Úrovně mapy',[['l1','Úroveň 1',()=>showLevel(1),0,null,1],['l2','Úroveň 2',()=>showLevel(2),0,null,1],['all','Vše',()=>showLevel(0),0,null,1]]],['Lupa',[['zin','Přiblížit',()=>zoom(1.2),0,null,1],['zout','Oddálit',()=>zoom(1/1.2),0,null,1],['fit','Celá mapa',fit,0,null,1]]]],
@@ -1020,11 +1065,27 @@ const ALLOWED={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif
 function toggleProps(v){propsOpen=v;syncProps();if(v&&innerWidth>700&&sel)$('#pDesc').focus()}
 $('#pClose').onclick=()=>toggleProps(false);
 const fileUrl=f=>f.kind==='link'?f.url:null;
-const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u);
+const safeUrl=u=>typeof u==='string'&&/^https?:\/\//i.test(u);
+/* Rozpoznání odkazů v textu: jen http(s)://… a www.… (holá doména ne – "konec věty.Další" by se omylem stal odkazem). */
+const LK_RE=/(?:https?:\/\/[^\s<>"'`{}|\\^\[\]]+|(?<![@\w.\/-])www\.[a-z0-9À-ſ-]+\.[^\s<>"'`]+)/gi;
+function linksIn(str){const out=[];if(!str)return out;String(str).replace(LK_RE,(m,off)=>{let t=m;
+  while(/[.,;:!?'"»“”„)\]}>]$/.test(t)){if(t.endsWith(')')&&(t.match(/\(/g)||[]).length>=(t.match(/\)/g)||[]).length)break;t=t.slice(0,-1)}
+  if(t.length<4)return m;const u=/^https?:\/\//i.test(t)?t.replace(/^(https?)/i,x=>x.toLowerCase()):'https://'+t;
+  try{const x=new URL(u);if((x.protocol==='http:'||x.protocol==='https:')&&x.hostname.includes('.'))out.push({text:t,url:x.href,start:off,end:off+t.length})}catch(_){}return m});return out}
+function nodeLinks(n){const seen=new Set(),out=[];const add=(url,label)=>{const k=url.replace(/\/$/,'').toLowerCase();if(!seen.has(k)){seen.add(k);out.push({url,label})}};
+  for(const l of linksIn(n.text))add(l.url,l.text);for(const l of linksIn(n.desc))add(l.url,l.text);
+  for(const f of n.files||[])if(f.kind==='link'&&safeUrl(f.url))add(f.url,f.name||f.url);return out}
+function openLink(u){if(safeUrl(u))window.open(u,'_blank','noopener,noreferrer')}
+function linkMenu(links,x,y){let m=$('#lkMenu');if(!m){m=document.createElement('div');m.id='lkMenu';m.className='lkmenu';m.setAttribute('role','menu');document.body.append(m);
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('#lkMenu'))m.hidden=true},true);document.addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true})}
+  m.innerHTML=links.map(l=>`<a role="menuitem" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label.length>60?l.label.slice(0,58)+'…':l.label)}</a>`).join('');
+  m.hidden=false;m.style.left=Math.min(x,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(y+8,innerHeight-m.offsetHeight-8)+'px';m.onclick=e=>{if(e.target.closest('a'))setTimeout(()=>m.hidden=true,0)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.lki');if(!b)return;e.stopPropagation();e.preventDefault();openNodeLinks(b.dataset.lki,e.clientX,e.clientY)},true);
+function openNodeLinks(id,x,y){const L=nodeLinks(M.nodes[id]);if(!L.length)return;if(L.length===1)openLink(L[0].url);else linkMenu(L,x,y)}
 const fmtSize=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' kB';
 function syncProps(){const p=$('#props');p.hidden=!propsOpen||!sel||!M.nodes[sel];if(p.hidden)return;p.style.top=(topH()+10)+'px';const n=M.nodes[sel];
   $('#pTitle').textContent=n.text;const set=(s,v)=>{if(document.activeElement!==$(s))$(s).value=v};
-  set('#pName',n.text);set('#pDesc',n.desc||'');set('#pStart',n.start||'');set('#pDue',n.due||'');set('#pTime',n.time||'');set('#pWho',n.who||'');set('#pDur',String(n.dur||60));
+  set('#pName',n.text);set('#pDesc',n.desc||'');renderPLinks();set('#pStart',n.start||'');set('#pDue',n.due||'');set('#pTime',n.time||'');set('#pWho',n.who||'');set('#pDur',String(n.dur||60));
   $('#pDur').disabled=!n.time;
   const many=MULTI.size>1;$('#props').classList.toggle('multi',many);if(many){$('#pTitle').textContent=`Vybráno ${MULTI.size} témat`;$('#pMulti').textContent='Značky a štítky se změní u všech vybraných témat. Další téma přidáš nebo odebereš Ctrl/⌘ + klikem (na mobilu přes Domů → Vybrat více).'}
   renderMarks();renderTags(n);
@@ -1075,8 +1136,11 @@ const saveField=(s,k,fn)=>$(s).addEventListener('change',e=>{if(!sel)return;let 
 saveField('#pName','text',v=>v||M.nodes[sel].text);saveField('#pDesc','desc');saveField('#pDue','due');saveField('#pStart','start');saveField('#pWho','who');
 saveField('#pTime','time');saveField('#pDur','dur',v=>+v||60);
 $('#pDesc').addEventListener('input',()=>{if(sel)syncCal({...M.nodes[sel],desc:$('#pDesc').value})});
+function renderPLinks(){const el=$('#pLinks');const L=[...linksIn($('#pName').value),...linksIn($('#pDesc').value)].filter((l,i,a)=>a.findIndex(x=>x.url===l.url)===i).slice(0,20);
+  el.hidden=!L.length;el.innerHTML=L.length?'<span>Odkazy v textu:</span>'+L.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(l.text.length>48?l.text.slice(0,46)+'…':l.text)}</a>`).join(''):''}
+$('#pDesc').addEventListener('input',renderPLinks);$('#pName').addEventListener('input',renderPLinks);
 $('#pLinkB').onclick=()=>{linkOpen=!linkOpen;syncProps();if(linkOpen)$('#pLinkUrl').focus()};
-$('#pLinkOk').onclick=()=>{let u=$('#pLinkUrl').value.trim();if(!u||!sel)return;if(!/^https?:\/\//i.test(u))u='https://'+u;u=u.replace(/^http:/i,'https:');
+$('#pLinkOk').onclick=()=>{let u=$('#pLinkUrl').value.trim();if(!u||!sel)return;if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))return;u=x.href}catch(_){return say('Tohle nevypadá jako webová adresa.')}
   let name=$('#pLinkName').value.trim();if(!name){try{name=new URL(u).hostname.replace(/^www\./,'')}catch(_){name=u}}
   commit(()=>{const n=M.nodes[sel];n.files=[...(n.files||[]),{kind:'link',name,url:u}]});$('#pLinkUrl').value=$('#pLinkName').value='';linkOpen=false;syncProps()};
 $('#pUp').addEventListener('change',async e=>{const list=[...e.target.files];e.target.value='';if(!sel||!list.length)return;const id=sel,mapId=M.id,hint=$('#upHint');hint.dataset.busy='1';
@@ -1182,17 +1246,48 @@ async function showHome(){if(!ME)return;if(saveT){clearTimeout(saveT);await flus
   homeList=await listMaps();renderHome()}
 function hideHome(){if(!HOME)return;HOME=false;document.body.classList.remove('at-home');$('#home').hidden=true;$('#tileMenu').hidden=true;if(VIEW!=='map')$('#vw').style.top=topH()+'px'}
 function renderHome(){const h=$('#home');if(!HOME)return;h.style.top=$('header').getBoundingClientRect().bottom+'px';
-  const q=fold2(homeQ);let list=homeList.filter(m=>!q||fold2(m.title+' '+(m.description||'')).includes(q));
+  if(homeFolder&&homeFolder!=='-'&&!FOLDERS().some(f=>f.id===homeFolder))homeFolder='';
+  const q=fold2(homeQ);let list=homeList.filter(m=>q?fold2(m.title+' '+(m.description||'')).includes(q):!homeFolder||(homeFolder==='-'?!folderOf(m.id):folderOf(m.id)===homeFolder));
   list=list.slice().sort(homeSort==='title'?(a,b)=>String(a.title).localeCompare(String(b.title),'cs'):(a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
   const last=homeList.slice().sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at))[0];const ic=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;const n=homeList.length;
   h.innerHTML=`<div class="hw"><div class="hh"><h1>Moje mapy<small>${n?`${n} ${n===1?'mapa':n<5?'mapy':'map'} · naposledy upraveno ${esc(rel(last.updated_at))}`:'Zatím tu nic není. Začni první mapou.'}</small></h1>
     <div class="hacts"><button class="btn pri" type="button" data-h="new">${ic('newm')}Nová mapa</button><button class="btn" type="button" data-h="ai">${ic('spark')}Z AI</button><button class="btn" type="button" data-h="media">${ic('media')}Z nahrávky</button><button class="btn" type="button" data-h="import">${ic('imp')}Import</button><button class="btn" type="button" data-h="backup">${ic('backup')}Zálohovat vše</button><button class="btn" type="button" data-h="restore">${ic('restore')}Obnovit</button></div></div>
     ${onbHtml()}
+    ${foldersHtml()}
     ${n>3?`<div class="htools"><input type="search" id="hQ" placeholder="Hledat v názvech a popisech…" aria-label="Hledat mapy" value="${esc(homeQ)}"><select id="hSort" aria-label="Řazení"><option value="updated"${homeSort==='updated'?' selected':''}>Naposledy upravené</option><option value="title"${homeSort==='title'?' selected':''}>Podle názvu</option></select></div>`:''}
     <div class="tiles" id="tiles">${!q?`<div class="tile new" role="button" tabindex="0" data-h="new"><span class="ti">${isvg('map')}</span><span>Nová mapa</span></div>`:''}${list.map(m=>{const [lab,col]=micon(m.icon);
-      return`<div class="tile${M&&m.id===M.id?' cur':''}" role="button" tabindex="0" data-o="${esc(m.id)}" aria-label="Otevřít mapu ${esc(m.title||'Bez názvu')}"><span class="ti" style="background:${col}" title="${esc(lab)}">${isvg(m.icon)}</span><h3>${esc(m.title||'Bez názvu')}</h3><p class="${m.description?'':'empty'}">${esc(m.description||'Bez popisu – doplníš ho přes ⋯')}</p>${m.role&&m.role!=='owner'?`<span class="tbadge">Sdílí ${esc(m.owner_email||'')} · ${m.role==='viewer'?'jen čtení':'úpravy'}</span>`:m.share_count?`<span class="tbadge">Sdíleno s ${m.share_count} ${m.share_count===1?'člověkem':'lidmi'}</span>`:''}${m.locked?'<span class="tbadge lockb">🔒 Zamčená heslem</span>':''}<span class="tm">Upraveno ${esc(rel(m.updated_at))}</span><button class="ib tmb" type="button" data-menu="${esc(m.id)}" aria-label="Možnosti mapy ${esc(m.title||'')}">⋯</button></div>`}).join('')}</div>
-    ${q&&!list.length?'<p class="hempty">Žádná mapa neodpovídá hledání.</p>':''}</div>`;
-  const qi=$('#hQ');if(qi){qi.oninput=e=>{homeQ=e.target.value;const pos=e.target.selectionStart;renderHome();const nq=$('#hQ');nq.focus();nq.setSelectionRange(pos,pos)};$('#hSort').onchange=e=>{homeSort=e.target.value;renderHome()}}}
+      return`<div class="tile${M&&m.id===M.id?' cur':''}" role="button" tabindex="0" data-o="${esc(m.id)}" aria-label="Otevřít mapu ${esc(m.title||'Bez názvu')}"><span class="ti" style="background:${col}" title="${esc(lab)}">${isvg(m.icon)}</span><h3>${esc(m.title||'Bez názvu')}</h3><p class="${m.description?'':'empty'}">${esc(m.description||'Bez popisu – doplníš ho přes ⋯')}</p>${m.role&&m.role!=='owner'?`<span class="tbadge">Sdílí ${esc(m.owner_email||'')} · ${m.role==='viewer'?'jen čtení':'úpravy'}</span>`:m.share_count?`<span class="tbadge">Sdíleno s ${m.share_count} ${m.share_count===1?'člověkem':'lidmi'}</span>`:''}${m.locked?'<span class="tbadge lockb">🔒 Zamčená heslem</span>':''}${!homeFolder&&folderOf(m.id)?`<span class="tbadge fb">▸ ${esc((FOLDERS().find(f=>f.id===folderOf(m.id))||{}).n||'')}</span>`:''}<span class="tm">Upraveno ${esc(rel(m.updated_at))}</span><button class="ib tmb" type="button" data-menu="${esc(m.id)}" aria-label="Možnosti mapy ${esc(m.title||'')}">⋯</button></div>`}).join('')}</div>
+    ${q&&!list.length?'<p class="hempty">Žádná mapa neodpovídá hledání.</p>':!q&&homeFolder&&!list.length?'<p class="hempty">Ve složce zatím nic není. Mapu sem přesuneš přes ⋯ → Přesunout do složky.</p>':''}</div>`;
+  const qi=$('#hQ');if(qi){qi.oninput=e=>{homeQ=e.target.value;const pos=e.target.selectionStart;renderHome();const nq=$('#hQ');nq.focus();nq.setSelectionRange(pos,pos)};$('#hSort').onchange=e=>{homeSort=e.target.value;renderHome()}}bindFolders()}
+/* ---------- složky map (jen pro mě, v nastavení účtu: prefs.folders = [{id,n}], prefs.mf = {mapa: složka}) ---------- */
+let homeFolder=(()=>{try{return localStorage.getItem('mb.folder')||''}catch(_){return''}})();
+const FOLDERS=()=>Array.isArray(PROFILE?.prefs?.folders)?PROFILE.prefs.folders:[];
+const folderOf=id=>{const f=PROFILE?.prefs?.mf?.[id];return f&&FOLDERS().some(x=>x.id===f)?f:''};
+function setHomeFolder(f){homeFolder=f;try{localStorage.setItem('mb.folder',f)}catch(_){}renderHome()}
+async function saveFolders(folders,mf){const ids=new Set(homeList.map(m=>m.id)),fi=new Set(folders.map(f=>f.id)),clean={};
+  for(const [k,v] of Object.entries(mf||{}))if(fi.has(v)&&(ids.has(k)||(M&&M.id===k)))clean[k]=v;
+  const prefs={...(PROFILE.prefs||{}),folders,mf:clean};PROFILE.prefs=prefs;if(HOME)renderHome();try{await BE.savePrefs(prefs)}catch(e){say('Složky se nepodařilo uložit: '+(e?.message||''),true)}}
+function setMapFolder(mapId,f){const mf={...(PROFILE.prefs?.mf||{})};if(f)mf[mapId]=f;else delete mf[mapId];return saveFolders(FOLDERS(),mf)}
+function newFolder(name,thenMap){name=String(name||'').trim().slice(0,40);if(!name)return null;if(FOLDERS().length>=50){say('Víc než 50 složek nejde.',true);return null}
+  const f={id:uid(),n:name},mf={...(PROFILE.prefs?.mf||{})};if(thenMap)mf[thenMap]=f.id;saveFolders([...FOLDERS(),f],mf);return f}
+function foldersHtml(){const F=FOLDERS(),cnt=id=>homeList.filter(m=>folderOf(m.id)===id).length;if(!F.length&&!homeList.length)return'';
+  const chip=(id,label,n)=>`<button type="button" class="fchip${homeFolder===id?' on':''}" data-folder="${esc(id)}" aria-pressed="${homeFolder===id}">${id&&id!=='-'?'<span class="fic">▸</span>':''}${esc(label)} <small>${n}</small></button>`;
+  const cur=F.find(f=>f.id===homeFolder);
+  return`<div class="folders" role="toolbar" aria-label="Složky">${chip('','Všechny mapy',homeList.length)}${F.map(f=>chip(f.id,f.n,cnt(f.id))).join('')}${F.length?chip('-','Bez složky',cnt('')):''}
+    <span class="fnew"><input id="fName" maxlength="40" placeholder="Nová složka" aria-label="Název nové složky"><button type="button" class="btn" id="fAdd">+ Složka</button></span>
+    ${cur?`<span class="fact"><button type="button" class="btn" id="fRen">Přejmenovat</button><button type="button" class="btn danger" id="fDel">Smazat složku</button></span>`:''}</div>`}
+function bindFolders(){const h=$('#home'),add=$('#fAdd');if(!add)return;const go=()=>{const f=newFolder($('#fName').value);if(f)setHomeFolder(f.id)};add.onclick=go;$('#fName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  h.querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>setHomeFolder(b.dataset.folder));
+  const ren=$('#fRen');if(ren)ren.onclick=()=>{const f=FOLDERS().find(x=>x.id===homeFolder);if(!f)return;const chip=h.querySelector(`[data-folder="${f.id}"]`),inp=document.createElement('input');inp.value=f.n;inp.maxLength=40;inp.className='fren';inp.setAttribute('aria-label','Nový název složky');chip.replaceWith(inp);inp.focus();inp.select();
+    let fin=false;const done=ok=>{if(fin)return;fin=true;const v=inp.value.trim();if(ok&&v&&v!==f.n)saveFolders(FOLDERS().map(x=>x.id===f.id?{...x,n:v.slice(0,40)}:x),PROFILE.prefs?.mf);else renderHome()};inp.onkeydown=e=>{if(e.key==='Enter')done(true);else if(e.key==='Escape')done(false)};inp.onblur=()=>done(true)};
+  const del=$('#fDel');if(del)del.onclick=()=>{if(!del.dataset.sure){del.dataset.sure='1';del.textContent='Opravdu? Mapy zůstanou (Bez složky)';return}const id=homeFolder;homeFolder='';try{localStorage.setItem('mb.folder','')}catch(_){}
+    saveFolders(FOLDERS().filter(x=>x.id!==id),PROFILE.prefs?.mf);say('Složka smazána, mapy jsou v „Bez složky“.')}}
+function openFolderMenu(mapId,anchor){let m=$('#folderMenu');if(!m){m=document.createElement('div');m.id='folderMenu';m.className='menu';m.setAttribute('role','menu');document.body.append(m);
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('#folderMenu'))m.hidden=true},true)}
+  const cur=folderOf(mapId);m.innerHTML=`<b class="mh">Přesunout do složky</b>${FOLDERS().map(f=>`<button role="menuitemradio" aria-checked="${cur===f.id}" data-fm="${esc(f.id)}">${cur===f.id?'✓ ':''}${esc(f.n)}</button>`).join('')}<button role="menuitemradio" aria-checked="${!cur}" data-fm="">${!cur?'✓ ':''}Bez složky</button><div class="fnew"><input id="fmName" maxlength="40" placeholder="Nová složka…"><button type="button" class="btn" id="fmAdd">Vytvořit</button></div>`;
+  m.onclick=e=>{const b=e.target.closest('[data-fm]');if(b){m.hidden=true;setMapFolder(mapId,b.dataset.fm);say(b.dataset.fm?'Mapa přesunuta do složky.':'Mapa je bez složky.')}};
+  const mk=()=>{if(newFolder($('#fmName').value,mapId)){m.hidden=true;say('Složka vytvořena a mapa do ní přesunuta.')}};$('#fmAdd').onclick=mk;$('#fmName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();mk()}};
+  const r=anchor.getBoundingClientRect();m.hidden=false;m.style.position='fixed';m.style.top=Math.min(r.top,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px'}
 function onbHtml(){if(PROFILE?.prefs?.onboardDone)return'';const sample=homeList.find(m=>m.title===SAMPLE_TITLE),own=homeList.some(m=>m.title!==SAMPLE_TITLE),ai=!!AIS.chat;
   const st=(no,done,t,d,act,lab)=>`<li class="clk${done?' done':''}" role="button" tabindex="0" data-onb="${act}"><span class="no">${done?'✓':no}</span><div><b>${t}</b><span>${d}</span><span class="btn">${lab} →</span></div></li>`;
   return`<section class="onb" aria-labelledby="onbH"><button class="ib x" type="button" data-onb="hide" aria-label="Skrýt průvodce" title="Skrýt průvodce">✕</button><h2 id="onbH">Jak začít</h2><p>Pět kroků na pár minut. Klikni na kterýkoli z nich. Průvodce kdykoli skryješ křížkem a vrátíš v Nápovědě.</p><ol class="steps">
@@ -1207,13 +1302,13 @@ $('#home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.t
 $('#home').addEventListener('click',async e=>{const mb=e.target.closest('[data-menu]');if(mb){e.stopPropagation();tileTarget=mb.dataset.menu;const r=mb.getBoundingClientRect(),m=$('#tileMenu');m.hidden=false;
     const del=m.querySelector('[data-m=del]');del.textContent='Smazat mapu';delete del.dataset.sure;const tm=homeList.find(x=>x.id===tileTarget),own=!tm||(tm.role||'owner')==='owner';del.hidden=!own;m.querySelector('[data-m=edit]').hidden=!own;m.querySelector('[data-m=lock]').hidden=!own;m.querySelector('[data-m=share]').hidden=!!(tm&&tm.locked);m.querySelector('[data-m=leave]').hidden=own;m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';return}
   const ob=e.target.closest('[data-onb]');if(ob){const k=ob.dataset.onb;if(k==='hide')hideOnb();else if(k==='tour')startTour();else if(k==='acc')$('#amAcc').click();else if(k==='sample'){const m=homeList.find(x=>x.title===SAMPLE_TITLE);if(m)openFromHome(m.id);else say('Ukázkovou mapu jsi smazala/smazal. Prohlídka ale funguje v kterékoli mapě.')}else if(k==='ai')openSettings();else if(k==='new')newBlank();else if(k==='help')$('#helpSheet').hidden=false;return}
-  const a=e.target.closest('[data-h]');if(a){({new:newBlank,ai:newAiMap,media:startMedia,import:openImp,backup:backupAccount,restore:()=>$('#restoreIn').click()})[a.dataset.h]();return}
+  const a=e.target.closest('[data-h]');if(a){({new:()=>{const f=homeFolder&&homeFolder!=='-'?homeFolder:'';newBlank();if(f)setMapFolder(M.id,f)},ai:newAiMap,media:startMedia,import:openImp,backup:backupAccount,restore:()=>$('#restoreIn').click()})[a.dataset.h]();return}
   const t=e.target.closest('[data-o]');if(t)openFromHome(t.dataset.o)});
 $('#home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('tile')){e.preventDefault();e.target.click()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#tileMenu'))$('#tileMenu').hidden=true});
 $('#tileMenu').addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b||!tileTarget)return;const id=tileTarget,act=b.dataset.m;
   if(act==='del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Opravdu smazat? Klikni znovu';e.stopPropagation();return}$('#tileMenu').hidden=true;await delMap(id);return}
-  $('#tileMenu').hidden=true;if(act==='share'){openShare(id);return}if(act==='leave'){shMap={id,role:'editor'};$('#shLeave').click();return}if(act==='lock'){await openFromHome(id);if(M&&M.id===id)openLock();return}if(act==='open')openFromHome(id);else if(act==='edit')openMeta(id);else if(act==='export'){await openFromHome(id);openExp()}});
+  $('#tileMenu').hidden=true;if(act==='share'){openShare(id);return}if(act==='leave'){shMap={id,role:'editor'};$('#shLeave').click();return}if(act==='lock'){await openFromHome(id);if(M&&M.id===id)openLock();return}if(act==='move'){openFolderMenu(id,document.querySelector(`[data-menu="${id}"]`)||b);return}if(act==='dup'){dupMap(id);return}if(act==='open')openFromHome(id);else if(act==='edit')openMeta(id);else if(act==='export'){await openFromHome(id);openExp()}});
 let metaId=null,metaIcon='map';
 function openMeta(id){const m=homeList.find(x=>x.id===id);if(!m)return;metaId=id;metaIcon=MICONS[m.icon]?m.icon:'map';$('#mtTitle').value=m.title||'';$('#mtDesc').value=m.description||'';renderIcons();$('#metaSheet').hidden=false;setTimeout(()=>$('#mtTitle').focus(),50)}
 function renderIcons(){$('#mtIcons').innerHTML=Object.entries(MICONS).map(([k,[lab,col]])=>`<button type="button" role="radio" aria-checked="${k===metaIcon}" aria-label="${lab}" title="${lab}" data-ic="${k}" style="background:${col}">${isvg(k)}</button>`).join('')}
@@ -1237,6 +1332,72 @@ function openImp(){$('#expSheet').hidden=true;$('#impSheet').hidden=false;setTim
 $('#bOpenImp').onclick=openImp;
 $('#impExUse').onclick=()=>{$('#imp').value=$('#impExTxt').textContent;$('#imp').focus()};
 async function copy(t,btn){const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Zkopírováno'}catch(_){$('#mdOut').value=t;$('#mdOut').select();btn.textContent='Označeno – zkopíruj Ctrl+C'}setTimeout(()=>btn.textContent=old,1800)}
+/* ---------- export: Excel (.xlsx) a PDF ---------- */
+const xmlE=t=>String(t==null?'':t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fileBase=()=>slugify(M.title||'mapa').toLowerCase();
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function nodeRows(){const out=[];const w=(id,d,path)=>{const n=M.nodes[id];out.push({n,d,path});for(const c of n.children)w(c,d+1,d?[...path,n.text]:path)};w(M.root,0,[]);return out}
+const xDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const [y,m,d]=s.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)};
+const colL=i=>{let s='';i++;while(i){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=(i-1-r)/26}return s};
+async function exportXlsx(){const JSZip=await loadJSZip(),zip=new JSZip();
+  const H=['Úroveň','Téma','Větev','Nadřízené téma','Priorita','Průběh %','Od','Termín','Čas','Zodpovídá','Ikony','Štítky','Doplňující text','Odkazy'];
+  const W=[8,44,24,28,9,10,11,11,8,16,18,18,60,40];
+  const rows=nodeRows().map(({n,d,path})=>[d,n.text,d>1?path[0]:'',n.parent?M.nodes[n.parent].text:'',n.priority||null,n.progress!=null?n.progress:null,{date:n.start},{date:n.due},n.time||'',n.who||'',iconsOf(n).map(k=>mkiOf(k)[1]).join(', '),(n.tags||[]).map(tagStr).filter(Boolean).join(', '),(n.desc||'').slice(0,32000),nodeLinks(n).map(l=>l.url).join('\n')]);
+  const cell=(v,c,r,isText2)=>{const ref=colL(c)+r;if(v&&typeof v==='object'){const x=xDate(v.date);return x==null?'':`<c r="${ref}" s="2"><v>${x}</v></c>`}
+    if(v==null||v==='')return'';if(typeof v==='number')return`<c r="${ref}"><v>${v}</v></c>`;
+    const s=c===1&&isText2?Math.min(8,3+isText2-1):c===12||c===13?9:0;return`<c r="${ref}" t="inlineStr"${s?` s="${s}"`:''}><is><t xml:space="preserve">${xmlE(v)}</t></is></c>`};
+  let sd=`<row r="1">${H.map((h,c)=>`<c r="${colL(c)}1" t="inlineStr" s="1"><is><t>${xmlE(h)}</t></is></c>`).join('')}</row>`;
+  rows.forEach((row,i)=>{const r=i+2;sd+=`<row r="${r}">${row.map((v,c)=>cell(v,c,r,c===1?row[0]:0)).join('')}</row>`});
+  const last=colL(H.length-1)+(rows.length+1);
+  zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
+  zip.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
+  zip.file('docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlE(M.title)}</dc:title><dc:creator>MindBranch</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+/,'')}</dcterms:created></cp:coreProperties>`);
+  zip.file('xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Mapa" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Mapa!$A$1:$${colL(H.length-1)}$${rows.length+1}</definedName></definedNames></workbook>`);
+  zip.file('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  const ind=[1,2,3,4,5,6].map(i=>`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment indent="${i}" vertical="top"/></xf>`).join('');
+  zip.file('xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="d\\.m\\.yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2F6FDB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf>${ind}<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  zip.file('xl/worksheets/sheet1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`);
+  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'});
+  saveBlob(blob,fileBase()+'.xlsx');say(`Excel stažen: ${rows.length} témat.`);return blob}
+
+const loadJsPDF=()=>new Promise((ok,ko)=>{if(window.jspdf)return ok(window.jspdf.jsPDF);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.crossOrigin='anonymous';sc.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):ko(new Error('Knihovnu PDF se nepodařilo načíst.'));sc.onerror=()=>ko(new Error('Knihovnu PDF se nepodařilo načíst (jsi online?).'));document.head.append(sc)});
+const SVG_PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-dasharray','stroke-linecap','stroke-linejoin','opacity','font-family','font-size','font-weight','font-style','text-anchor','dominant-baseline','visibility','display'];
+/* Mapu vykreslí do obrázku: zkopíruje SVG s vypočtenými styly (CSS proměnné v obrázku nefungují) ve světlém vzhledu a bez výběru. */
+async function mapCanvas(maxSide=4200){const root=document.documentElement,oldTheme=root.getAttribute('data-theme'),oldSel=sel,oldMulti=new Set(MULTI);
+  root.setAttribute('data-theme','light');sel=null;MULTI.clear();renderStructure();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  try{const src=$('#svg'),world=$('#world'),bb=world.getBBox(),pad=40,w=Math.ceil(bb.width+pad*2),h=Math.ceil(bb.height+pad*2);
+    const clone=src.cloneNode(true),a=src.querySelectorAll('*'),b=clone.querySelectorAll('*');
+    for(let i=0;i<a.length;i++){const cs=getComputedStyle(a[i]);let st='';for(const p of SVG_PROPS){const v=cs.getPropertyValue(p);if(v)st+=`${p}:${v};`}b[i].setAttribute('style',st);for(const at of ['fill','stroke'])if(/var\(/.test(b[i].getAttribute(at)||''))b[i].removeAttribute(at)}
+    clone.querySelectorAll('.lk,.xp,.tog,title').forEach(x=>{if(x.tagName==='title')x.remove();else x.setAttribute('style',(x.getAttribute('style')||'')+'display:none')});
+    clone.querySelector('#world').setAttribute('transform','');clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('viewBox',`${bb.x-pad} ${bb.y-pad} ${w} ${h}`);clone.setAttribute('width',w);clone.setAttribute('height',h);
+    const bg=getComputedStyle($('#cv')).backgroundColor||'#fff';
+    const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'}));
+    const img=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ko(new Error('Mapu se nepodařilo vykreslit.'));im.src=url});
+    const k=Math.min(3,maxSide/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c}
+  finally{if(oldTheme==null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',oldTheme);sel=oldSel;for(const m of oldMulti)MULTI.add(m);renderStructure()}}
+/* Osnova jako stránky A4 (vykreslený text – čeština bez vkládání písem do PDF). */
+function outlinePages(){const W=1240,H=1754,mx=90,my=100,pages=[];let c,x,y;const font='"Segoe UI",Roboto,Arial,sans-serif';
+  const page=()=>{c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';y=my;pages.push(c)};
+  const wrap=(t,maxW)=>{const out=[];for(const para of String(t).split(/\n/)){let line='';for(const wd of para.split(/\s+/)){const tt=line?line+' '+wd:wd;if(x.measureText(tt).width>maxW&&line){out.push(line);line=wd}else line=tt}out.push(line)}return out};
+  const put=(t,ind,size,color,bold,gap)=>{x.font=`${bold?'600 ':''}${size}px ${font}`;const L=wrap(t,W-mx*2-ind);for(const l of L){if(y+size*1.35>H-my)page(),x.font=`${bold?'600 ':''}${size}px ${font}`;x.fillStyle=color;x.fillText(l,mx+ind,y);y+=size*1.35}y+=gap};
+  page();put(M.title||'Mapa',0,40,'#111',true,10);put('Osnova · '+new Date().toLocaleDateString('cs-CZ'),0,22,'#667',false,24);
+  for(const {n,d} of nodeRows()){if(!d)continue;const meta=[n.priority?'P'+n.priority:'',n.progress!=null?n.progress+' %':'',n.due?(n.start&&n.start<n.due?fmtDate(n.start)+'–':'')+fmtDate(n.due)+(n.time?' '+n.time:''):'',n.who||'',...iconsOf(n).map(k=>mkiOf(k)[1])].filter(Boolean).join(' · ');
+    put((d===1?'■ ':'• ')+n.text+(meta?'   ['+meta+']':''),(d-1)*36,d===1?28:24,'#111',d===1,4);if(n.desc)put(n.desc.slice(0,3000),(d-1)*36+28,20,'#556',false,4);for(const l of nodeLinks(n))put('↗ '+l.url,(d-1)*36+28,20,'#2f6fdb',false,2);if(d===1)y+=8}
+  return pages}
+let pdfBusy=false;
+async function exportPdf(withOutline){if(pdfBusy)return;pdfBusy=true;try{say('Připravuji PDF…');const jsPDF=await loadJsPDF(),c=await mapCanvas();
+  const land=c.width>=c.height,big=Math.max(c.width,c.height)>3000,fmt=big?'a3':'a4',doc=new jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:fmt,compress:true});
+  const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),m=8,hd=document.createElement('canvas');
+  hd.width=2000;hd.height=90;const hx=hd.getContext('2d');hx.fillStyle='#fff';hx.fillRect(0,0,2000,90);hx.fillStyle='#111';hx.font='600 48px "Segoe UI",Roboto,Arial,sans-serif';hx.textBaseline='middle';hx.fillText(M.title||'Mapa',0,45);
+  const hh=(pw-2*m)*90/2000;doc.addImage(hd.toDataURL('image/png'),'PNG',m,m,pw-2*m,hh);
+  const aw=pw-2*m,ah=ph-2*m-hh-3,k=Math.min(aw/c.width,ah/c.height),iw=c.width*k,ih=c.height*k;
+  doc.addImage(c.toDataURL('image/png'),'PNG',m+(aw-iw)/2,m+hh+3+(ah-ih)/2,iw,ih,undefined,'FAST');
+  if(withOutline)for(const p of outlinePages()){doc.addPage('a4','portrait');doc.addImage(p.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297)}
+  doc.setProperties({title:M.title||'Mapa',creator:'MindBranch'});const blob=doc.output('blob');saveBlob(blob,fileBase()+'.pdf');say('PDF staženo.');return blob}
+  catch(e){say('PDF se nepodařilo vytvořit: '+(e?.message||''),true)}finally{pdfBusy=false}}
+$('#bXlsx').onclick=()=>exportXlsx().catch(e=>say('Excel se nepodařilo vytvořit: '+(e?.message||''),true));
+$('#bPdf').onclick=()=>exportPdf($('#pdfOutline').checked);
+
 $('#cpMd').onclick=e=>copy(toMd(),e.target);$('#cpJson').onclick=e=>copy(JSON.stringify(pack(M),null,1),e.target);
 function fromMd(txt){let title='';const items=[];
   for(const raw of txt.split(/\r?\n/)){if(!raw.trim())continue;const h=raw.match(/^\s*#+\s+(.*)/);if(h){if(!title)title=h[1].trim();continue}
@@ -1266,7 +1427,8 @@ function itemHTML(n,o={}){const b=branchOf(n),bits=[];if(!o.noBranch&&b.id!==n.i
   if(n.due)bits.push(o.noDate?(n.time||''):(n.start&&n.start<n.due?fmtDate(n.start)+'–':'')+fmtDate(n.due)+(n.time?' '+n.time:''));if(n.who)bits.push(n.who);const bt=bits.filter(Boolean);
   const mk=(n.priority?`<span class="pm" style="background:${PRI[n.priority-1]}">${n.priority}</span>`:'')+(n.progress!=null?`<svg class="pg" viewBox="-12 -12 24 24">${marker({progress:n.progress},-9)}</svg>`:'')+iconsOf(n).map(iconSvg).join('');
   const ex=(n.desc||(n.files&&n.files.length))?`<svg class="ix" viewBox="0 0 24 24" aria-label="Má kartu">${I.card}</svg>`:'';
-  return`<button type="button" class="it${late(n)?' late':''}${n.progress===100?' done':''}${sel===n.id?' cur':''}" data-id="${n.id}"><span class="dot" style="background:${colorOf(n.id)}"></span><span class="tx">${mk}<b>${esc(n.text)}</b>${ex}${bt.length?`<small>${esc(bt.join(' · '))}</small>`:''}</span>${o.drag?GRIP:''}</button>`}
+  const nl=nodeLinks(n).length,lkI=nl?`<span class="lki" data-lki="${n.id}" title="${nl>1?'Odkazy ('+nl+')':'Otevřít odkaz'}" aria-label="Otevřít odkaz">↗${nl>1?nl:''}</span>`:'';
+  return`<button type="button" class="it${late(n)?' late':''}${n.progress===100?' done':''}${sel===n.id?' cur':''}" data-id="${n.id}"><span class="dot" style="background:${colorOf(n.id)}"></span><span class="tx">${mk}<b>${esc(n.text)}</b>${ex}${lkI}${bt.length?`<small>${esc(bt.join(' · '))}</small>`:''}</span>${o.drag?GRIP:''}</button>`}
 function vHead(extra=''){const br=M.nodes[M.root].children.map(id=>`<option value="${id}"${vFilter===id?' selected':''}>${esc(M.nodes[id].text)}</option>`).join('');
   return`<div class="vh"><h2>${VNAMES[VIEW]}</h2>${extra}${VIEW!=='outline'?`<select id="vF" aria-label="Filtr větve"><option value="">Všechny větve</option>${br}</select>`:''}</div>`}
 function vOutline(){let h=vHead()+`<div class="ol"><div class="olr root">${esc(M.nodes[M.root].text)}</div>`;
@@ -1539,6 +1701,20 @@ function openMap(m,isNew){saveNow();stopLive();TAGF=null;syncTagF();M={role:'own
 async function openMapById(id){if(saveT){clearTimeout(saveT);await flush()}let m=await BE.loadMap(id);if(!m)return say('Mapa nebyla nalezena.',true);
   if(m.enc){const L=LOCKS.get(id);if(L){const o=JSON.parse(new TextDecoder().decode(await lkDec(L.dek,ub64(m.enc.iv),ub64(m.enc.ct))));m={...m,root:o.root,nodes:o.nodes||{},lock:true}}else{m=await askUnlock(m);if(!m){if(!HOME&&isEmpty())showHome();return}}}
   openMap(m);setTimeout(maybeOfferTour,900)}
+/* Duplikace mapy: nová vlastní mapa se stejným obsahem; přílohy se zkopírují do nové mapy (aby smazání jedné neodstranilo soubory druhé). */
+let dupBusy=false;
+async function dupMap(id){if(!ME||dupBusy)return;dupBusy=true;try{if(M&&M.id===id&&saveT)await saveNowAwait();
+  const open=M&&M.id===id&&!isEmpty(),src=open?{...pack(M),lock:M.lock}:await BE.loadMap(id);if(!src)throw new Error('Mapu se nepodařilo načíst.');
+  if(src.enc||src.lock)throw new Error('Zamčenou mapu nejde duplikovat. Nejdřív zruš zámek, zduplikuj ji a pak obě zamkni.');
+  const nid=crypto.randomUUID(),nodes=JSON.parse(JSON.stringify(open?src.nodes:strip(src.nodes)));let files=0,failed=0;
+  const all=Object.values(nodes).flatMap(n=>(n.files||[]).filter(f=>f.kind!=='link'&&f.path).map(f=>({n,f})));
+  for(let i=0;i<all.length;i++){const {n,f}=all[i];say(`Kopíruji přílohy ${i+1} z ${all.length}…`);
+    try{const b=await BE.downloadFile(f.path);const {path}=await BE.upload(new File([b],f.name,{type:f.type||''}),nid);f.path=path;files++}catch(_){n.files=n.files.filter(x=>x!==f);failed++}}
+  const title=(String(src.title||'Mapa').replace(/ \(kopie( \d+)?\)$/,'')+' (kopie)').slice(0,200);
+  await BE.saveMap({id:nid,title,description:src.description||'',icon:src.icon||'map',layout:src.layout||'map',root:src.root,nodes});
+  if(HOME){homeList=await listMaps();renderHome()}
+  say(`Vytvořena kopie „${title}“`+(files?` (${files} příloh)`:'')+'.'+(failed?` ${failed} příloh se nepodařilo zkopírovat.`:''),!!failed)}
+  catch(e){say('Duplikace se nepodařila: '+(e?.message||''),true)}finally{dupBusy=false}}
 async function delMap(id){try{await BE.deleteMap(id)}catch(e){say('Smazání se nepovedlo: '+(e?.message||''),true);return}
   if(id===M.id){clearTimeout(saveT);saveT=0;M=newMap();cur={};undo=[];redo=[]}homeList=homeList.filter(m=>m.id!==id);if(HOME)renderHome();else showHome();say('Mapa smazána.')}
 
@@ -1567,8 +1743,29 @@ PROFILE=await BE.getProfile();if(PROFILE.disabled){await BE.signOut();showAuth('
   await loadAiSettings();const l=await listMaps();let last=null;try{last=localStorage.getItem('mm.last')}catch(_){}
   // Ukázkovou mapu zakládá server (trigger při vzniku profilu). Záloha pro případ, že ji server nevytvořil a uživatel zatím nic nemá.
   if(!l.length&&!PROFILE?.prefs?.sampleSeeded){sampleMap();openMap(M,true);await flush();const prefs={...(PROFILE.prefs||{}),sampleSeeded:true};PROFILE.prefs=prefs;try{await BE.savePrefs(prefs)}catch(_){}}
-  try{const v=localStorage.getItem('mm.view');if(v&&v!=='map')showView(v)}catch(_){}status('Uloženo');await showHome();if(EMAILMSG){say(EMAILMSG);history.replaceState(null,'',location.pathname)}}
+  try{const v=localStorage.getItem('mm.view');if(v&&v!=='map')showView(v)}catch(_){}status('Uloženo');await showHome();setTimeout(()=>maybeShowNews(l.length),1200);if(EMAILMSG){say(EMAILMSG);history.replaceState(null,'',location.pathname)}}
 async function loadAiSettings(){try{AIS=await BE.aiSettings()}catch(_){AIS={}}sample=AIS.chat?(p,o)=>BE.ai(p,o):null;syncUI();if(HOME)renderHome()}
+/* ---------- novinky: banner po vydání a okno O aplikaci (data z novinky.js ← CHANGELOG.md) ---------- */
+const RELS=()=>Array.isArray(window.MB_RELEASES)?window.MB_RELEASES:[];
+const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)-(y[i]||0)}return 0};
+const plainT=h=>{const d=document.createElement('div');d.innerHTML=h;const t=d.textContent;return t.length>110?t.slice(0,108)+'…':t};
+function openAbout(){const R=RELS();$('#abVer').textContent=R[0]?`Verze ${R[0].v} · ${R[0].date}`:'';
+  $('#abList').innerHTML=R.map((r,i)=>`<details${i===0?' open':''}><summary><b>Verze ${esc(r.v)}</b> <span class="hint">· ${esc(r.date)}</span></summary><ul>${r.items.map(it=>`<li>${it.h}</li>`).join('')}</ul></details>`).join('')||'<p class="hint">Popis verzí není k dispozici.</p>';
+  $('#nwBanner').hidden=true;$('#aboutSheet').hidden=false}
+async function markSeen(){const R=RELS();if(!R[0]||!PROFILE)return;try{localStorage.setItem('mb.seenVer',R[0].v)}catch(_){}
+  if(PROFILE.prefs?.seenVer===R[0].v)return;const prefs={...(PROFILE.prefs||{}),seenVer:R[0].v};PROFILE.prefs=prefs;try{await BE.savePrefs(prefs)}catch(_){}}
+function maybeShowNews(mapCount){const R=RELS();if(!R[0]||!PROFILE)return;let seen=PROFILE.prefs?.seenVer;try{seen=seen||localStorage.getItem('mb.seenVer')}catch(_){}
+  // Úplně nový účet (bez prohlídky, průvodce i vlastních map) novinky nepotřebuje – jen si zapamatujeme aktuální verzi.
+  if(!seen&&!PROFILE.prefs?.tourDone&&!PROFILE.prefs?.onboardDone&&mapCount<=1){markSeen();return}
+  if(seen&&verCmp(seen,R[0].v)>=0)return;const fresh=R.filter(r=>!seen||verCmp(r.v,seen)>0),items=fresh.flatMap(r=>r.items);
+  const b=$('#nwBanner');b.querySelector('h3').textContent=`Novinky ve verzi ${R[0].v}`;b.querySelector('.nwd').textContent=R[0].date+(fresh.length>1?` · a ${fresh.length-1} ${fresh.length-1<5?'předchozí verze':'předchozích verzí'}`:'');
+  b.querySelector('ul').innerHTML=items.slice(0,6).map(it=>`<li>${esc(it.t||plainT(it.h))}</li>`).join('')+(items.length>6?`<li class="hint">…a ${items.length-6} ${items.length-6<5?'další':'dalších'} – viz podrobnosti</li>`:'');
+  b.style.top=($('header').getBoundingClientRect().bottom+10)+'px';b.hidden=false}
+$('#nwClose').onclick=()=>{$('#nwBanner').hidden=true;markSeen()};
+$('#nwSkip').onclick=()=>{$('#nwBanner').hidden=true;markSeen()};
+$('#nwMore').onclick=()=>{markSeen();openAbout()};
+$('#amAbout').onclick=()=>{$('#acctMenu').hidden=true;openAbout()};
+$('#bAbout').onclick=()=>{$('#helpSheet').hidden=true;openAbout()};
 $('#bOnb').onclick=async()=>{$('#helpSheet').hidden=true;await hideOnb(false);showHome()};
 $('#bHelp').onclick=()=>{$('#helpSheet').hidden=false};
 /* ---------- průvodce aplikací (prohlídka v ukázkové mapě) ---------- */
@@ -1902,17 +2099,53 @@ function mapFromTree(tree,title){const m=newMap(String(tree.text||title||'Import
   const apply=(id,t)=>{const n=M.nodes[id];if(t.desc)n.desc=String(t.desc).slice(0,20000);if(t.priority)n.priority=t.priority;if(t.progress!=null&&!isNaN(t.progress))n.progress=t.progress;if(t.due)n.due=t.due;if(t.who)n.who=t.who.slice(0,40);if(Array.isArray(t.icons)){const a=MKI_K.filter(k=>t.icons.includes(k));if(a.length)n.icons=a}if(t.url)n.files=[{kind:'link',name:t.url.replace(/^https:\/\/(www\.)?/,'').slice(0,60),url:t.url}]};
   apply(m.root,tree);const walk=(pid,list)=>{for(const c of list){if(++count>3000)return;const id=addNode(pid,String(c.text||'(bez názvu)').slice(0,120));apply(id,c);walk(id,c.children||[])}};walk(m.root,tree.children||[]);
   m.title=String(title||tree.text||'Importovaná mapa').slice(0,120);return m}
+/* MindManager 2002–X5 (.mmp): binární serializace MFC. Témata = objekty tříd TopicC (hlavní a plovoucí) a ItemC,
+   každé: značka třídy, bajt 0x33, CString s textem; počet podtémat jako WORD po bajtu 0xFF těsně před prvním potomkem.
+   Odkaz = CString http(s) za bajtem 0x32; poznámka = text (cp1250) zakončený značkou ~`!@#…TeCfMt, případně zlib za „dule“. */
+const MMP_MARK=new TextEncoder().encode('~`!@#$%^&*()-+|=-TeCfMt');
+async function inflateZ(u8){try{const ds=new DecompressionStream('deflate'),w=ds.writable.getWriter(),r=ds.readable.getReader(),out=[];w.write(u8).catch(()=>{});w.close().catch(()=>{});
+  try{for(;;){const{done,value}=await r.read();if(done)break;out.push(value)}}catch(_){}
+  let n=0;for(const c of out)n+=c.length;const a=new Uint8Array(n);let o=0;for(const c of out){a.set(c,o);o+=c.length}return a}catch(_){return new Uint8Array(0)}}
+async function parseMMP(d){const dec=new TextDecoder('windows-1250'),n=d.length;
+  const cstr=p=>{if(p>=n)return null;let L=d[p],q=p+1;if(L===0xff){if(q+2>n)return null;L=d[q]|d[q+1]<<8;q+=2}return q+L<=n?{b:d.subarray(q,q+L),e:q+L}:null};
+  const text=b=>{const t=dec.decode(b);return t.trim()&&![...t].some(c=>{const k=c.charCodeAt(0);return k<32&&!'\r\n\t'.includes(c)})?t:null};
+  const find=(hay,needle,from=0)=>{outer:for(let i=from;i<=hay.length-needle.length;i++){for(let j=0;j<needle.length;j++)if(hay[i+j]!==needle[j])continue outer;return i}return-1};
+  const items=[],cls={};let next=1;
+  for(let i=0;i<n-8;i++){
+    if(d[i]===0xff&&d[i+1]===0xff&&d[i+3]===0&&d[i+5]===0){const L=d[i+4],nm=String.fromCharCode(...d.subarray(i+6,i+6+L));
+      if((nm==='TopicC'||nm==='ItemC')&&d[i+6+L]===0x33){cls[next++]=nm;const c=cstr(i+7+L);if(c&&text(c.b)!=null){items.push({tag:i,b:c.b,e:c.e});next++;i=c.e-1;continue}}}
+    if(d[i+1]===0x80&&cls[d[i]]&&d[i+2]===0x33){const c=cstr(i+3);const t=c&&text(c.b);if(t!=null){items.push({tag:i,b:c.b,e:c.e});next++;i=c.e-1}}}
+  if(!items.length)throw new Error('V souboru .mmp jsem nenašla žádná témata. Zkus ho v MindManageru uložit jako .mmap.');
+  const fixText=t=>t.replace(/\xad/g,'').replace(/-\r\n/g,'-').replace(/\s*\r\n\s*/g,' ').trim().replace(/^(https?):\/\//i,(m,a)=>a.toLowerCase()+'://').replace(/^www\./i,'www.');
+  const out=[];
+  for(let k=0;k<items.length;k++){const it=items[k],end=k+1<items.length?items[k+1].tag:n,seg=d.subarray(it.e,end);let kids=0;
+    if(k+1<items.length){const t=items[k+1].tag;if(t>=4&&d[t-3]===0xff&&d[t-4]===0)kids=d[t-2]|d[t-1]<<8}
+    let url;for(let j=0;j<seg.length-2&&!url;j++)if(seg[j]===0x32){const c=cstr(it.e+j+1);if(c&&c.b.length>8){const u=text(c.b);if(u&&/^(https?:\/\/|www\.)/i.test(u))url=u.trim()}}
+    let raw=null;const zi=find(seg,[0x64,0x75,0x6c,0x65,0x0f,0,0,0,0x78]);
+    if(zi>=0)raw=await inflateZ(seg.subarray(zi+8));
+    else{const m=find(seg,MMP_MARK);if(m>=0){let j=m;while(j>0&&(seg[j-1]>=0x20||[9,10,13,0x15].includes(seg[j-1])))j--;raw=seg.subarray(j,m)}}
+    let desc='';if(raw&&raw.length){const m=find(raw,MMP_MARK);desc=dec.decode(m>=0?raw.subarray(0,m):raw).replace(/\xad/g,'').replace(/\x15\r?\n?/g,'\n').replace(/-\r\n/g,'-').replace(/\r\n/g,' ').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').trim()}
+    out.push({text:fixText(dec.decode(it.b)).slice(0,500)||'(bez názvu)',kids,url,desc})}
+  const conv=r=>{const t={text:r.text,children:[]};if(r.desc)t.desc=r.desc;
+    if(r.url){const u=/^www\./i.test(r.url)?'https://'+r.url:r.url;if(/^https:\/\//i.test(u))t.url=u;else t.desc=(t.desc?t.desc+'\n\n':'')+'Odkaz: '+u}return t};
+  const root=conv(out[0]),stack=[[root,out[0].kids]];
+  if(d[0]===0x32){const c=cstr(1),t=c&&text(c.b);if(t)root.docTitle=t.trim().slice(0,120)}
+  for(const r of out.slice(1)){const t=conv(r);while(stack.length&&stack[stack.length-1][1]<=0)stack.pop();
+    if(stack.length){const top=stack[stack.length-1];top[0].children.push(t);top[1]--}else root.children.push(t);
+    if(r.kids>0)stack.push([t,r.kids])}
+  return root}
 async function importFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();const base=file.name.replace(/\.[^.]+$/,'');let tree;
   if(file.size>60*1048576)throw new Error('Soubor je příliš velký.');
   if(ext==='mmap'||ext==='xmind'){const JSZip=await loadJSZip();const zip=await JSZip.loadAsync(file);const find=re=>Object.keys(zip.files).find(k=>re.test(k));
     if(ext==='mmap'){const f=find(/(^|\/)document\.xml$/i);if(!f)throw new Error('Soubor .mmap neobsahuje Document.xml – je to opravdu mapa z MindManageru?');tree=parseMMAP(await zip.file(f).async('string'))}
     else{const fj=find(/(^|\/)content\.json$/i);if(fj)tree=parseXMind(JSON.parse(await zip.file(fj).async('string')));else{const fx=find(/(^|\/)content\.xml$/i);if(!fx)throw new Error('Soubor XMind nemá obsah.');tree=parseXMindXml(await zip.file(fx).async('string'))}}}
+  else if(ext==='mmp')tree=await parseMMP(new Uint8Array(await file.arrayBuffer()));
   else if(ext==='mm')tree=parseFreeMind(await file.text());
   else if(ext==='opml')tree=parseOPML(await file.text());
   else if(ext==='json'){const o=JSON.parse(await file.text());if(!o.root||!o.nodes||!o.nodes[o.root])throw new Error('JSON neobsahuje mapu.');return{...o,id:crypto.randomUUID(),updated:Date.now()}}
   else if(['md','txt','markdown'].includes(ext))return fromMd(await file.text());
-  else throw new Error('Tento formát neumím. Podporuji .mmap (MindManager), .xmind, .mm (FreeMind), .opml, .md a .json.');
-  return mapFromTree(tree,tree.text||base)}
+  else throw new Error('Tento formát neumím. Podporuji .mmap a .mmp (MindManager), .xmind, .mm (FreeMind), .opml, .md a .json.');
+  const m=mapFromTree(tree,tree.text||base);if(tree.docTitle)m.title=tree.docTitle;return m}
 
 /* ---------- boot ---------- */
 renderRibbon();M=newMap();refresh(true);

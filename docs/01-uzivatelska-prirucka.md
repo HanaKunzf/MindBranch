@@ -35,6 +35,7 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 | Nové téma vedle | `Enter` (Domů → Téma) |
 | Přejmenovat | dvojklik, `F2`, mezerník, nebo rovnou začni psát |
 | Smazat | `Delete` (smaže i celou větev) |
+| Duplikovat | Domů → Duplikovat. U tématu s podtématy si vybereš: i s podřízenou větví, nebo jen téma. Zkratky `Ctrl+D` (s větví) a `Ctrl+Shift+D` (jen téma). Kopie se objeví hned pod originálem i se značkami, termíny, textem a přílohami. Hlavní téma duplikovat nejde – na to je duplikace celé mapy. |
 | Přesunout | přetáhni téma na jiné téma |
 | Změnit pořadí | přetáhni téma do prázdného místa nad nebo pod sourozence |
 | Sbalit větev | kolečko u tématu nebo Domů → Sbalit větev |
@@ -65,6 +66,7 @@ Kliknutím na téma se na počítači vpravo otevře jeho karta (na telefonu př
 - **Název a doplňující text.** V mapě je text schovaný. Šipkou u tématu ho rozbalíš přímo v mapě a uvidíš celý text i přílohy.
 - **Značky:** priorita a průběh (viz kapitola 4).
 - **Štítky:** napiš štítek a stiskni `Enter` (víc najednou oddělíš čárkou). Aplikace našeptává štítky, které už v mapě jsou; odebereš je křížkem nebo `Backspace`. V mapě se štítky zobrazí jako `#štítek`.
+- **Klikací odkazy:** adresa začínající `http://`, `https://` nebo `www.` v názvu tématu nebo v doplňujícím textu se rozpozná sama. V mapě se u tématu ukáže ikonka ↗ (s počtem, když je odkazů víc) – klik otevře odkaz v nové záložce, u více odkazů nabídne výběr. Stejná ikonka je v seznamových pohledech (osnova, kanban…) a pod doplňujícím textem v kartě. Holá doména bez `www` (např. `firma.cz`) se odkazem nestane, aby z textu bez mezery za tečkou nevznikl odkaz omylem – napiš `www.firma.cz` nebo `https://firma.cz`. Odkazy v přílohách jdou v rozbalené kartě v mapě taky rozkliknout.
 - **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory vidíš ty a lidé, se kterými mapu sdílíš.
 - **Termín a trvání:** *Začátek* a *Konec / termín* (obojí nepovinné), čas (nepovinný), délka, kdo zodpovídá. Po termínu se datum zbarví červeně. Úkol se začátkem i koncem se v Ganttu a na časové ose ukáže jako pruh, jen s koncem jako milník ◆.
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
@@ -130,7 +132,9 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 
 ## 8. Mapy, import a export
 
-- **Úvodní stránka → dlaždice:** klik mapu otevře. Přes **⋯** změníš název, popis a ikonu (18 na výběr), exportuješ nebo smažeš mapu (s potvrzením).
+- **Úvodní stránka → dlaždice:** klik mapu otevře. Přes **⋯** změníš název, popis a ikonu (18 na výběr), přesuneš mapu do složky, zduplikuješ ji, exportuješ nebo smažeš (s potvrzením).
+- **Složky:** nad dlaždicemi je řádek složek – *Všechny mapy*, tvoje složky a *Bez složky*. Novou složku založíš polem **Nová složka** (nebo rovnou v nabídce ⋯ → Přesunout do složky). Mapu do složky dáš přes **⋯ → Přesunout do složky**. U otevřené složky jde **Přejmenovat** a **Smazat složku** – smažeš jen složku, mapy zůstanou v *Bez složky*. Nová mapa založená uvnitř složky se do ní rovnou zařadí. Hledání prohledává vždy všechny složky. Složky jsou jen tvoje (uložené v tvém účtu) – můžeš do nich řadit i mapy, které ti někdo sdílí, a on to nevidí. Jedna mapa je vždy nejvýš v jedné složce.
+- **⋯ → Duplikovat mapu:** vytvoří tvou vlastní kopii „… (kopie)“ i se všemi přílohami (zkopírují se, takže smazání jedné mapy druhé nevadí). Jde to i u mapy, kterou ti někdo sdílí. Zamčenou mapu duplikovat nejde – nejdřív zruš zámek.
 - **Úvodní stránka → Nová mapa / Z AI / Z nahrávky:** prázdná mapa, mapa vygenerovaná AI nebo mapa z audia či videa.
 - **Úvodní stránka → Import → Vložit text:** vlož osnovu z Notionu, Wordu, e-mailu nebo chatu s AI a klikni na **Vytvořit mapu z textu**. Lze vložit i JSON z exportu. Pravidla:
   - řádek začínající `#` = název mapy (nepovinný, použije se první),
@@ -162,8 +166,11 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
   **Odkud to vzít:** Notion (označ bloky → kopírovat, odrážkový seznam zachová odsazení), Word / Google Dokumenty (víceúrovňový seznam), e-mail nebo poznámky. ChatGPT / Claude požádej: *„Napiš to jako odrážkovou osnovu s odsazením, bez dalšího textu.“*
 
   Z vloženého textu se převezme jen struktura a názvy témat. Značky, štítky, termíny a poznámky přenese jen JSON z exportu.
-- **Úvodní stránka → Import → soubor:** MindManager (`.mmap`), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy, plovoucí témata a ikony, které odpovídají ikonám MindBranch (telefon, hodiny, obálka, vykřičník, otazník). Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
-- **⋯ u dlaždice → Exportovat:** osnova v Markdownu (vložíš do Wordu, Notionu, e-mailu) nebo JSON.
+- **Úvodní stránka → Import → soubor:** MindManager (`.mmap`, i starý `.mmp` z verzí 2002–X5), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy, plovoucí témata a ikony, které odpovídají ikonám MindBranch (telefon, hodiny, obálka, vykřičník, otazník). Ze starého `.mmp` se převezmou názvy témat, struktura větví, plovoucí hlavní témata, poznámky a odkazy (odkazy `https` jako odkaz v kartě, starší `http` do textu tématu); značky, priority a formátování ne. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
+- **⋯ u dlaždice → Exportovat** (nebo v otevřené mapě Domů → Export):
+  - **Excel (.xlsx):** všechna témata jako tabulka – úroveň (téma odsazené podle úrovně), větev, nadřízené téma, priorita, průběh, od, termín, čas, zodpovědný, ikony, štítky, doplňující text a odkazy. Hlavička je ukotvená a se zapnutým filtrem, termíny jsou skutečná data.
+  - **PDF:** mapa tak, jak ji vidíš (sbalené větve zůstanou sbalené; vždy ve světlém vzhledu), na stránku A4 nebo u velké mapy A3, a volitelně celá osnova na dalších stránkách (s texty, značkami a odkazy). Text v PDF je jako obrázek – nejde v něm vyhledávat ani kopírovat; na to slouží Excel nebo osnova.
+  - **Osnova v Markdownu** (vložíš do Wordu, Notionu, e-mailu) nebo **JSON**.
 
 ## 8b. Sdílení a spolupráce
 
@@ -197,6 +204,11 @@ Pro mapy s citlivými údaji: **Domů → Zámek** (nebo ⋯ u dlaždice → *Z�
 
 **Úvodní stránka → Obnovit** nahraje mapy i přílohy zpět jako nové kopie, nic se nepřepíše. Zálohu uchovávej bezpečně, obsahuje všechna tvá data.
 
+## 9a. Novinky a O aplikaci
+
+- Po každé nové verzi se po přihlášení jednou ukáže **banner s novinkami**. **Zobrazit podrobnosti** otevře celý popis, **Přeskočit** nebo **✕** banner zavře – pro tuto verzi se už neukáže (pamatuje si to účet, platí na všech zařízeních).
+- **Menu účtu → O aplikaci a novinky** (nebo Nápověda → *Co je nového*) ukáže popis všech verzí, které šly do provozu, nejnovější nahoře.
+
 ## 9b. Asistent nápovědy
 
 Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Zeptej se asistenta**) otevře okno asistenta. Napiš dotaz k ovládání aplikace (třeba „Jak zamknu mapu heslem?“) nebo klikni na jeden z návrhů. Asistent odpovídá podle této příručky, česky a stručně, a na předchozí odpovědi můžeš navazovat.
@@ -217,3 +229,9 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 **Proč nevidím AI funkce?** Nemáš uložený klíč. Spodní tlačítko „Nastavit AI“ tě dovede do nastavení.
 
 **Funguje to na telefonu?** Ano, včetně přetahování (za úchyt ⋮⋮) a nahrávek z telefonu.
+
+**Jak dostanu mapu do Excelu nebo PDF?** Domů → Export (nebo ⋯ u dlaždice → Exportovat) → Excel (.xlsx) nebo PDF.
+
+**Vidí ostatní moje složky?** Ne. Složky jsou jen tvoje, i když do nich dáš mapu, kterou ti někdo sdílí.
+
+**Proč se `firma.cz` v textu nezměnila na odkaz?** Holá doména se záměrně nerozpoznává, aby z textu bez mezery za tečkou nevznikal odkaz omylem. Napiš `www.firma.cz` nebo `https://firma.cz`.
