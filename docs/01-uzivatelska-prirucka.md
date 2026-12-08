@@ -204,6 +204,11 @@ Pro mapy s citlivými údaji: **Domů → Zámek** (nebo ⋯ u dlaždice → *Z�
 
 **Úvodní stránka → Obnovit** nahraje mapy i přílohy zpět jako nové kopie, nic se nepřepíše. Zálohu uchovávej bezpečně, obsahuje všechna tvá data.
 
+## 9a. Novinky a O aplikaci
+
+- Po každé nové verzi se po přihlášení jednou ukáže **banner s novinkami**. **Zobrazit podrobnosti** otevře celý popis, **Přeskočit** nebo **✕** banner zavře – pro tuto verzi se už neukáže (pamatuje si to účet, platí na všech zařízeních).
+- **Menu účtu → O aplikaci a novinky** (nebo Nápověda → *Co je nového*) ukáže popis všech verzí, které šly do provozu, nejnovější nahoře.
+
 ## 9b. Asistent nápovědy
 
 Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Zeptej se asistenta**) otevře okno asistenta. Napiš dotaz k ovládání aplikace (třeba „Jak zamknu mapu heslem?“) nebo klikni na jeden z návrhů. Asistent odpovídá podle této příručky, česky a stručně, a na předchozí odpovědi můžeš navazovat.
@@ -224,3 +229,9 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 **Proč nevidím AI funkce?** Nemáš uložený klíč. Spodní tlačítko „Nastavit AI“ tě dovede do nastavení.
 
 **Funguje to na telefonu?** Ano, včetně přetahování (za úchyt ⋮⋮) a nahrávek z telefonu.
+
+**Jak dostanu mapu do Excelu nebo PDF?** Domů → Export (nebo ⋯ u dlaždice → Exportovat) → Excel (.xlsx) nebo PDF.
+
+**Vidí ostatní moje složky?** Ne. Složky jsou jen tvoje, i když do nich dáš mapu, kterou ti někdo sdílí.
+
+**Proč se `firma.cz` v textu nezměnila na odkaz?** Holá doména se záměrně nerozpoznává, aby z textu bez mezery za tečkou nevznikal odkaz omylem. Napiš `www.firma.cz` nebo `https://firma.cz`.

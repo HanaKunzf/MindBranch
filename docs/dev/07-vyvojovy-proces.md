@@ -36,7 +36,9 @@ Nastavení Netlify (jednorázově): Project configuration → Build & deploy →
 1. Všechny PR sprintu mergnuté do `vyvoj`, náhled `vyvoj--mindbranch.netlify.app` proklikaný.
 2. Testy: `npm run test:rls`, `npm run test:functions`, `python3 test/e2e_prod.py` – vše zelené.
 3. Změnila se příručka? → `node tools/helpdoc.mjs`.
-4. CHANGELOG: nová verze s datem.
+4. CHANGELOG: nová verze s datem (místo „rozpracováno“). Body pište srozumitelně pro uživatele – z nich vzniká banner Novinky. Technické řádky začínejte `DB:`, `Server:`, `Funkce:` – do banneru se nedostanou.
+4b. `node tools/novinky.mjs` → `web/novinky.js` (banner a okno O aplikaci). Bez tohoto kroku uživatelé novinky neuvidí.
+4c. Web `o-aplikaci.html` a Nápověda v aplikaci (`#helpSheet`) – doplnit nové funkce.
 5. Migrace (pokud jsou) → aplikovat do produkce.
 6. PR `vyvoj` → `main`, merge → Netlify nasadí web.
 7. Serverové funkce (pokud se změnily, nebo příručka) → nasadit.

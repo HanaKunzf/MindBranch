@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#1d4f91">
 <meta name="referrer" content="no-referrer">
 <script src="config.js"></script>
+<script src="novinky.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -144,6 +145,8 @@ body.at-home .brand{display:block}
 .fchip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}.fchip small{color:var(--mut,#778);margin-left:4px}.fchip.on{background:var(--accent);border-color:var(--accent);color:#fff}.fchip.on small{color:#e8f0ff}.fchip .fic{opacity:.6;margin-right:4px}
 .fnew{display:inline-flex;gap:6px;align-items:center}.fnew input,.fren{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;width:150px;background:var(--card);color:var(--ink)}.fact{display:inline-flex;gap:6px;margin-left:auto}
 #folderMenu .mh{display:block;padding:8px 12px 4px;font-size:12px;color:var(--mut,#778);font-weight:600}#folderMenu .fnew{padding:6px 8px}#folderMenu .fnew input{width:140px}.tbadge.fb{background:var(--hov)}
+.nwb{position:fixed;left:50%;transform:translateX(-50%);z-index:30;width:min(560px,calc(100vw - 20px));background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px 10px}.nwb[hidden]{display:none}.nwb h3{margin:0 30px 2px 0;font-size:17px}.nwb ul{margin:8px 0 10px;padding-left:20px;font-size:14px;line-height:1.45}.nwb .x{position:absolute;top:8px;right:8px}.nwb .hint{margin:4px 0 0;font-size:12px}
+#abList details{border-bottom:1px solid var(--line);padding:8px 0}#abList summary{cursor:pointer}#abList ul{margin:8px 0;padding-left:20px;line-height:1.5}
 .htools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
 .htools input{flex:1 1 240px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px;font-size:16px}
 .htools select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px;font-size:15px}
@@ -388,7 +391,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <p class="hint">Registrace je jen na pozvánku. O přístup požádej správkyni aplikace.</p>
   <p class="hint alinks"><a href="o-aplikaci.html">Co je MindBranch</a> · <a href="soukromi.html">Ochrana osobních údajů</a></p>
 </div></div>
-<div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amAcc">Můj účet</button><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amTheme">Vzhled: podle systému</button><button id="amOut">Odhlásit</button></div>
+<div id="acctMenu" hidden><div class="who" id="amWho"></div><button id="amAcc">Můj účet</button><button id="amSet">Nastavení AI</button><button id="amAdm" hidden>Uživatelé a pozvánky</button><button id="amBak">Záloha účtu (ZIP)</button><button id="amTheme">Vzhled: podle systému</button><button id="amAbout">O aplikaci a novinky</button><button id="amOut">Odhlásit</button></div>
 <section id="vw" hidden aria-live="polite"></section>
 <div id="viewBar" hidden><b></b><small></small><a href="o-aplikaci.html" target="_blank" rel="noopener">Vytvořeno v MindBranch</a></div>
 <section id="home" hidden aria-label="Moje mapy"></section>
@@ -595,11 +598,18 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <form class="askf" id="askForm"><textarea id="askQ" rows="2" maxlength="800" placeholder="Napiš, s čím potřebuješ poradit…" aria-label="Dotaz pro asistenta"></textarea><button class="btn pri" type="submit" id="askGo">Zeptat se</button></form>
     <p class="hint" id="askSt">Asistent odpovídá podle této nápovědy a <b>nevidí tvoje mapy ani účet</b>. Dotaz jde poskytovateli AI (Anthropic) bez tvého jména a e-mailu; znění dotazů anonymně uchováváme 90 dní kvůli zlepšování nápovědy. Limit 20 dotazů za den.</p>
   </section>
+<div class="nwb" id="nwBanner" hidden role="dialog" aria-labelledby="nwH"><button class="ib x" type="button" id="nwClose" aria-label="Zavřít novinky">✕</button><h3 id="nwH">Novinky</h3><div class="nwd hint"></div><ul></ul><div class="row"><button class="btn pri" type="button" id="nwMore">Zobrazit podrobnosti</button><button class="btn" type="button" id="nwSkip">Přeskočit</button></div><p class="hint">Kdykoli znovu v menu účtu → O aplikaci a novinky.</p></div>
+<div class="sheet" id="aboutSheet" hidden><div class="panel help">
+  <h2>O aplikaci a novinky</h2>
+  <p class="hint"><span id="abVer"></span> · <a href="o-aplikaci.html" target="_blank" rel="noopener">Web aplikace</a> · <a href="soukromi.html" target="_blank" rel="noopener">Ochrana osobních údajů</a></p>
+  <div id="abList"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" type="button" data-close>Zavřít</button></div>
+</div></div>
 <div class="sheet" id="helpSheet" hidden><div class="panel help">
   <h2>Nápověda</h2>
   <p class="hint"><a href="o-aplikaci.html" target="_blank" rel="noopener">O aplikaci</a> · <a href="soukromi.html" target="_blank" rel="noopener">Ochrana osobních údajů</a></p>
   <p class="row"><button class="btn pri" type="button" id="bTour">Spustit prohlídku aplikace</button><button class="btn" type="button" id="bOnb">Zobrazit průvodce „Jak začít“ na úvodní stránce</button></p>
-  <p class="row"><button class="btn" type="button" id="bAskH">💬 Zeptej se asistenta</button></p>
+  <p class="row"><button class="btn" type="button" id="bAskH">💬 Zeptej se asistenta</button><button class="btn" type="button" id="bAbout">Co je nového (všechny verze)</button></p>
   <details open><summary>Rychlý start</summary><div><ul>
     <li>Klikni na téma: na počítači se vpravo otevře jeho <b>karta</b>. <kbd>Tab</kbd> přidá podtéma, <kbd>Enter</kbd> téma vedle. Psaním rovnou přepíšeš název.</li>
     <li>Mapa se po každé změně sama přeskupí a průběžně ukládá (vpravo nahoře „Uloženo“).</li>
@@ -611,6 +621,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <tr><td><kbd>F2</kbd>, mezerník, dvojklik</td><td>přejmenovat</td></tr><tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>smazat téma i s větví</td></tr>
     <tr><td>šipky</td><td>pohyb mezi tématy</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>zpět / znovu</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd>–<kbd>3</kbd></td><td>priorita 1–3</td></tr><tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + klik</td><td>výběr více témat</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>duplikovat téma i s podřízenou větví</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>duplikovat jen téma</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>zrušit výběr</td></tr><tr><td><kbd>F1</kbd></td><td>tato nápověda</td></tr>
     <tr><td>přetažení tématu na jiné</td><td>přesun pod něj</td></tr><tr><td>přetažení do prázdna</td><td>změna pořadí</td></tr>
     <tr><td>kolečko myši / dva prsty</td><td>zoom; tažením plochy posun</td></tr></table>
@@ -620,6 +631,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <li>V mapě je text sbalený. Šipkou u tématu ho rozbalíš.</li>
     <li><b>Štítky:</b> napiš štítek a stiskni <kbd>Enter</kbd> nebo čárku. Aplikace našeptává štítky, které už v mapě máš. Odebereš je křížkem.</li>
     <li><b>Přílohy:</b> soubor do 50 MB nebo odkaz (OneDrive, Google Disk). Soubory vidíš ty a lidé, se kterými mapu sdílíš.</li>
+    <li><b>Klikací odkazy:</b> adresa začínající <code>http://</code>, <code>https://</code> nebo <code>www.</code> v názvu nebo textu tématu se rozpozná sama. V mapě a v seznamech se ukáže ikonka ↗ – klik otevře odkaz v nové záložce, u více odkazů nabídne výběr. V kartě jsou odkazy pod textem. Holá doména (<code>firma.cz</code>) se odkazem nestane – napiš <code>www.firma.cz</code>.</li>
     <li>Termín přidáš do kalendáře tlačítky <b>Google Kalendář</b>, <b>Outlook 365</b> nebo <b>Stáhnout .ics</b> (Apple Kalendář a další). Upozornění si případně nastavíš přímo v kalendáři.</li></ul></div></details>
   <details><summary>Značky a hromadné úpravy</summary><div><ul>
     <li>Značky (priorita 1–3, průběh 0 / 50 / 100 % a ikony Zavolat, Čeká se, Napsat, Důležité, Otázka) nastavíš v kartě tématu nebo na kartě <b>Značky</b> v horní liště. Podle ikony jde i filtrovat (Zobrazení → Štítek).</li>
@@ -648,10 +660,12 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <li>Přepis se uloží do tématu „Zdroj“, nahrávka jako příloha (pokud chceš). Po zpracování uvidíš skutečnou spotřebu.</li>
     <li>Ceny pro odhad uprav v Nastavení AI podle ceníku svého modelu.</li></ul></div></details>
   <details><summary>Úvodní stránka, import, export a záloha</summary><div><ul>
-    <li><b>Úvodní stránka</b>: mapy jako dlaždice s ikonou, popisem a datem úpravy, hledání a řazení. Přes ⋯ u dlaždice mapu otevřeš, upravíš název, popis a ikonu, nasdílíš, exportuješ nebo smažeš.</li>
+    <li><b>Úvodní stránka</b>: mapy jako dlaždice s ikonou, popisem a datem úpravy, hledání a řazení. Přes ⋯ u dlaždice mapu otevřeš, upravíš název, popis a ikonu, nasdílíš, přesuneš do složky, zduplikuješ, exportuješ nebo smažeš.</li>
+    <li><b>Složky:</b> řádek nad dlaždicemi – Všechny mapy, tvoje složky a Bez složky. Novou složku založíš polem <b>Nová složka</b>, mapu do ní dáš přes <b>⋯ → Přesunout do složky</b>. Otevřenou složku přejmenuješ nebo smažeš (mapy zůstanou v Bez složky). Hledání prohledává všechny složky. Složky jsou jen tvoje – můžeš do nich řadit i mapy sdílené od jiných.</li>
+    <li><b>Duplikovat mapu</b> (⋯ u dlaždice): vlastní kopie „… (kopie)“ i se zkopírovanými přílohami. Zamčenou mapu nejdřív odemkni zrušením zámku. Jednotlivé téma duplikuješ přes <b>Domů → Duplikovat</b>.</li>
     <li><b>Import → Vložit text</b>: vlož osnovu z Notionu, Wordu, e-mailu nebo chatu s AI. Každý řádek je téma, odsazení nebo odrážky (<code>-</code> <code>*</code> <code>1.</code>) určují podúroveň, první nadpis <code>#</code> je název mapy. Ukázku najdeš přímo v okně importu (<b>Ukázka, jak má text vypadat</b>). Když osnovu chystá ChatGPT nebo Claude, napiš mu: „Napiš to jako odrážkovou osnovu s odsazením, bez dalšího textu.“</li>
-    <li><b>Import → soubor</b>: MindManager (.mmap), XMind (.xmind), FreeMind (.mm), OPML, Markdown, JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy i plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.</li>
-    <li><b>Export</b> (⋯ u dlaždice): osnova v Markdownu (do Wordu, Notionu…) nebo JSON, který přenese úplně všechno.</li>
+    <li><b>Import → soubor</b>: MindManager (.mmap i starý .mmp z verzí 2002–X5), XMind (.xmind), FreeMind (.mm), OPML, Markdown, JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy i plovoucí témata. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.</li>
+    <li><b>Export</b> (⋯ u dlaždice nebo Domů → Export): <b>Excel</b> (všechna témata jako tabulka s filtrem – úroveň, větev, značky, termíny, zodpovědný, štítky, text, odkazy), <b>PDF</b> (mapa tak, jak ji vidíš, a volitelně celá osnova), osnova v Markdownu (do Wordu, Notionu…) nebo JSON, který přenese úplně všechno.</li>
     <li><b>Zálohovat vše</b> stáhne ZIP s tvými mapami (JSON i čitelné osnovy), přílohami, nastavením a přehledem spotřeby AI. API klíče se nezálohují. <b>Obnovit</b> nahraje mapy ze ZIP zpět jako kopie.</li></ul></div></details>
   <details><summary>Zamčené mapy (heslo)</summary><div><ul>
     <li><b>Domů → Zámek</b> (nebo ⋯ u dlaždice → Zámek heslem): mapa i nahrané soubory se zašifrují přímo v prohlížeči tvým heslem. Bez hesla ji nepřečte nikdo – ani správkyně, ani AI.</li>
@@ -1729,8 +1743,29 @@ PROFILE=await BE.getProfile();if(PROFILE.disabled){await BE.signOut();showAuth('
   await loadAiSettings();const l=await listMaps();let last=null;try{last=localStorage.getItem('mm.last')}catch(_){}
   // Ukázkovou mapu zakládá server (trigger při vzniku profilu). Záloha pro případ, že ji server nevytvořil a uživatel zatím nic nemá.
   if(!l.length&&!PROFILE?.prefs?.sampleSeeded){sampleMap();openMap(M,true);await flush();const prefs={...(PROFILE.prefs||{}),sampleSeeded:true};PROFILE.prefs=prefs;try{await BE.savePrefs(prefs)}catch(_){}}
-  try{const v=localStorage.getItem('mm.view');if(v&&v!=='map')showView(v)}catch(_){}status('Uloženo');await showHome();if(EMAILMSG){say(EMAILMSG);history.replaceState(null,'',location.pathname)}}
+  try{const v=localStorage.getItem('mm.view');if(v&&v!=='map')showView(v)}catch(_){}status('Uloženo');await showHome();setTimeout(()=>maybeShowNews(l.length),1200);if(EMAILMSG){say(EMAILMSG);history.replaceState(null,'',location.pathname)}}
 async function loadAiSettings(){try{AIS=await BE.aiSettings()}catch(_){AIS={}}sample=AIS.chat?(p,o)=>BE.ai(p,o):null;syncUI();if(HOME)renderHome()}
+/* ---------- novinky: banner po vydání a okno O aplikaci (data z novinky.js ← CHANGELOG.md) ---------- */
+const RELS=()=>Array.isArray(window.MB_RELEASES)?window.MB_RELEASES:[];
+const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)-(y[i]||0)}return 0};
+const plainT=h=>{const d=document.createElement('div');d.innerHTML=h;const t=d.textContent;return t.length>110?t.slice(0,108)+'…':t};
+function openAbout(){const R=RELS();$('#abVer').textContent=R[0]?`Verze ${R[0].v} · ${R[0].date}`:'';
+  $('#abList').innerHTML=R.map((r,i)=>`<details${i===0?' open':''}><summary><b>Verze ${esc(r.v)}</b> <span class="hint">· ${esc(r.date)}</span></summary><ul>${r.items.map(it=>`<li>${it.h}</li>`).join('')}</ul></details>`).join('')||'<p class="hint">Popis verzí není k dispozici.</p>';
+  $('#nwBanner').hidden=true;$('#aboutSheet').hidden=false}
+async function markSeen(){const R=RELS();if(!R[0]||!PROFILE)return;try{localStorage.setItem('mb.seenVer',R[0].v)}catch(_){}
+  if(PROFILE.prefs?.seenVer===R[0].v)return;const prefs={...(PROFILE.prefs||{}),seenVer:R[0].v};PROFILE.prefs=prefs;try{await BE.savePrefs(prefs)}catch(_){}}
+function maybeShowNews(mapCount){const R=RELS();if(!R[0]||!PROFILE)return;let seen=PROFILE.prefs?.seenVer;try{seen=seen||localStorage.getItem('mb.seenVer')}catch(_){}
+  // Úplně nový účet (bez prohlídky, průvodce i vlastních map) novinky nepotřebuje – jen si zapamatujeme aktuální verzi.
+  if(!seen&&!PROFILE.prefs?.tourDone&&!PROFILE.prefs?.onboardDone&&mapCount<=1){markSeen();return}
+  if(seen&&verCmp(seen,R[0].v)>=0)return;const fresh=R.filter(r=>!seen||verCmp(r.v,seen)>0),items=fresh.flatMap(r=>r.items);
+  const b=$('#nwBanner');b.querySelector('h3').textContent=`Novinky ve verzi ${R[0].v}`;b.querySelector('.nwd').textContent=R[0].date+(fresh.length>1?` · a ${fresh.length-1} ${fresh.length-1<5?'předchozí verze':'předchozích verzí'}`:'');
+  b.querySelector('ul').innerHTML=items.slice(0,6).map(it=>`<li>${esc(it.t||plainT(it.h))}</li>`).join('')+(items.length>6?`<li class="hint">…a ${items.length-6} ${items.length-6<5?'další':'dalších'} – viz podrobnosti</li>`:'');
+  b.style.top=($('header').getBoundingClientRect().bottom+10)+'px';b.hidden=false}
+$('#nwClose').onclick=()=>{$('#nwBanner').hidden=true;markSeen()};
+$('#nwSkip').onclick=()=>{$('#nwBanner').hidden=true;markSeen()};
+$('#nwMore').onclick=()=>{markSeen();openAbout()};
+$('#amAbout').onclick=()=>{$('#acctMenu').hidden=true;openAbout()};
+$('#bAbout').onclick=()=>{$('#helpSheet').hidden=true;openAbout()};
 $('#bOnb').onclick=async()=>{$('#helpSheet').hidden=true;await hideOnb(false);showHome()};
 $('#bHelp').onclick=()=>{$('#helpSheet').hidden=false};
 /* ---------- průvodce aplikací (prohlídka v ukázkové mapě) ---------- */
