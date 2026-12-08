@@ -707,7 +707,7 @@ Web pro kavárnu
   </details>
   <div class="row" style="margin-top:8px"><button class="btn pri" id="bImp">Vytvořit mapu z textu</button></div>
   <h4>Nebo soubor</h4>
-  <div class="row"><label class="btn">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .txt, .json)<input type="file" id="impFile" accept=".mmap,.xmind,.mm,.opml,.md,.txt,.json" hidden></label><button class="btn" data-close>Zavřít</button></div>
+  <div class="row"><label class="btn">Vybrat soubor (.mmap, .xmind, .mm, .opml, .md, .txt, .json)<input type="file" id="impFile" accept=".mmap,.mmp,.xmind,.mm,.opml,.md,.txt,.json" hidden></label><button class="btn" data-close>Zavřít</button></div>
 </div></div>
 
 <script>
@@ -1902,17 +1902,53 @@ function mapFromTree(tree,title){const m=newMap(String(tree.text||title||'Import
   const apply=(id,t)=>{const n=M.nodes[id];if(t.desc)n.desc=String(t.desc).slice(0,20000);if(t.priority)n.priority=t.priority;if(t.progress!=null&&!isNaN(t.progress))n.progress=t.progress;if(t.due)n.due=t.due;if(t.who)n.who=t.who.slice(0,40);if(Array.isArray(t.icons)){const a=MKI_K.filter(k=>t.icons.includes(k));if(a.length)n.icons=a}if(t.url)n.files=[{kind:'link',name:t.url.replace(/^https:\/\/(www\.)?/,'').slice(0,60),url:t.url}]};
   apply(m.root,tree);const walk=(pid,list)=>{for(const c of list){if(++count>3000)return;const id=addNode(pid,String(c.text||'(bez názvu)').slice(0,120));apply(id,c);walk(id,c.children||[])}};walk(m.root,tree.children||[]);
   m.title=String(title||tree.text||'Importovaná mapa').slice(0,120);return m}
+/* MindManager 2002–X5 (.mmp): binární serializace MFC. Témata = objekty tříd TopicC (hlavní a plovoucí) a ItemC,
+   každé: značka třídy, bajt 0x33, CString s textem; počet podtémat jako WORD po bajtu 0xFF těsně před prvním potomkem.
+   Odkaz = CString http(s) za bajtem 0x32; poznámka = text (cp1250) zakončený značkou ~`!@#…TeCfMt, případně zlib za „dule“. */
+const MMP_MARK=new TextEncoder().encode('~`!@#$%^&*()-+|=-TeCfMt');
+async function inflateZ(u8){try{const ds=new DecompressionStream('deflate'),w=ds.writable.getWriter(),r=ds.readable.getReader(),out=[];w.write(u8).catch(()=>{});w.close().catch(()=>{});
+  try{for(;;){const{done,value}=await r.read();if(done)break;out.push(value)}}catch(_){}
+  let n=0;for(const c of out)n+=c.length;const a=new Uint8Array(n);let o=0;for(const c of out){a.set(c,o);o+=c.length}return a}catch(_){return new Uint8Array(0)}}
+async function parseMMP(d){const dec=new TextDecoder('windows-1250'),n=d.length;
+  const cstr=p=>{if(p>=n)return null;let L=d[p],q=p+1;if(L===0xff){if(q+2>n)return null;L=d[q]|d[q+1]<<8;q+=2}return q+L<=n?{b:d.subarray(q,q+L),e:q+L}:null};
+  const text=b=>{const t=dec.decode(b);return t.trim()&&![...t].some(c=>{const k=c.charCodeAt(0);return k<32&&!'\r\n\t'.includes(c)})?t:null};
+  const find=(hay,needle,from=0)=>{outer:for(let i=from;i<=hay.length-needle.length;i++){for(let j=0;j<needle.length;j++)if(hay[i+j]!==needle[j])continue outer;return i}return-1};
+  const items=[],cls={};let next=1;
+  for(let i=0;i<n-8;i++){
+    if(d[i]===0xff&&d[i+1]===0xff&&d[i+3]===0&&d[i+5]===0){const L=d[i+4],nm=String.fromCharCode(...d.subarray(i+6,i+6+L));
+      if((nm==='TopicC'||nm==='ItemC')&&d[i+6+L]===0x33){cls[next++]=nm;const c=cstr(i+7+L);if(c&&text(c.b)!=null){items.push({tag:i,b:c.b,e:c.e});next++;i=c.e-1;continue}}}
+    if(d[i+1]===0x80&&cls[d[i]]&&d[i+2]===0x33){const c=cstr(i+3);const t=c&&text(c.b);if(t!=null){items.push({tag:i,b:c.b,e:c.e});next++;i=c.e-1}}}
+  if(!items.length)throw new Error('V souboru .mmp jsem nenašla žádná témata. Zkus ho v MindManageru uložit jako .mmap.');
+  const fixText=t=>t.replace(/\xad/g,'').replace(/-\r\n/g,'-').replace(/\s*\r\n\s*/g,' ').trim().replace(/^(https?):\/\//i,(m,a)=>a.toLowerCase()+'://').replace(/^www\./i,'www.');
+  const out=[];
+  for(let k=0;k<items.length;k++){const it=items[k],end=k+1<items.length?items[k+1].tag:n,seg=d.subarray(it.e,end);let kids=0;
+    if(k+1<items.length){const t=items[k+1].tag;if(t>=4&&d[t-3]===0xff&&d[t-4]===0)kids=d[t-2]|d[t-1]<<8}
+    let url;for(let j=0;j<seg.length-2&&!url;j++)if(seg[j]===0x32){const c=cstr(it.e+j+1);if(c&&c.b.length>8){const u=text(c.b);if(u&&/^(https?:\/\/|www\.)/i.test(u))url=u.trim()}}
+    let raw=null;const zi=find(seg,[0x64,0x75,0x6c,0x65,0x0f,0,0,0,0x78]);
+    if(zi>=0)raw=await inflateZ(seg.subarray(zi+8));
+    else{const m=find(seg,MMP_MARK);if(m>=0){let j=m;while(j>0&&(seg[j-1]>=0x20||[9,10,13,0x15].includes(seg[j-1])))j--;raw=seg.subarray(j,m)}}
+    let desc='';if(raw&&raw.length){const m=find(raw,MMP_MARK);desc=dec.decode(m>=0?raw.subarray(0,m):raw).replace(/\xad/g,'').replace(/\x15\r?\n?/g,'\n').replace(/-\r\n/g,'-').replace(/\r\n/g,' ').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').trim()}
+    out.push({text:fixText(dec.decode(it.b)).slice(0,500)||'(bez názvu)',kids,url,desc})}
+  const conv=r=>{const t={text:r.text,children:[]};if(r.desc)t.desc=r.desc;
+    if(r.url){const u=/^www\./i.test(r.url)?'https://'+r.url:r.url;if(/^https:\/\//i.test(u))t.url=u;else t.desc=(t.desc?t.desc+'\n\n':'')+'Odkaz: '+u}return t};
+  const root=conv(out[0]),stack=[[root,out[0].kids]];
+  if(d[0]===0x32){const c=cstr(1),t=c&&text(c.b);if(t)root.docTitle=t.trim().slice(0,120)}
+  for(const r of out.slice(1)){const t=conv(r);while(stack.length&&stack[stack.length-1][1]<=0)stack.pop();
+    if(stack.length){const top=stack[stack.length-1];top[0].children.push(t);top[1]--}else root.children.push(t);
+    if(r.kids>0)stack.push([t,r.kids])}
+  return root}
 async function importFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();const base=file.name.replace(/\.[^.]+$/,'');let tree;
   if(file.size>60*1048576)throw new Error('Soubor je příliš velký.');
   if(ext==='mmap'||ext==='xmind'){const JSZip=await loadJSZip();const zip=await JSZip.loadAsync(file);const find=re=>Object.keys(zip.files).find(k=>re.test(k));
     if(ext==='mmap'){const f=find(/(^|\/)document\.xml$/i);if(!f)throw new Error('Soubor .mmap neobsahuje Document.xml – je to opravdu mapa z MindManageru?');tree=parseMMAP(await zip.file(f).async('string'))}
     else{const fj=find(/(^|\/)content\.json$/i);if(fj)tree=parseXMind(JSON.parse(await zip.file(fj).async('string')));else{const fx=find(/(^|\/)content\.xml$/i);if(!fx)throw new Error('Soubor XMind nemá obsah.');tree=parseXMindXml(await zip.file(fx).async('string'))}}}
+  else if(ext==='mmp')tree=await parseMMP(new Uint8Array(await file.arrayBuffer()));
   else if(ext==='mm')tree=parseFreeMind(await file.text());
   else if(ext==='opml')tree=parseOPML(await file.text());
   else if(ext==='json'){const o=JSON.parse(await file.text());if(!o.root||!o.nodes||!o.nodes[o.root])throw new Error('JSON neobsahuje mapu.');return{...o,id:crypto.randomUUID(),updated:Date.now()}}
   else if(['md','txt','markdown'].includes(ext))return fromMd(await file.text());
-  else throw new Error('Tento formát neumím. Podporuji .mmap (MindManager), .xmind, .mm (FreeMind), .opml, .md a .json.');
-  return mapFromTree(tree,tree.text||base)}
+  else throw new Error('Tento formát neumím. Podporuji .mmap a .mmp (MindManager), .xmind, .mm (FreeMind), .opml, .md a .json.');
+  const m=mapFromTree(tree,tree.text||base);if(tree.docTitle)m.title=tree.docTitle;return m}
 
 /* ---------- boot ---------- */
 renderRibbon();M=newMap();refresh(true);

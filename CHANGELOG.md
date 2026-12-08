@@ -1,5 +1,8 @@
 # Historie verzí
 
+## v1.13.0 – rozpracováno (sprint 1)
+- **Import starých map MindManageru 2002–X5 (.mmp):** názvy témat (české kódování windows-1250), struktura větví, plovoucí hlavní témata, poznámky (i komprimované) a odkazy. Ověřeno na skutečném souboru z MindManageru 4.6 (72 témat). Nečitelný soubor skončí srozumitelnou chybou.
+
 ## v1.12.0 – 7. 12. 2026
 - **Nové ikony:** Zavolat (telefon), Čeká se (hodiny), Napsat (obálka), Důležité (!), Otázka (?). V kartě tématu, v pásu Značky, v mapě i v seznamových pohledech, filtr podle ikony (Zobrazení → Štítek), export do Markdownu, AI je umí nastavovat. Import z MindManageru (.mmap) a FreeMindu převezme odpovídající ikony.
 - **Oprava:** po vytvoření nové větve (Tab / Enter) se editační pole zobrazilo nad nadřízenou větví, protože se umisťovalo podle začátku animace. Teď je přímo na nové větvi.

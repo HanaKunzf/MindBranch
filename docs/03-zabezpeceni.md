@@ -266,7 +266,7 @@ Toto je technický podklad, ne právní rada. Pro ostrý provoz s cizími uživa
 |---|---|---|
 | `test/rls.test.mjs` | Pravidla RLS na skutečném Postgresu (PGlite): izolace map, souborů, klíčů, profilů, zákaz povýšení role, blokace, anonymní přístup, sdílení (vlastník / editor / čtenář), veřejný odkaz, žádosti o pozvánku, vynucení 2FA (`aal2`), pojistky zamčených map, tabulky asistenta | 57/57 |
 | `test/functions.test.ts` | Serverové funkce s falešným poskytovatelem: šifrování, vazba šifry na uživatele, nezveřejnění klíče v chybách, SSRF, limity, přístup k cizím souborům, práva správce, žádosti o pozvánku a jejich schvalování, 2FA a zrušení 2FA správcem, asistent nápovědy | 43/43 |
-| `test/e2e_prod.py` | Aplikace v prohlížeči se simulovaným backendem: přihlášení, pozvánka, ukládání, přílohy, štítky, značky, výběr více, zobrazení včetně Ganttu a časové osy, nastavení klíčů, správa uživatelů, nahrávky s odhadem, záloha a obnova, importy, mobil, 2FA, zamčené mapy (v DB jen šifra, šifrované přílohy, blokace AI a sdílení), asistent nápovědy | 212/212 |
+| `test/e2e_prod.py` | Aplikace v prohlížeči se simulovaným backendem: přihlášení, pozvánka, ukládání, přílohy, štítky, značky, výběr více, zobrazení včetně Ganttu a časové osy, nastavení klíčů, správa uživatelů, nahrávky s odhadem, záloha a obnova, importy, mobil, 2FA, zamčené mapy (v DB jen šifra, šifrované přílohy, blokace AI a sdílení), asistent nápovědy | 218/218 |
 
 Spuštění popisuje [dev/06-testy-nasazeni-provoz.md](dev/06-testy-nasazeni-provoz.md).
 
