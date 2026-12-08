@@ -225,6 +225,14 @@ Jsou dvě funkce. **`api`** – operace `save-ai-key`, `ai-complete`, `transcrib
 - `admin-requests` ověří JWT i roli `admin` přímo ve funkci,
 - stejné CORS, `no-store` a obecné chybové hlášky jako `api`.
 
+**`inbound`** (bez JWT – volá ji jen Resend, e-mail do mapy):
+
+- přijme jen požadavek s platným podpisem webhooku (Svix, tajemství `RESEND_WEBHOOK_SECRET`, okno 5 min) – podvržený nebo opakovaný starý požadavek odmítne,
+- kartu založí jen e-mail z adresy vlastníka nebo aktivního editora mapy; adresa mapy obsahuje tajný náhodný token (96 bitů), jde vyměnit i vypnout,
+- do zamčené mapy nic nepřijme; obsah e-mailu jen jako text (HTML se převede), max. 20 000 znaků, max. 200 čekajících e-mailů na mapu, nepřevzaté se mažou po 30 dnech,
+- tabulky adres a čekajících e-mailů nejsou z prohlížeče čitelné, přístup jen přes funkce s kontrolou role (`map_inbox_token`, `take_inbox_items`, `inbox_counts`); příjem (`inbox_accept`) smí volat jen service role,
+- do logu jde jen výsledek zpracování. Obsah přijatých e-mailů drží Resend 30 dní (zpracovatel).
+
 Limity: 30 AI požadavků / 10 minut / uživatel (počítá se z tabulky `ai_usage`), dotaz max. 30 000 znaků, výstup max. 8 000 tokenů, přepis max. 25 MB (OpenAI) / 18 MB (Gemini).
 
 ---

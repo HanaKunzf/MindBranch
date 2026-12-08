@@ -255,5 +255,57 @@ await t('asistent nápovědy: staré dotazy se mažou po 90 dnech', async () => 
   assert.ok(!r.includes('starý') && r.includes('nový'));
 });
 
+// ---------- e-mail do mapy ----------
+await db.exec(readFileSync(new URL('../supabase/migrations/20261209100000_map_inbox.sql', import.meta.url), 'utf8'));
+await db.exec(`select set_config('request.jwt.claims', '', false)`);
+let inMap, inTok;
+const svc = async (sql) => { await db.exec('reset role; set role service_role'); try { return await db.query(sql); } finally { await db.exec('reset role'); } };
+await t('e-mail do mapy: vlastník získá adresu mapy, jiný uživatel ne', async () => {
+  inMap = (await as(A, () => db.query(`insert into public.maps (title, data) values ('Doma', '{"root":"r","nodes":{}}') returning id`))).rows[0].id;
+  inTok = (await as(A, () => db.query(`select public.map_inbox_token('${inMap}') t`))).rows[0].t;
+  assert.match(inTok, /^[a-z0-9]{24}$/);
+  assert.equal((await as(A, () => db.query(`select public.map_inbox_token('${inMap}') t`))).rows[0].t, inTok, 'opakovaně stejná adresa');
+  await assert.rejects(as(B, () => db.query(`select public.map_inbox_token('${inMap}')`)), /jen vlastník/);
+});
+await t('e-mail do mapy: klient nečte tabulky adres ani čekajících e-mailů a nevolá příjem', async () => {
+  await denied(as(A, () => db.query('select * from public.map_inbox')));
+  await denied(as(A, () => db.query('select * from public.map_inbox_items')));
+  await denied(as(A, () => db.query(`insert into public.map_inbox_items (map_id, subject, from_email) values ('${inMap}', 'x', 'a@x.cz')`)));
+  await denied(as(A, () => db.query(`select public.inbox_accept('${inTok}', 'a@x.cz', 'x', 'y', null)`)));
+});
+await t('e-mail do mapy: příjem od vlastníka projde, cizí odesílatel a neznámá adresa ne', async () => {
+  assert.equal((await svc(`select public.inbox_accept('${inTok}', 'A@X.cz', 'Nákup', 'mléko', '<m1>') s`)).rows[0].s, 'ok');
+  assert.equal((await svc(`select public.inbox_accept('${inTok}', 'b@x.cz', 'Spam', 'x', '<m2>') s`)).rows[0].s, 'sender');
+  assert.equal((await svc(`select public.inbox_accept('zzzzzzzzzzzzzzzzzzzzzzzz', 'a@x.cz', 'x', 'y', '<m3>') s`)).rows[0].s, 'unknown');
+  assert.equal((await svc(`select public.inbox_accept('${inTok}', 'a@x.cz', 'Nákup', 'mléko', '<m1>') s`)).rows[0].s, 'dup');
+});
+await t('e-mail do mapy: editor sdílené mapy smí posílat, čtenář ne', async () => {
+  await as(A, () => db.query(`select public.share_map('${inMap}', 'b@x.cz', 'viewer')`));
+  assert.equal((await svc(`select public.inbox_accept('${inTok}', 'b@x.cz', 'Od čtenáře', '', '<m4>') s`)).rows[0].s, 'sender');
+  await as(A, () => db.query(`select public.share_map('${inMap}', 'b@x.cz', 'editor')`));
+  assert.equal((await svc(`select public.inbox_accept('${inTok}', 'b@x.cz', 'Od editora', '', '<m5>') s`)).rows[0].s, 'ok');
+});
+await t('e-mail do mapy: počty pro dlaždice a převzetí do mapy (vrátí a smaže)', async () => {
+  const c = (await as(A, () => db.query(`select pending from public.inbox_counts() where map_id='${inMap}'`))).rows[0].pending; assert.equal(c, 2);
+  const r = (await as(B, () => db.query(`select subject, from_email from public.take_inbox_items('${inMap}') order by received_at`))).rows;
+  assert.deepEqual(r.map((x) => x.subject).sort(), ['Nákup', 'Od editora']); assert.equal(r.find((x) => x.subject === 'Nákup').from_email, 'a@x.cz');
+  assert.equal((await as(A, () => db.query(`select count(*)::int c from public.take_inbox_items('${inMap}')`))).rows[0].c, 0, 'podruhé už nic');
+});
+await t('e-mail do mapy: čtenář nepřevezme, výměna adresy zneplatní starou, vypnutí ji smaže', async () => {
+  await as(A, () => db.query(`select public.share_map('${inMap}', 'b@x.cz', 'viewer')`));
+  await assert.rejects(as(B, () => db.query(`select * from public.take_inbox_items('${inMap}')`)), /nemůžeš upravovat/);
+  const nt = (await as(A, () => db.query(`select public.map_inbox_token('${inMap}', true) t`))).rows[0].t; assert.notEqual(nt, inTok);
+  assert.equal((await svc(`select public.inbox_accept('${inTok}', 'a@x.cz', 'x', '', '<m6>') s`)).rows[0].s, 'unknown');
+  await as(A, () => db.query(`select public.map_inbox_disable('${inMap}')`));
+  assert.equal((await svc(`select public.inbox_accept('${nt}', 'a@x.cz', 'x', '', '<m7>') s`)).rows[0].s, 'unknown');
+});
+await t('e-mail do mapy: zamčená mapa adresu nedostane a nic nepřijme', async () => {
+  await as(A, () => db.query(`select public.unshare_map('${inMap}', '${B}')`));
+  const tk = (await as(A, () => db.query(`select public.map_inbox_token('${inMap}') t`))).rows[0].t;
+  await as(A, () => db.query(`update public.maps set data='{"enc":{"v":1,"ct":"x"}}' where id='${inMap}'`));
+  assert.equal((await svc(`select public.inbox_accept('${tk}', 'a@x.cz', 'x', '', '<m8>') s`)).rows[0].s, 'locked');
+  await assert.rejects(as(A, () => db.query(`select public.map_inbox_token('${inMap}', true)`)), /Zamčená mapa/);
+});
+
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

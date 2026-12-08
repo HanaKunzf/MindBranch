@@ -1,6 +1,7 @@
 # Historie verzí
 
 ## v1.14.0 – rozpracováno (páteční vydání)
+- Server: e-mail do mapy – funkce `inbound` (webhook Resend Inbound, ověření podpisu, adresa `<mapa>.<účet>.<token>@in.mindbranch.cz`), migrace `20261209100000_map_inbox` (`map_inbox`, `map_inbox_items`, `map_inbox_token`, `take_inbox_items`, `inbox_counts`, `inbox_accept`). Rozhraní v aplikaci (adresa v mapě, větev Příchozí e-maily) v dalším kroku.
 - **Oprava importu .mmp:** centrální téma mapy se načítá správně (MindManager 2002 ho ukládá jinak než ostatní témata). Dřív se jako kořen vzalo první hlavní téma a ostatní hlavní větve skončily o úroveň níž jako jeho podtémata – např. větev *Knihy* s podvětvemi a vedle nich ostatní větve. Ověřeno na dvou skutečných souborech z MindManageru 4.6.
 
 ## v1.13.2 – 8. 12. 2026
