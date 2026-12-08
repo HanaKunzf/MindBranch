@@ -7,6 +7,7 @@ URL = f'file://{ROOT}/web/index.html'
 FIX = f'{ROOT}/test/fixtures'
 OUT = f'{ROOT}/test/shots'; os.makedirs(OUT, exist_ok=True)
 JSZIP = open(f'{ROOT}/node_modules/jszip/dist/jszip.min.js').read()
+JSPDF = open(f'{ROOT}/node_modules/jspdf/dist/jspdf.umd.min.js').read()
 results = []
 def check(name, cond, info=''):
     results.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + (f'  -> {info}' if info and not cond else ''))
@@ -74,6 +75,7 @@ def page_with(b, logged=True, role='admin', url=URL, viewport=None, mobile=False
     ctx.add_init_script("try{sessionStorage.setItem('mb.tourAsked','1')}catch(e){}")
     if mock: ctx.add_init_script(MOCK.replace('%LOGGED%', 'true' if logged else 'false').replace('%ROLE%', role))
     ctx.route('**/jszip.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=JSZIP))
+    ctx.route('**/jspdf.umd.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=JSPDF, headers={'access-control-allow-origin': '*'}))
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.wait_for_timeout(900)
@@ -289,6 +291,45 @@ with sync_playwright() as p:
     check('.ics: začátek a konec, bez připomínky', 'DTSTART:20270215T090000' in ics and 'DTEND:20270215T100000' in ics and 'VALARM' not in ics and pg.locator('#pRem').count() == 0 and 'SUMMARY:1 · Základy' in ics, ics[:300])
     check('.ics: CRLF a název souboru', '\r\n' in ics and dl.value.suggested_filename == '1-Zaklady.ics')
     pg.click('#pClose')
+    # ---- duplikace tématu ----
+    zid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
+    sub = lambda i: pg.evaluate("i=>{const N=__mm.M.nodes;let c=0;const w=x=>{for(const k of N[x].children){c++;w(k)}};w(i);return c}", i)
+    n0 = pg.evaluate("Object.keys(__mm.M.nodes).length"); k0 = sub(zid)
+    pg.evaluate(f"__mm.sel='{zid}'"); pg.evaluate("toggleProps(false)"); pg.wait_for_timeout(150)
+    rb(pg, 'Duplikovat', 'Domů')
+    if k0:
+        check('duplikace: u tématu s podtématy nabídne volbu', pg.is_visible('#dupMenu') and pg.locator('#dupMenu [data-d]').count() == 2)
+        pg.click('#dupMenu [data-d="1"]'); pg.wait_for_timeout(300)
+    d1 = pg.evaluate("(z=>{const N=__mm.M.nodes,P=N[N[z].parent],i=P.children.indexOf(z);return {next:P.children[i+1],sel:__mm.sel}})('%s')" % zid)
+    dn = pg.evaluate(f"JSON.parse(JSON.stringify(__mm.M.nodes['{d1['next']}']))")
+    check('duplikace s podvětví: kopie hned pod originálem, stejný obsah i podtémata', d1['next'] == d1['sel'] and dn['text'] == '1 · Základy' and dn['id'] != zid and sub(dn['id']) == k0 and pg.evaluate("Object.keys(__mm.M.nodes).length") == n0 + 1 + k0, (dn.get('text'), sub(dn['id']), k0))
+    check('duplikace: kopíruje termín i přílohu', dn.get('due') == '2027-02-15' and dn.get('files', [{}])[0].get('name') == 'Smlouva.docx')
+    pg.keyboard.press('Control+z'); pg.wait_for_timeout(200)
+    check('duplikace jde vrátit (Ctrl+Z)', pg.evaluate("Object.keys(__mm.M.nodes).length") == n0)
+    pg.evaluate(f"__mm.sel='{zid}'"); pg.wait_for_timeout(100); pg.keyboard.press('Control+Shift+D'); pg.wait_for_timeout(300)
+    dn2 = pg.evaluate("JSON.parse(JSON.stringify(__mm.M.nodes[__mm.sel]))")
+    check('Ctrl+Shift+D: jen téma bez podřízených', dn2['id'] != zid and dn2['text'] == '1 · Základy' and dn2['children'] == [] and pg.evaluate("Object.keys(__mm.M.nodes).length") == n0 + 1)
+    pg.keyboard.press('Control+z'); pg.wait_for_timeout(200)
+    # ---- export do Excelu a PDF ----
+    rb(pg, 'Export', 'Domů')
+    check('export: tlačítka Excel a PDF v okně exportu', pg.is_visible('#expSheet') and pg.is_visible('#bXlsx') and pg.is_visible('#bPdf'))
+    with pg.expect_download() as dl:
+        pg.click('#bXlsx')
+    import openpyxl, datetime
+    import shutil; shutil.copy(dl.value.path(), f'{OUT}/export.xlsx'); wb = openpyxl.load_workbook(f'{OUT}/export.xlsx'); ws = wb.active
+    hdr = [c.value for c in ws[1]]; rows = list(ws.iter_rows(min_row=2, values_only=True))
+    zr = next((r for r in rows if r[1] == '1 · Základy'), None)
+    check('Excel: platný .xlsx, hlavička a řádek za každé téma', dl.value.suggested_filename.endswith('.xlsx') and hdr[:3] == ['Úroveň', 'Téma', 'Větev'] and len(rows) == n0 and rows[0][0] == 0, (hdr[:3], len(rows), n0))
+    check('Excel: termín jako datum, čeština, filtr a ukotvená hlavička', zr and isinstance(zr[7], datetime.datetime) and zr[7].date() == datetime.date(2027, 2, 15) and ws.auto_filter.ref and ws.freeze_panes == 'A2', zr)
+    sel_before = pg.evaluate("__mm.sel")
+    with pg.expect_download(timeout=30000) as dl:
+        pg.click('#bPdf')
+    import pypdf
+    shutil.copy(dl.value.path(), f'{OUT}/export.pdf'); pdf = pypdf.PdfReader(f'{OUT}/export.pdf')
+    check('PDF: mapa na první stránce, osnova na dalších', dl.value.suggested_filename.endswith('.pdf') and len(pdf.pages) >= 2 and len(pdf.pages[0].images) >= 1, len(pdf.pages))
+    st = pg.evaluate("[__mm.sel,document.documentElement.getAttribute('data-theme'),localStorage.getItem('mb.theme')]")
+    check('PDF: po exportu zůstane vzhled i výběr jako předtím', st[0] == sel_before and st[1] == st[2], (st, sel_before))
+    pg.click('#expSheet [data-close]')
 
     # ---- AI generování ----
     rb(pg, 'Nová mapa z AI', 'AI'); pg.wait_for_timeout(300)
@@ -395,6 +436,37 @@ with sync_playwright() as p:
     pg.fill('#hQ', 'plan webu'); pg.wait_for_timeout(200)
     check('hledání bez diakritiky', pg.locator('.tile[data-o]').count() == 1 and 'Plán webu' in pg.inner_text('.tile[data-o]'))
     pg.fill('#hQ', ''); pg.wait_for_timeout(200)
+    # ---- duplikace mapy ----
+    curid = pg.evaluate("__mm.M.id"); ntiles = pg.locator('.tile[data-o]').count()
+    srcfiles = pg.evaluate("Object.values(__mm.M.nodes).reduce((a,n)=>a+(n.files||[]).filter(f=>f.path).length,0)")
+    pg.locator(f'.tile[data-o="{curid}"] [data-menu]').click(); pg.click('#tileMenu [data-m=dup]'); pg.wait_for_timeout(1500)
+    sv = calls(pg, 'saveMap')[-1]; ups = [u for u in calls(pg, 'upload') if u['mapId'] == sv['id']]
+    check('duplikace mapy: nová dlaždice „(kopie)“ se stejným počtem témat', pg.locator('.tile[data-o]').count() == ntiles + 1 and sv['title'].endswith('(kopie)') and sv['id'] != curid and sv['n'] == pg.evaluate("Object.keys(__mm.M.nodes).length"), sv)
+    check('duplikace mapy: přílohy zkopírované do nové mapy', len(ups) == srcfiles, (len(ups), srcfiles))
+    cnt += 1
+    # ---- složky ----
+    pg.fill('#fName', 'Práce'); pg.click('#fAdd'); pg.wait_for_timeout(300)
+    pf = calls(pg, 'savePrefs')[-1]
+    check('složky: nová složka se uloží do nastavení a otevře (prázdná s nápovědou)', [f['n'] for f in pf.get('folders', [])] == ['Práce'] and 'Práce' in pg.locator('.fchip.on').inner_text() and pg.locator('.tile[data-o]').count() == 0 and 'Ve složce zatím nic není' in pg.inner_text('#home'))
+    fid = pf['folders'][0]['id']
+    pg.click('.fchip[data-folder=""]'); pg.wait_for_timeout(200)
+    pw = pg.locator('.tile[data-o]', has_text='Plán webu'); pwid = pw.get_attribute('data-o')
+    pw.locator('[data-menu]').click(); pg.click('#tileMenu [data-m=move]'); pg.wait_for_timeout(200)
+    check('složky: ⋯ → Přesunout do složky nabídne složky i Bez složky', pg.is_visible('#folderMenu') and pg.locator('#folderMenu [data-fm]').count() == 2)
+    pg.click(f'#folderMenu [data-fm="{fid}"]'); pg.wait_for_timeout(300)
+    check('složky: přesun uložen, ve Všech mapách štítek složky', calls(pg, 'savePrefs')[-1]['mf'].get(pwid) == fid and 'Práce' in pg.locator(f'.tile[data-o="{pwid}"] .fb').inner_text())
+    pg.screenshot(path=f'{OUT}/p6_slozky.png')
+    pg.click(f'.fchip[data-folder="{fid}"]'); pg.wait_for_timeout(200)
+    check('složky: ve složce jen její mapy', pg.locator('.tile[data-o]').count() == 1 and 'Plán webu' in pg.inner_text('.tile[data-o]'))
+    pg.click('.fchip[data-folder="-"]'); pg.wait_for_timeout(200)
+    check('složky: Bez složky ukáže ostatní', pg.locator('.tile[data-o]').count() == cnt - 1 and pg.locator(f'.tile[data-o="{pwid}"]').count() == 0)
+    pg.click(f'.fchip[data-folder="{fid}"]'); pg.fill('#hQ', 'EHS'); pg.wait_for_timeout(250)
+    check('složky: hledání prohledá všechny složky', pg.locator('.tile[data-o]', has_text='EHS plán 2027').count() == 1)
+    pg.fill('#hQ', ''); pg.wait_for_timeout(200)
+    pg.click('#fRen'); pg.fill('.fren', 'Klienti'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    check('složky: přejmenování', [f['n'] for f in calls(pg, 'savePrefs')[-1]['folders']] == ['Klienti'] and 'Klienti' in pg.locator('.fchip.on').inner_text())
+    pg.click('#fDel'); pg.click('#fDel'); pg.wait_for_timeout(300)
+    check('složky: smazání složky nesmaže mapy', calls(pg, 'savePrefs')[-1]['folders'] == [] and not calls(pg, 'savePrefs')[-1]['mf'] and pg.locator('.tile[data-o]').count() == cnt and not calls(pg, 'deleteMap'))
     t = pg.locator('.tile[data-o]', has_text='Plán webu')
     t.locator('[data-menu]').click(); pg.click('#tileMenu [data-m=edit]'); pg.wait_for_timeout(200)
     check('úprava: dialog s 18 ikonami', pg.locator('#metaSheet').is_visible() and pg.locator('#mtIcons [data-ic]').count() == 18)

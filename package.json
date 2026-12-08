@@ -12,5 +12,8 @@
     "@electric-sql/pglite": "^0.6.1",
     "jszip": "^3.10.1"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "jspdf": "^2.5.1"
+  }
 }

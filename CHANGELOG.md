@@ -2,6 +2,9 @@
 
 ## v1.13.0 – rozpracováno (sprint 1)
 - **Import starých map MindManageru 2002–X5 (.mmp):** názvy témat (české kódování windows-1250), struktura větví, plovoucí hlavní témata, poznámky (i komprimované) a odkazy. Ověřeno na skutečném souboru z MindManageru 4.6 (72 témat). Nečitelný soubor skončí srozumitelnou chybou.
+- **Složky map:** třídění map na úvodní stránce (Všechny mapy / složky / Bez složky), přesun přes ⋯, přejmenování a smazání složky (mapy zůstanou). Uloženo v nastavení účtu, bez změny databáze; jde to i u sdílených map.
+- **Duplikace:** celé mapy (vlastní kopie i s přílohami, i ze sdílené mapy) a tématu – s podřízenou větví, nebo bez ní (Domů → Duplikovat, Ctrl+D / Ctrl+Shift+D).
+- **Export do Excelu a PDF:** .xlsx s tabulkou všech témat (filtr, data jako data) a PDF s mapou a volitelně osnovou. Nové tlačítko Domů → Export i v otevřené mapě.
 - **Klikací odkazy:** `http://`, `https://` i `www.` v názvu nebo textu tématu se rozpoznají samy – ikonka ↗ v mapě a v seznamových pohledech, seznam odkazů v kartě, víc odkazů = nabídka. Holá doména (`firma.cz`) záměrně ne, aby nevznikaly odkazy omylem. Rozkliknout jdou i odkazy z příloh v rozbalené kartě a odkaz přidaný ručně může být i `http`.
 
 ## v1.12.0 – 7. 12. 2026

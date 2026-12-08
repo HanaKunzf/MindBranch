@@ -35,6 +35,7 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 | Nové téma vedle | `Enter` (Domů → Téma) |
 | Přejmenovat | dvojklik, `F2`, mezerník, nebo rovnou začni psát |
 | Smazat | `Delete` (smaže i celou větev) |
+| Duplikovat | Domů → Duplikovat. U tématu s podtématy si vybereš: i s podřízenou větví, nebo jen téma. Zkratky `Ctrl+D` (s větví) a `Ctrl+Shift+D` (jen téma). Kopie se objeví hned pod originálem i se značkami, termíny, textem a přílohami. Hlavní téma duplikovat nejde – na to je duplikace celé mapy. |
 | Přesunout | přetáhni téma na jiné téma |
 | Změnit pořadí | přetáhni téma do prázdného místa nad nebo pod sourozence |
 | Sbalit větev | kolečko u tématu nebo Domů → Sbalit větev |
@@ -131,7 +132,9 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 
 ## 8. Mapy, import a export
 
-- **Úvodní stránka → dlaždice:** klik mapu otevře. Přes **⋯** změníš název, popis a ikonu (18 na výběr), exportuješ nebo smažeš mapu (s potvrzením).
+- **Úvodní stránka → dlaždice:** klik mapu otevře. Přes **⋯** změníš název, popis a ikonu (18 na výběr), přesuneš mapu do složky, zduplikuješ ji, exportuješ nebo smažeš (s potvrzením).
+- **Složky:** nad dlaždicemi je řádek složek – *Všechny mapy*, tvoje složky a *Bez složky*. Novou složku založíš polem **Nová složka** (nebo rovnou v nabídce ⋯ → Přesunout do složky). Mapu do složky dáš přes **⋯ → Přesunout do složky**. U otevřené složky jde **Přejmenovat** a **Smazat složku** – smažeš jen složku, mapy zůstanou v *Bez složky*. Nová mapa založená uvnitř složky se do ní rovnou zařadí. Hledání prohledává vždy všechny složky. Složky jsou jen tvoje (uložené v tvém účtu) – můžeš do nich řadit i mapy, které ti někdo sdílí, a on to nevidí. Jedna mapa je vždy nejvýš v jedné složce.
+- **⋯ → Duplikovat mapu:** vytvoří tvou vlastní kopii „… (kopie)“ i se všemi přílohami (zkopírují se, takže smazání jedné mapy druhé nevadí). Jde to i u mapy, kterou ti někdo sdílí. Zamčenou mapu duplikovat nejde – nejdřív zruš zámek.
 - **Úvodní stránka → Nová mapa / Z AI / Z nahrávky:** prázdná mapa, mapa vygenerovaná AI nebo mapa z audia či videa.
 - **Úvodní stránka → Import → Vložit text:** vlož osnovu z Notionu, Wordu, e-mailu nebo chatu s AI a klikni na **Vytvořit mapu z textu**. Lze vložit i JSON z exportu. Pravidla:
   - řádek začínající `#` = název mapy (nepovinný, použije se první),
@@ -164,7 +167,10 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 
   Z vloženého textu se převezme jen struktura a názvy témat. Značky, štítky, termíny a poznámky přenese jen JSON z exportu.
 - **Úvodní stránka → Import → soubor:** MindManager (`.mmap`, i starý `.mmp` z verzí 2002–X5), XMind (`.xmind`), FreeMind (`.mm`), OPML, Markdown (odrážky), JSON. Z MindManageru se převezmou témata, poznámky, priority, průběh, termíny, zodpovědní, odkazy, plovoucí témata a ikony, které odpovídají ikonám MindBranch (telefon, hodiny, obálka, vykřičník, otazník). Ze starého `.mmp` se převezmou názvy témat, struktura větví, plovoucí hlavní témata, poznámky a odkazy (odkazy `https` jako odkaz v kartě, starší `http` do textu tématu); značky, priority a formátování ne. Vložené přílohy, obrázky a vztahové čáry se nepřevádějí.
-- **⋯ u dlaždice → Exportovat:** osnova v Markdownu (vložíš do Wordu, Notionu, e-mailu) nebo JSON.
+- **⋯ u dlaždice → Exportovat** (nebo v otevřené mapě Domů → Export):
+  - **Excel (.xlsx):** všechna témata jako tabulka – úroveň (téma odsazené podle úrovně), větev, nadřízené téma, priorita, průběh, od, termín, čas, zodpovědný, ikony, štítky, doplňující text a odkazy. Hlavička je ukotvená a se zapnutým filtrem, termíny jsou skutečná data.
+  - **PDF:** mapa tak, jak ji vidíš (sbalené větve zůstanou sbalené; vždy ve světlém vzhledu), na stránku A4 nebo u velké mapy A3, a volitelně celá osnova na dalších stránkách (s texty, značkami a odkazy). Text v PDF je jako obrázek – nejde v něm vyhledávat ani kopírovat; na to slouží Excel nebo osnova.
+  - **Osnova v Markdownu** (vložíš do Wordu, Notionu, e-mailu) nebo **JSON**.
 
 ## 8b. Sdílení a spolupráce
 
