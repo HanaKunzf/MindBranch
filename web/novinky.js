@@ -1,6 +1,16 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.13.1",
+  "date": "8. 12. 2026",
+  "items": [
+   {
+    "t": "Oprava importu na telefonu",
+    "h": "<b>Oprava importu na telefonu:</b> tlačítko <i>Vybrat soubor</i> v okně Import na mobilu neotevřelo výběr souboru nebo soubory map (.mmap, .mmp, .mm, .xmind) zašedilo. Na telefonu se teď výběr nefiltruje podle přípon, nepodporovaný soubor skončí srozumitelnou hláškou."
+   }
+  ]
+ },
+ {
   "v": "1.13.0",
   "date": "8. 12. 2026",
   "items": [
