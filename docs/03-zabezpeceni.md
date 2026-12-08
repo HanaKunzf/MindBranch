@@ -228,10 +228,17 @@ Jsou dvě funkce. **`api`** – operace `save-ai-key`, `ai-complete`, `transcrib
 **`inbound`** (bez JWT – volá ji jen Resend, e-mail do mapy):
 
 - přijme jen požadavek s platným podpisem webhooku (Svix, tajemství `RESEND_WEBHOOK_SECRET`, okno 5 min) – podvržený nebo opakovaný starý požadavek odmítne,
-- kartu založí jen e-mail z adresy vlastníka nebo aktivního editora mapy; adresa mapy obsahuje tajný náhodný token (96 bitů), jde vyměnit i vypnout,
+- kartu založí jen e-mail z adresy vlastníka nebo aktivního editora mapy (hlavní e-mail účtu, nebo další e-mail ověřený odkazem); adresa mapy obsahuje tajný náhodný token (96 bitů), jde vyměnit i vypnout,
 - do zamčené mapy nic nepřijme; obsah e-mailu jen jako text (HTML se převede), max. 20 000 znaků, max. 200 čekajících e-mailů na mapu, nepřevzaté se mažou po 30 dnech,
 - tabulky adres a čekajících e-mailů nejsou z prohlížeče čitelné, přístup jen přes funkce s kontrolou role (`map_inbox_token`, `take_inbox_items`, `inbox_counts`); příjem (`inbox_accept`) smí volat jen service role,
 - do logu jde jen výsledek zpracování. Obsah přijatých e-mailů drží Resend 30 dní (zpracovatel).
+
+**Další e-maily účtu** (`public/add-email`, `public/verify-email`):
+
+- přidat adresu může jen přihlášený aktivní uživatel (JWT ověřuje funkce, s 2FA jen po dokončení druhého kroku); max. 5 adres, ne hlavní e-mail ani adresa, kterou používá jiný účet,
+- ověřovací odkaz s náhodným tokenem (256 bitů), v databázi jen SHA-256 otisk, platnost 24 h, jednorázový; nový odkaz nejdřív po minutě,
+- ověřenou adresu může mít jen jeden účet (unikátní index); slouží jen jako povolený odesílatel pro E-mail do mapy, přihlásit se s ní nejde,
+- tabulka `account_emails` není z prohlížeče přístupná; seznam a odebrání jen vlastních adres přes `my_account_emails` a `remove_account_email`, ověření (`verify_account_email`) smí jen serverová funkce.
 
 Limity: 30 AI požadavků / 10 minut / uživatel (počítá se z tabulky `ai_usage`), dotaz max. 30 000 znaků, výstup max. 8 000 tokenů, přepis max. 25 MB (OpenAI) / 18 MB (Gemini).
 

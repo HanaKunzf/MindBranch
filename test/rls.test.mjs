@@ -309,5 +309,39 @@ await t('e-mail do mapy: zamčená mapa adresu nedostane a nic nepřijme', async
   await assert.rejects(as(A, () => db.query(`select public.map_inbox_token('${inMap}', true)`)), /Zamčená mapa/);
 });
 
+// ---------- další e-maily účtu ----------
+await db.exec(readFileSync(new URL('../supabase/migrations/20261209110000_account_emails.sql', import.meta.url), 'utf8'));
+await t('další e-maily: tabulka je pro prohlížeč zavřená, seznam a odebrání jen vlastní', async () => {
+  await denied(as(A, () => db.query('select * from public.account_emails')));
+  await denied(as(A, () => db.query(`insert into public.account_emails (user_id, email) values ('${A}', 'x@y.cz')`)));
+  await denied(as(A, () => db.query(`select public.verify_account_email('x')`)));
+  await db.query(`insert into public.account_emails (user_id, email, token_hash, token_expires, sent_at) values ('${A}', 'prace@firma.cz', 'h1', now() + interval '1 day', now()), ('${B}', 'b2@firma.cz', 'h2', now() - interval '1 hour', now())`);
+  const mine = (await as(A, () => db.query('select * from public.my_account_emails()'))).rows;
+  assert.equal(mine.length, 1); assert.equal(mine[0].email, 'prace@firma.cz'); assert.ok(!('token_hash' in mine[0]), 'token se nevrací');
+  const bid = (await db.query(`select id from public.account_emails where user_id = '${B}'`)).rows[0].id;
+  await as(A, () => db.query(`select public.remove_account_email('${bid}')`));
+  assert.equal((await db.query(`select count(*)::int n from public.account_emails where user_id = '${B}'`)).rows[0].n, 1, 'cizí adresu neodebere');
+});
+await t('další e-maily: ověření tokenem, vypršení, adresa jiného účtu', async () => {
+  assert.equal((await svc(`select public.verify_account_email('nic') s`)).rows[0].s, 'invalid');
+  assert.equal((await svc(`select public.verify_account_email('h2') s`)).rows[0].s, 'expired');
+  assert.equal((await svc(`select public.verify_account_email('h1') s`)).rows[0].s, 'ok');
+  assert.equal((await svc(`select public.verify_account_email('h1') s`)).rows[0].s, 'invalid', 'token jde použít jen jednou');
+  await db.query(`insert into public.account_emails (user_id, email, token_hash, token_expires) values ('${B}', 'prace@firma.cz', 'h3', now() + interval '1 day'), ('${B}', 'a@x.cz', 'h4', now() + interval '1 day')`);
+  assert.equal((await svc(`select public.verify_account_email('h3') s`)).rows[0].s, 'taken', 'ověřenou adresu jiného účtu nepřevezme');
+  assert.equal((await svc(`select public.verify_account_email('h4') s`)).rows[0].s, 'taken', 'hlavní e-mail jiného účtu nepřevezme');
+});
+await t('další e-maily: ověřená adresa smí posílat do mapy, neověřená ne', async () => {
+  const m = (await as(A, () => db.query(`insert into public.maps (title, data) values ('Práce', '{"root":"r","nodes":{}}') returning id`))).rows[0].id;
+  const tk = (await as(A, () => db.query(`select public.map_inbox_token('${m}') t`))).rows[0].t;
+  assert.equal((await svc(`select public.inbox_accept('${tk}', 'Prace@Firma.cz', 'Z práce', '', '<e1>') s`)).rows[0].s, 'ok');
+  await db.query(`insert into public.account_emails (user_id, email, token_hash, token_expires) values ('${A}', 'neover@firma.cz', 'h5', now() + interval '1 day')`);
+  assert.equal((await svc(`select public.inbox_accept('${tk}', 'neover@firma.cz', 'x', '', '<e2>') s`)).rows[0].s, 'sender');
+  await db.query(`update public.account_emails set verified_at = now() where user_id = '${B}' and email = 'b2@firma.cz'`);
+  assert.equal((await svc(`select public.inbox_accept('${tk}', 'b2@firma.cz', 'x', '', '<e3>') s`)).rows[0].s, 'sender', 'B není editor');
+  await db.query(`insert into public.map_shares (map_id, user_id, role) values ('${m}', '${B}', 'editor')`);
+  assert.equal((await svc(`select public.inbox_accept('${tk}', 'b2@firma.cz', 'Od editora', '', '<e4>') s`)).rows[0].s, 'ok');
+});
+
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

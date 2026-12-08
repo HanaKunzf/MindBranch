@@ -203,6 +203,7 @@ body.at-home .brand{display:block}
 #tagf[hidden]{display:none}#tagf svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2}#tagf span{color:var(--muted)}#tagf .ib{height:30px;min-width:30px;font-size:18px}
 #tagMenu button{display:flex;align-items:center;gap:8px}#tagMenu button[aria-checked=true]{background:var(--hov)}#tagMenu small{color:var(--muted);margin-left:auto}
 .tag .tl{border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer}
+.aelist{list-style:none;margin:0 0 8px;padding:0}.aelist li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line,#e3e6ea)}.aelist li b{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}.aelist .ok{color:var(--ok,#1c7c43);font-size:13px}.aelist .wait{color:var(--mut,#778);font-size:13px}
 .tbadge{align-self:flex-start;font-size:12px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:2px 8px;border-radius:999px}
 #pres{display:flex;gap:2px;margin-right:4px}#pres[hidden]{display:none}#pres .av{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;border:2px solid var(--card);margin-left:-6px}
 #bShare.on{color:var(--accent)}body.at-home #bShare,body.at-home #pres{display:none!important}
@@ -470,6 +471,11 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <p class="hint">Potvrzovací odkaz přijde na současnou i novou adresu. E-mail se změní, až potvrdíš oba odkazy.</p>
   <form class="form" id="acEmForm"><label class="f">Nový e-mail<input id="acEm" type="email" autocomplete="email" required></label><div class="row"><button class="btn pri" type="submit">Poslat potvrzení</button></div></form>
   <p class="st" id="acEmSt" role="status"></p>
+  <h3>Další e-maily</h3>
+  <p class="hint">Ověřené adresy můžou posílat e-maily do tvých map (E-mail do mapy). K přihlášení slouží dál jen hlavní e-mail. Nejvýš 5 adres.</p>
+  <ul class="aelist" id="acAlt"></ul>
+  <form class="form" id="acAltForm"><label class="f">Přidat e-mail<input id="acAltEm" type="email" autocomplete="off" required placeholder="treba@prace.cz"></label><div class="row"><button class="btn pri" type="submit">Poslat ověření</button></div></form>
+  <p class="st" id="acAltSt" role="status"></p>
   <h3>Vzhled</h3>
   <div class="seg" role="radiogroup" aria-label="Vzhled aplikace"><label><input type="radio" name="acTheme" value="system"> Podle systému</label><label><input type="radio" name="acTheme" value="light"> Světlý</label><label><input type="radio" name="acTheme" value="dark"> Tmavý</label></div>
   <h3>Dvoufázové ověření</h3>
@@ -547,7 +553,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
       <div class="row"><input id="ibAddr" readonly style="flex:1;min-width:220px" aria-label="E-mailová adresa mapy"><button class="btn pri" type="button" id="ibCopy">Kopírovat</button></div>
       <div class="row" style="margin-top:6px"><button class="btn" type="button" id="ibNew">Vyměnit adresu</button><button class="btn danger" type="button" id="ibDel">Vypnout adresu</button></div>
     </div>
-    <p class="hint">Kartu založí jen e-mail z adresy tvého účtu (nebo editora, se kterým mapu sdílíš) – cizí pošta se zahodí. Adresu si můžeš uložit do kontaktů nebo do pravidla pro přeposílání v Gmailu či Outlooku. Kdyby se dostala k někomu dalšímu, vyměň ji.</p>
+    <p class="hint">Kartu založí jen e-mail z adresy tvého účtu – hlavní, nebo ověřené v Můj účet → Další e-maily (případně editora, se kterým mapu sdílíš) – cizí pošta se zahodí. Adresu si můžeš uložit do kontaktů nebo do pravidla pro přeposílání v Gmailu či Outlooku. Kdyby se dostala k někomu dalšímu, vyměň ji.</p>
   </div>
   <p class="hint" id="ibNotOwner" hidden>Adresu mapy nastavuje její vlastník. Jako editor na ni můžeš posílat e-maily ze své adresy účtu.</p>
   <p class="hint" id="ibLocked" hidden>Zamčená mapa e-maily přijímat nemůže – obsah je zašifrovaný tvým heslem.</p>
@@ -691,7 +697,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <details><summary>E-mail do mapy</summary><div><ul>
     <li><b>Domů → E-mail do mapy</b> (nebo ⋯ u dlaždice) → <b>Zapnout adresu mapy</b>. Každá mapa má vlastní adresu (s názvem mapy a účtu a tajnou částí na konci) – zkopíruj ji třeba do kontaktů nebo do pravidla pro přeposílání.</li>
     <li>Přeposlaný e-mail se objeví ve větvi <b>Příchozí e-maily</b> (založí se sama): předmět jako název karty, text e-mailu jako doplňující text. Přidá se při otevření mapy, u otevřené mapy do dvou minut. Na úvodní stránce dlaždice ukazuje počet nových e-mailů.</li>
-    <li>Kartu založí jen e-mail z adresy tvého účtu (nebo editora sdílené mapy), cizí pošta se zahodí. Adresu můžeš vyměnit nebo vypnout. Zamčená mapa e-maily nepřijímá. Přílohy se zatím nepřenášejí.</li></ul></div></details>
+    <li>Kartu založí jen e-mail z adresy tvého účtu (hlavní, nebo ověřené v Můj účet → Další e-maily) nebo editora sdílené mapy, cizí pošta se zahodí. Adresu můžeš vyměnit nebo vypnout. Zamčená mapa e-maily nepřijímá. Přílohy se zatím nepřenášejí.</li></ul></div></details>
   <details><summary>Zamčené mapy (heslo)</summary><div><ul>
     <li><b>Domů → Zámek</b> (nebo ⋯ u dlaždice → Zámek heslem): mapa i nahrané soubory se zašifrují přímo v prohlížeči tvým heslem. Bez hesla ji nepřečte nikdo – ani správkyně, ani AI.</li>
     <li><b>Zapomeneš-li heslo, mapa je nenávratně ztracená.</b> Obnovit ji nejde. Heslo si ulož třeba do správce hesel.</li>
@@ -1643,6 +1649,10 @@ function makeSupabaseBE(cfg){
     async patchMap(id,up,del,meta){return E(await sb.rpc('apply_map_patch',{p_map:id,p_upserts:up,p_deletes:del,p_meta:meta}))},
     async publicMap(t){await loadLib();const c=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});return E(await c.rpc('public_map',{p_token:t}))},
     async inboxGet(id){return E(await sb.rpc('map_inbox_get',{p_map:id}))||null},
+    async myEmails(){return E(await sb.rpc('my_account_emails'))||[]},
+    addEmail:(email)=>fn('public/add-email',{email}),
+    async removeEmail(id){E(await sb.rpc('remove_account_email',{p_id:id}))},
+    async verifyEmail(token){let r;try{r=await fetch(fnUrl('public/verify-email'),{method:'POST',headers:{apikey:cfg.supabaseAnonKey,'content-type':'application/json'},body:JSON.stringify({token})})}catch(_){throw{code:0,message:'Server není dostupný.'}}const j=await r.json().catch(()=>null);if(!r.ok)throw{code:r.status,message:j?.error||'Chyba serveru.'};return j?.status||'invalid'},
     async inboxToken(id,rotate){return E(await sb.rpc('map_inbox_token',{p_map:id,p_rotate:!!rotate}))},
     async inboxDisable(id){E(await sb.rpc('map_inbox_disable',{p_map:id}))},
     async takeInbox(id){return E(await sb.rpc('take_inbox_items',{p_map:id}))||[]},
@@ -1771,6 +1781,9 @@ function showAuth(mode){$('#auth').hidden=false;$('#fLogin').hidden=mode!=='logi
   $('#aSub').textContent=mode==='mfa'?'Dvoufázové ověření: zadej šestimístný kód z ověřovací aplikace v telefonu.':mode==='setpw'?'Nastav si heslo ke svému účtu.':mode==='config'?'Aplikace není nastavená: chybí config.js s adresou Supabase.':'Přihlas se ke svým mapám.';if(mode==='config')$('#fLogin').hidden=true}
 const OAUTHERR=(()=>{const q=new URLSearchParams((location.search+'&'+location.hash.slice(1)).replace(/^\?/,''));const d=q.get('error_description')||q.get('error');if(!d)return'';history.replaceState(null,'',location.pathname);
   return /saving new user|signups? not allowed|not allowed for this instance|invite/i.test(d)?'Tento účet nemá pozvánku. Požádej správce, ať pozve přesně tenhle e-mail (stejný jako u Google účtu).':/access_denied|cancel/i.test(d)?'Přihlášení přes Google bylo zrušeno.':'Přihlášení přes Google se nepovedlo: '+d})();
+const ALTVERIFY=(()=>{try{const t=new URLSearchParams(location.search).get('overit-email');return t&&/^[A-Za-z0-9_-]{30,60}$/.test(t)?t:''}catch(_){return''}})();
+async function altVerifyMsg(){if(!ALTVERIFY)return'';history.replaceState(null,'',location.pathname);let s='invalid';try{s=await BE.verifyEmail(ALTVERIFY)}catch(_){s='error'}
+  return({ok:'E-mail je ověřený. Teď z něj můžeš posílat e-maily do map.',expired:'Ověřovací odkaz vypršel. Pošli si nový v Můj účet → Další e-maily.',taken:'Tuhle adresu mezitím ověřil jiný účet.',error:'Ověření se nepodařilo, zkus odkaz otevřít znovu.'}[s]||'Ověřovací odkaz je neplatný nebo už byl použitý.')}
 const EMAILMSG=(()=>{const h=location.hash;if(/type=email_change/.test(h))return'E-mail byl změněn.';if(/message=/.test(h))return'Potvrzení přijato. Dokonči změnu e-mailu odkazem z druhé adresy.';return''})();
 const URLFLAG=(()=>{const h=location.hash+location.search;return /type=(invite|recovery)/.test(h)?'setpw':/type=magiclink|type=signup/.test(h)?'magic':''})();
 let MFAF=null;
@@ -1920,7 +1933,17 @@ document.addEventListener('click',e=>{if(!e.target.closest('#acctMenu'))$('#acct
 $('#amOut').onclick=async()=>{if(saveT){clearTimeout(saveT);await flush()}await BE.signOut();ME=null;M=newMap();try{localStorage.removeItem('mm.last')}catch(_){}location.reload()};
 $('#amSet').onclick=()=>{$('#acctMenu').hidden=true;openSettings()};
 $('#amAcc').onclick=()=>{$('#acctMenu').hidden=true;$('#acEmail').textContent=ME.email||'';const m=(BE.signInMethods?BE.signInMethods():[]);$('#acProv').textContent=m.includes('google')?' · přihlášení i přes Google':'';
-  for(const id of ['#acPw1','#acPw2','#acEm'])$(id).value='';st('#acPwSt','');st('#acEmSt','');$('#accSheet').hidden=false;applyTheme(curTheme());render2fa()};
+  for(const id of ['#acPw1','#acPw2','#acEm','#acAltEm'])$(id).value='';st('#acPwSt','');st('#acEmSt','');st('#acAltSt','');$('#accSheet').hidden=false;applyTheme(curTheme());render2fa();renderAltEmails()};
+async function renderAltEmails(){const ul=$('#acAlt');ul.textContent='';let l=[];try{l=BE.myEmails?await BE.myEmails():[]}catch(e){st('#acAltSt','Seznam se nepodařilo načíst: '+(e?.message||''),'err');return}
+  if(!l.length){const li=document.createElement('li');li.className='hint';li.textContent='Zatím žádné další e-maily.';ul.append(li)}
+  for(const x of l){const li=document.createElement('li');const b=document.createElement('b');b.textContent=x.email;const s=document.createElement('span');s.className=x.verified_at?'ok':'wait';s.textContent=x.verified_at?'✓ ověřeno':'čeká na potvrzení';
+    const d=document.createElement('button');d.type='button';d.className='btn';d.style.padding='4px 10px';d.textContent='Odebrat';d.setAttribute('aria-label','Odebrat '+x.email);
+    d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Opravdu odebrat?';d.classList.add('danger');return}try{await BE.removeEmail(x.id);st('#acAltSt','Adresa odebrána.','ok');renderAltEmails()}catch(e){st('#acAltSt',e?.message||'Odebrání selhalo.','err')}};
+    li.append(b,s,d);ul.append(li)}
+  $('#acAltForm').querySelector('button').disabled=l.length>=5}
+$('#acAltForm').onsubmit=async e=>{e.preventDefault();const v=$('#acAltEm').value.trim().toLowerCase();if(!v)return;
+  if(v===(ME.email||'').toLowerCase()){st('#acAltSt','Tohle je hlavní e-mail tvého účtu.','err');return}
+  st('#acAltSt','Odesílám…');try{const r=await BE.addEmail(v);$('#acAltEm').value='';st('#acAltSt',r?.already?'Adresa už je ověřená.':'Ověřovací odkaz odešel na '+v+'. Platí 24 hodin.','ok');renderAltEmails()}catch(err){st('#acAltSt',err?.message||'Odeslání selhalo.','err')}};
 let ENR=null;
 async function render2fa(){st('#ac2St','');$('#ac2Enroll').hidden=true;ENR=null;if(!BE.mfaState){$('#ac2Start').hidden=true;$('#ac2State').textContent='Dvoufázové ověření tu není k dispozici.';return}
   let ms=null;try{ms=await BE.mfaState()}catch(_){}const on=!!(ms&&ms.totp.length);$('#ac2State').innerHTML=on?'<b>✓ Zapnuto.</b> Při přihlášení zadáváš kód z aplikace.':'<b>Vypnuto.</b>';$('#ac2Start').hidden=on;$('#ac2Off').hidden=!on}
@@ -2244,7 +2267,8 @@ async function startView(){document.body.classList.add('view');$('#auth').hidden
 (async()=>{if(!BE){showAuth('config');return}
   if(VIEWTOKEN){await startView();return}
   try{const u=await BE.init((ev)=>{if(ev==='PASSWORD_RECOVERY')showAuth('setpw');if(ev==='SIGNED_OUT'&&ME){ME=null;showAuth('login')}});
-    if(u&&URLFLAG==='setpw'){showAuth('setpw');return}if(u)await startApp();else{showAuth('login');if(OAUTHERR)aMsg(OAUTHERR,true);BE.providers().then(p=>{$('#aOAuth').hidden=!p.google})}}
+    const avm=await altVerifyMsg();
+    if(u&&URLFLAG==='setpw'){showAuth('setpw');return}if(u){await startApp();if(avm)say(avm)}else{showAuth('login');if(OAUTHERR)aMsg(OAUTHERR,true);else if(avm)aMsg(avm);BE.providers().then(p=>{$('#aOAuth').hidden=!p.google})}}
   catch(e){showAuth('login');aMsg(e?.message||'Aplikaci se nepodařilo spustit.',true)}})();
 syncUI();
 window.__mm={get M(){return M},get T(){return T},get sel(){return sel},set sel(v){sel=v;syncUI()},get AIS(){return AIS},ask:(...a)=>ask(...a),aiOps:(...a)=>aiOps(...a),pullInbox:(...a)=>pullInbox(...a)};

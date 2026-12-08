@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { handleSaveKey, handleAiComplete, handleTranscribe, handleAdmin, handleHelpChat, type Deps, type KeyRow } from '../supabase/functions/_shared/handlers.ts';
 import { checkBaseUrl } from '../supabase/functions/_shared/providers.ts';
+import { handleAddEmail, handleVerifyEmail, sha256, MAX_EMAILS, type EmailDeps } from '../supabase/functions/_shared/emails.ts';
 import { handleInbound, verifySvix, findToken, emailOf, htmlToText, cleanSubject, bodyOf, inboxAddress } from '../supabase/functions/_shared/inbound.ts';
 
 let pass = 0, fail = 0;
@@ -394,6 +395,65 @@ await t('inbound: adresa mapy nese název mapy a účtu, doručení rozhoduje je
   assert.equal(findToken([`a.b.c.${TOKEN}@in.mindbranch.cz`], 'in.mindbranch.cz'), null, 'víc než dvě části odmítne');
   assert.equal(inboxAddress('', '', TOKEN, 'in.mindbranch.cz'), `${TOKEN}@in.mindbranch.cz`);
   assert.equal(inboxAddress('Velmi dlouhý název mapy, který se musí zkrátit', 'uzivatel-s-dlouhym-jmenem', TOKEN, 'in.mindbranch.cz').split('@')[0].length <= 64, true);
+});
+
+// --- Další e-maily účtu ---
+function emDeps() {
+  const rows: any[] = []; const sent: any[] = []; let mailOk = true;
+  const d: EmailDeps & any = {
+    rows, sent, setMail: (v: boolean) => { mailOk = v; },
+    env: { RESEND_API_KEY: 're_test', APP_URL: 'https://mindbranch.cz', APP_ORIGIN: 'https://mindbranch.cz' },
+    fetch: async (url: string, init: any) => { sent.push({ url, body: JSON.parse(init.body) }); return new Response('{}', { status: mailOk ? 200 : 500 }); },
+    userFromJwt: async (jwt: string) => jwt === 'jwtA' ? { id: A, email: 'Hana@Example.cz' } : null,
+    countEmails: async (uid: string) => rows.filter((r) => r.user_id === uid).length,
+    emailTaken: async (email: string) => email === 'cizi@example.cz',
+    own: async (uid: string, email: string) => { const r = rows.find((x) => x.user_id === uid && x.email === email); return r ? { verified: !!r.verified_at, sent_at: r.sent_at } : null; },
+    savePending: async (row: any) => { const i = rows.findIndex((x) => x.user_id === row.user_id && x.email === row.email); const r = { ...row, sent_at: new Date().toISOString(), verified_at: null }; if (i >= 0) rows[i] = r; else rows.push(r); },
+    verifyByHash: async (hash: string) => { const r = rows.find((x) => x.token_hash === hash); if (!r) return 'invalid'; if (Date.parse(r.token_expires) < Date.now()) return 'expired'; r.verified_at = new Date().toISOString(); r.token_hash = null; return 'ok'; },
+  };
+  return d;
+}
+const emReq = (body: any, jwt?: string) => new Request('https://x/public/add-email', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://mindbranch.cz', ...(jwt ? { authorization: 'Bearer ' + jwt } : {}) }, body: JSON.stringify(body) });
+const vReq = (token: string) => new Request('https://x/public/verify-email', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) });
+await t('další e-maily: bez přihlášení 401, neplatný e-mail a hlavní e-mail 400, cizí 409', async () => {
+  const d = emDeps();
+  assert.equal((await handleAddEmail(emReq({ email: 'a@b.cz' }), d)).status, 401);
+  assert.equal((await handleAddEmail(emReq({ email: 'nic' }, 'jwtA'), d)).status, 400);
+  assert.equal((await handleAddEmail(emReq({ email: 'hana@example.cz' }, 'jwtA'), d)).status, 400);
+  assert.equal((await handleAddEmail(emReq({ email: 'cizi@example.cz' }, 'jwtA'), d)).status, 409);
+  assert.equal(d.sent.length, 0);
+});
+await t('další e-maily: přidání pošle odkaz, v DB je jen otisk tokenu, ověření projde jednou', async () => {
+  const d = emDeps();
+  const r = await handleAddEmail(emReq({ email: ' Prace@Firma.cz ' }, 'jwtA'), d);
+  assert.equal(r.status, 200);
+  assert.equal(d.rows[0].email, 'prace@firma.cz');
+  assert.equal(d.sent[0].body.to[0], 'prace@firma.cz');
+  const tok = decodeURIComponent(d.sent[0].body.html.match(/overit-email=([^"&]+)/)[1]);
+  assert.ok(!JSON.stringify(d.rows).includes(tok), 'token v DB v čisté podobě není');
+  assert.equal(d.rows[0].token_hash, await sha256(tok));
+  assert.equal((await (await handleVerifyEmail(vReq(tok), d)).json()).status, 'ok');
+  assert.equal((await (await handleVerifyEmail(vReq(tok), d)).json()).status, 'invalid', 'podruhé už neplatí');
+  assert.equal((await (await handleVerifyEmail(vReq('kratky'), d)).json()).status, 'invalid');
+  const again = await handleAddEmail(emReq({ email: 'prace@firma.cz' }, 'jwtA'), d);
+  assert.equal((await again.json()).already, true, 'ověřená adresa se znovu neposílá');
+  assert.equal(d.sent.length, 1);
+});
+await t('další e-maily: znovuposlání nejdřív po minutě, limit 5, vypršelý odkaz, chyba odeslání', async () => {
+  const d = emDeps();
+  assert.equal((await handleAddEmail(emReq({ email: 'x@y.cz' }, 'jwtA'), d)).status, 200);
+  assert.equal((await handleAddEmail(emReq({ email: 'x@y.cz' }, 'jwtA'), d)).status, 429);
+  d.rows[0].sent_at = new Date(Date.now() - 120e3).toISOString();
+  assert.equal((await handleAddEmail(emReq({ email: 'x@y.cz' }, 'jwtA'), d)).status, 200, 'po minutě nový odkaz');
+  assert.equal(d.rows.length, 1);
+  for (let i = 1; i < MAX_EMAILS; i++) assert.equal((await handleAddEmail(emReq({ email: `a${i}@y.cz` }, 'jwtA'), d)).status, 200);
+  assert.equal((await handleAddEmail(emReq({ email: 'sesta@y.cz' }, 'jwtA'), d)).status, 400);
+  const tok = decodeURIComponent(d.sent[d.sent.length - 1].body.html.match(/overit-email=([^"&]+)/)[1]);
+  d.rows[d.rows.length - 1].token_expires = new Date(Date.now() - 1000).toISOString();
+  assert.equal((await (await handleVerifyEmail(vReq(tok), d)).json()).status, 'expired');
+  const d2 = emDeps(); d2.setMail(false);
+  assert.equal((await handleAddEmail(emReq({ email: 'q@y.cz' }, 'jwtA'), d2)).status, 502);
+  assert.equal((await handleAddEmail(new Request('https://x', { method: 'GET' }), d2)).status, 405);
 });
 console.log(`\nFunkce: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

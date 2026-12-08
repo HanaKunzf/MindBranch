@@ -10,6 +10,7 @@ supabase/functions/
 ├── public/index.ts        cesty /public/<route> → requests.ts, závislosti reqdeps.ts verify_jwt = false
 ├── _shared/handlers.ts    save-ai-key, ai-complete, transcribe, admin-users (+ auth, limity, CORS, wrap)
 ├── _shared/requests.ts    request-invite, decide-invite, admin-requests, e-mailové šablony, sendMail
+├── _shared/emails.ts      add-email, verify-email (další ověřené e-maily účtu)
 ├── _shared/providers.ts   volání AI poskytovatelů, SSRF kontrola, čištění chyb
 ├── _shared/crypto.ts      AES-256-GCM pro API klíče
 ├── _shared/cors.ts        CORS hlavičky (sdílené)
@@ -87,6 +88,12 @@ Vstup `{token, action: 'peek' | 'approve' | 'reject'}`. Token `^[A-Za-z0-9_-]{40
 
 ### `POST /public/admin-requests` (JWT správce)
 `{action: 'requests'}` → `{requests:[…]}`; `{action: 'decide-request', id, decision: 'approve' | 'reject'}`. Frontend volá přes `BE.admin()`.
+
+### `POST /public/add-email` (JWT uživatele)
+`{email}` → `{ok:true}` (nebo `{ok:true, already:true}`, když je adresa už ověřená). Chyby: 401 bez přihlášení, 400 neplatný / hlavní e-mail / limit 5, 409 adresu používá jiný účet, 429 znovu do minuty, 502 Resend selhal. Uloží řádek do `account_emails` s otiskem tokenu a pošle odkaz `APP_URL/?overit-email=<token>`. Kód v `_shared/emails.ts`, napojení `emailDeps` v `_shared/reqdeps.ts`.
+
+### `POST /public/verify-email` (bez přihlášení)
+`{token}` → `{status: 'ok' | 'expired' | 'invalid' | 'taken'}`. Volá RPC `verify_account_email` (jen `service_role`). Frontend zpracuje parametr `?overit-email=` hned po startu, i když uživatel není přihlášený.
 
 ## 5.3b Funkce `inbound` – e-mail do mapy (bez JWT brány)
 
