@@ -45,6 +45,16 @@ end $$;
 revoke all on function public.map_inbox_token(uuid, boolean) from public, anon;
 grant execute on function public.map_inbox_token(uuid, boolean) to authenticated;
 
+-- Zjištění adresy bez jejího vytvoření (null = adresa vypnutá). Jen vlastník.
+create or replace function public.map_inbox_get(p_map uuid)
+returns text language plpgsql stable security definer set search_path = '' as $$
+begin
+  if public.map_role(p_map) is distinct from 'owner' then return null; end if;
+  return (select token from public.map_inbox where map_id = p_map);
+end $$;
+revoke all on function public.map_inbox_get(uuid) from public, anon;
+grant execute on function public.map_inbox_get(uuid) to authenticated;
+
 -- Vypnutí adresy (jen vlastník).
 create or replace function public.map_inbox_disable(p_map uuid)
 returns void language plpgsql security definer set search_path = '' as $$

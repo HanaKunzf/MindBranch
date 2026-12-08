@@ -172,6 +172,17 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
   - **PDF:** mapa tak, jak ji vidíš (sbalené větve zůstanou sbalené; vždy ve světlém vzhledu), na stránku A4 nebo u velké mapy A3, a volitelně celá osnova na dalších stránkách (s texty, značkami a odkazy). Text v PDF je jako obrázek – nejde v něm vyhledávat ani kopírovat; na to slouží Excel nebo osnova.
   - **Osnova v Markdownu** (vložíš do Wordu, Notionu, e-mailu) nebo **JSON**.
 
+## 8a. E-mail do mapy
+
+Každá mapa může mít vlastní e-mailovou adresu, podobně jako kanál v Teams. Co na ni přepošleš, objeví se v mapě jako nová karta.
+
+- **Domů → E-mail do mapy** (nebo **⋯ u dlaždice → E-mail do mapy…**) → **Zapnout adresu mapy**. Adresa vypadá třeba `doma.hana.7k3x…@in.mindbranch.cz` – obsahuje název mapy a účtu, aby ji šlo poznat, a tajnou část na konci. Tlačítkem **Kopírovat** ji zkopíruješ, třeba do kontaktů nebo do pravidla pro přeposílání v Gmailu či Outlooku.
+- Přeposlaný e-mail se v mapě objeví ve větvi **Příchozí e-maily** (když větev ještě neexistuje, založí se sama): **předmět** je název karty (bez „Fwd:“, „Re:“ apod.), **text e-mailu** je doplňující text a pod ním odesílatel a čas. Odkazy v textu jsou klikací.
+- E-mail se do mapy přidá při jejím otevření (a když ji máš otevřenou, do dvou minut). Na úvodní stránce je u dlaždice vidět, kolik nových e-mailů čeká.
+- **Kartu založí jen e-mail z adresy tvého účtu** – nebo editora, se kterým mapu sdílíš. Cizí pošta i spam se zahodí. Kdyby se adresa dostala k někomu dalšímu, dej **Vyměnit adresu** (stará přestane fungovat), nebo **Vypnout adresu**.
+- Adresa funguje i po přejmenování mapy. Nastavuje ji jen vlastník mapy. **Zamčená mapa** e-maily přijímat nemůže.
+- Přílohy e-mailu se zatím nepřenášejí. Text se ukládá bez formátování, nejvýš 20 000 znaků. Nepřevzaté e-maily se po 30 dnech smažou.
+
 ## 8b. Sdílení a spolupráce
 
 - **Sdílet** (ikona vpravo nahoře v otevřené mapě nebo ⋯ u dlaždice): zadej e-mail uživatele MindBranch a zvol *Může upravovat* nebo *Jen čtení*.
@@ -231,6 +242,8 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 **Funguje to na telefonu?** Ano, včetně přetahování (za úchyt ⋮⋮) a nahrávek z telefonu.
 
 **Jak dostanu mapu do Excelu nebo PDF?** Domů → Export (nebo ⋯ u dlaždice → Exportovat) → Excel (.xlsx) nebo PDF.
+
+**Jak pošlu e-mail do mapy?** Domů → E-mail do mapy → Zapnout adresu mapy, adresu zkopíruj a přepošli na ni e-mail ze svého účtu. Objeví se ve větvi Příchozí e-maily.
 
 **Vidí ostatní moje složky?** Ne. Složky jsou jen tvoje, i když do nich dáš mapu, kterou ti někdo sdílí.
 

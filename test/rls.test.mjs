@@ -266,6 +266,8 @@ await t('e-mail do mapy: vlastník získá adresu mapy, jiný uživatel ne', asy
   assert.match(inTok, /^[a-z0-9]{24}$/);
   assert.equal((await as(A, () => db.query(`select public.map_inbox_token('${inMap}') t`))).rows[0].t, inTok, 'opakovaně stejná adresa');
   await assert.rejects(as(B, () => db.query(`select public.map_inbox_token('${inMap}')`)), /jen vlastník/);
+  assert.equal((await as(A, () => db.query(`select public.map_inbox_get('${inMap}') t`))).rows[0].t, inTok);
+  assert.equal((await as(B, () => db.query(`select public.map_inbox_get('${inMap}') t`))).rows[0].t, null, 'cizí uživatel adresu nezjistí');
 });
 await t('e-mail do mapy: klient nečte tabulky adres ani čekajících e-mailů a nevolá příjem', async () => {
   await denied(as(A, () => db.query('select * from public.map_inbox')));
