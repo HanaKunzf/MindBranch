@@ -1,5 +1,8 @@
 # Historie verzí
 
+## v1.14.0 – rozpracováno (páteční vydání)
+- **Oprava importu .mmp:** centrální téma mapy se načítá správně (MindManager 2002 ho ukládá jinak než ostatní témata). Dřív se jako kořen vzalo první hlavní téma a ostatní hlavní větve skončily o úroveň níž jako jeho podtémata – např. větev *Knihy* s podvětvemi a vedle nich ostatní větve. Ověřeno na dvou skutečných souborech z MindManageru 4.6.
+
 ## v1.13.2 – 8. 12. 2026
 - **Odkazy přímo v textu karty:** doplňující text se v kartě zobrazuje s klikacími odkazy na místě, kde jsou napsané (místo seznamu pod textem). Upravuje se po kliknutí do textu mimo odkaz nebo na tužku ✎. Klikací jsou odkazy i v rozbalené kartě v mapě, včetně dlouhých adres zalomených do více řádků.
 - **AI a odkazy:** AI umí přidat na jednu kartu víc odkazů najednou, vidí odkazy, které už karta má, a text karty doplňuje místo přepisování (dřív viděla jen jeho začátek a mohla zbytek smazat).
