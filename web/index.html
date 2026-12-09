@@ -180,6 +180,7 @@ body.at-home .brand{display:block}
 .menu[hidden]{display:none}
 .menu button{height:44px;border:0;background:transparent;text-align:left;padding:0 10px;border-radius:6px}
 .menu button:hover{background:var(--hov)}.menu .danger{color:#d9433b}.btn.danger{color:#d9433b}
+.menu button:disabled{opacity:.45;cursor:default;background:transparent}
 .icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
 .icg button{height:54px;border-radius:12px;border:3px solid transparent;display:grid;place-items:center;color:#fff}
 .icg button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -920,7 +921,7 @@ function ensureVisible(id){const t=T[id];if(!t)return;const n=M.nodes[id],p=toSc
   let dx=0,dy=0;if(p.x-mx<0)dx=mx-p.x;const pr=$('#props'),R=(!pr.hidden&&innerWidth>700)?pr.getBoundingClientRect().left-10:innerWidth;if(p.x+mx>R)dx=R-mx-p.x;if(p.y<top)dy=top-p.y;if(p.y>bot)dy=bot-p.y;if(dx||dy){view.x+=dx;view.y+=dy;setView()}}
 
 /* ---------- history + mutations ---------- */
-const KEYS=['side','color','collapsed','priority','progress','desc','files','open','start','due','time','dur','remind','who','gcal','tags','icons'];
+const KEYS=['side','color','collapsed','priority','progress','desc','files','open','start','due','time','dur','remind','who','gcal','tags','icons','mapLink','fromMap'];
 const tagStr=t=>typeof t==='string'?t:t&&typeof t==='object'?Object.keys(t).sort((a,b)=>a-b).map(k=>t[k]).join(''):'';
 function fixTags(n){if(n&&Array.isArray(n.tags)){n.tags=n.tags.map(tagStr).map(x=>x.trim()).filter(Boolean);if(!n.tags.length)delete n.tags}return n}
 function strip(nodes){const o={};for(const id in nodes){const n=nodes[id];if(n.note&&!n.desc)n.desc=n.note;o[id]={id:n.id,text:n.text,parent:n.parent,children:[...n.children]};for(const k of KEYS){const v=n[k];if(v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))o[id][k]=k==='tags'?v.map(tagStr).filter(Boolean):Array.isArray(v)?v.map(x=>x&&typeof x==='object'?{...x}:x):v}}return o}
@@ -953,6 +954,36 @@ function dupAsk(btn){if(!sel)return;const n=M.nodes[sel];if(sel===M.root)return 
     m.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;m.hidden=true;dupNode(sel,b.dataset.d==='1')});
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('#dupMenu')&&!e.target.closest('[data-b]'))m.hidden=true},true)}
   const r=(btn&&btn.getBoundingClientRect?btn:document.body).getBoundingClientRect();m.hidden=false;m.style.position='fixed';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left))+'px';m.style.top=(btn&&btn.getBoundingClientRect?r.bottom+6:120)+'px'}
+/* Nová mapa z větve: vybrané téma se stane hlavním tématem nové mapy i s podvětví, kartou, termíny a přílohami.
+   Přesun: v původní mapě zůstane téma-odkaz (mapLink). Kopie: původní větev zůstane beze změny. Hlavní téma nové mapy má zpětný odkaz (fromMap).
+   Přílohy se kopírují do složky nové mapy (jako u duplikace mapy): smazání mapy maže celou její složku a sdílení zpřístupňuje soubory podle složky. */
+let b2mBusy=false;
+function b2mAsk(btn){if(!sel||!M.nodes[sel])return;
+  let m=$('#b2mMenu');if(!m){m=document.createElement('div');m.id='b2mMenu';m.className='menu';m.setAttribute('role','menu');
+    m.innerHTML='<button data-mv="1" role="menuitem">Přesunout do nové mapy (tady zůstane odkaz)</button><button data-mv="0" role="menuitem">Zkopírovat do nové mapy</button>';document.body.append(m);
+    m.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||b.disabled)return;m.hidden=true;branchToMap(sel,b.dataset.mv==='1')});
+    document.addEventListener('pointerdown',e=>{if(!e.target.closest('#b2mMenu')&&!e.target.closest('[data-b]'))m.hidden=true},true)}
+  const mv=m.querySelector('[data-mv="1"]');mv.disabled=sel===M.root;mv.title=sel===M.root?'Hlavní téma jde jen zkopírovat':'';
+  const r=(btn&&btn.getBoundingClientRect?btn:document.body).getBoundingClientRect();m.hidden=false;m.style.position='fixed';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left))+'px';m.style.top=(btn&&btn.getBoundingClientRect?r.bottom+6:120)+'px'}
+async function branchToMap(id,move){if(!ME||b2mBusy||!M||!M.nodes[id])return;if(roBlock())return;
+  if(M.role!=='owner')return say('Větev do nové mapy může přenést jen vlastník mapy.');
+  if(M.lock)return say('Ze zamčené mapy větev přenést nejde – nejdřív zruš zámek.');
+  if(move&&id===M.root)return say('Hlavní téma nejde přesunout – zvol Zkopírovat do nové mapy.');
+  b2mBusy=true;const src=M.id,nid=crypto.randomUUID();let saved=false,files=0,failed=0;
+  try{const all=strip(M.nodes),nodes={},title=String(M.nodes[id].text||'').replace(/\s+/g,' ').trim().slice(0,200)||'Nová mapa';
+    const put=(x,p)=>{const c=JSON.parse(JSON.stringify(all[x]));c.parent=p;delete c.side;if(!move)delete c.gcal;nodes[x]=c;for(const ch of c.children)put(ch,x)};put(id,null);
+    const R=nodes[id];R.children.forEach((c,i,a)=>{nodes[c].side=all[c].side||(i<Math.ceil(a.length/2)?'r':'l')});delete R.collapsed;R.fromMap=src;
+    const fl=Object.values(nodes).flatMap(n=>(n.files||[]).filter(f=>f.kind!=='link'&&f.path).map(f=>({n,f})));
+    for(let i=0;i<fl.length;i++){const {n,f}=fl[i];say(`Kopíruji přílohy ${i+1} z ${fl.length}…`);
+      try{const b=await BE.downloadFile(f.path);const {path}=await BE.upload(new File([b],f.name,{type:f.type||''}),nid);f.path=path;files++}catch(_){n.files=n.files.filter(x=>x!==f);if(!n.files.length)delete n.files;failed++}}
+    await BE.saveMap({id:nid,title,description:'',icon:'map',layout:M.layout||'map',root:id,nodes});saved=true;
+    homeList=[{id:nid,title,description:'',icon:'map',updated_at:new Date().toISOString(),role:'owner',share_count:0},...homeList.filter(x=>x.id!==nid)];
+    let moved=false;
+    if(move&&M.id===src&&M.nodes[id]){const n=M.nodes[id],P=M.nodes[n.parent],i=P.children.indexOf(id),side=n.side,color=n.color;let L;
+      commit(()=>{removeNode(id);L=addNode(P.id,title,i);const x=M.nodes[L];if(side)x.side=side;else delete x.side;if(color)x.color=color;x.mapLink=nid});sel=L;moved=true;await saveNowAwait()}
+    await openMapById(nid);
+    say(`Hotovo – nová mapa „${title}“`+(files?` (${files} příloh)`:'')+'.'+(moved?' V původní mapě po větvi zůstal odkaz.':move?' Původní mapa se mezitím změnila, větev v ní zůstala.':'')+(failed?` ${failed} příloh se nepodařilo zkopírovat.`:''),!!failed)}
+  catch(e){if(!saved&&files)BE.deleteMap(nid).catch(()=>{});say('Novou mapu se nepodařilo vytvořit: '+(e?.message||''),true)}finally{b2mBusy=false}}
 function delSel(){if(!sel||sel===M.root)return;const n=M.nodes[sel],P=M.nodes[n.parent],i=P.children.indexOf(sel);
   commit(()=>removeNode(sel));sel=P.children[Math.min(i,P.children.length-1)]||P.id;renderStructure();syncUI()}
 // Sbalení a úrovně jsou u map jen ke čtení (sdílené pro čtení, veřejný náhled) jen místní – nic se neukládá ani nevysílá.
@@ -1039,7 +1070,7 @@ function nav(k){const n=M.nodes[sel],dir=T[sel].dir,P=n.parent&&M.nodes[n.parent
 
 /* ---------- ribbon ---------- */
 const RIB={
- 'Domů':[['Vložit',[['sub','Podtéma',()=>addChild(),1],['top','Téma',()=>addSib(),1]]],['Výběr',[['pick','Vybrat více',togglePickMode,0,'pick']]],['Úpravy',[['edit','Přejmenovat',()=>startEdit(sel,true),1],['del','Odstranit',delSel,1],['dup','Duplikovat',b=>dupAsk(b),1],['fold','Sbalit větev',()=>fold(),1]]],['Karta',[['card','Karta',()=>toggleProps(true),1],['expand','Rozbalit',()=>toggleOpen(sel),1]]],['Mapa',[['fit','Vycentrovat',fit],['lock','Zámek',openLock,0,'lock'],['exp','Export',openExp]]]],
+ 'Domů':[['Vložit',[['sub','Podtéma',()=>addChild(),1],['top','Téma',()=>addSib(),1]]],['Výběr',[['pick','Vybrat více',togglePickMode,0,'pick']]],['Úpravy',[['edit','Přejmenovat',()=>startEdit(sel,true),1],['del','Odstranit',delSel,1],['dup','Duplikovat',b=>dupAsk(b),1],['newm','Do nové mapy',b=>b2mAsk(b),1],['fold','Sbalit větev',()=>fold(),1]]],['Karta',[['card','Karta',()=>toggleProps(true),1],['expand','Rozbalit',()=>toggleOpen(sel),1]]],['Mapa',[['fit','Vycentrovat',fit],['lock','Zámek',openLock,0,'lock'],['exp','Export',openExp]]]],
  'Značky':[['Priorita',[['p1','Priorita 1',()=>togglePri(1),1],['p2','Priorita 2',()=>togglePri(2),1],['p3','Priorita 3',()=>togglePri(3),1]]],['Průběh úkolu',[['g0','0 %',()=>toggleProg(0),1],['g50','50 %',()=>toggleProg(50),1],['g100','Hotovo',()=>toggleProg(100),1]]],['Ikony',MKI.map(([k,l])=>['i:'+k,l,()=>setIcon(k),1])],['',[['clear','Bez značek',clearMarks,1],['cal','Termín',()=>{toggleProps(true);$('#pDue').focus()},1]]]],
  'Návrh':[['Rozvržení',[['map','Mapa',()=>setLayout('map'),0,'map',1],['right','Vpravo',()=>setLayout('right'),0,'right',1],['org','Organigram',()=>setLayout('org'),0,'org',1]]],['Formát',[['color','Barva větve',b=>showPop(b),1]]]],
  'Zobrazení':[['Zobrazení',[['map','Mapa',()=>showView('map'),0,'v:map'],['outline','Osnova',()=>showView('outline'),0,'v:outline'],['calv','Kalendář',()=>showView('cal'),0,'v:cal'],['gantt','Gantt',()=>showView('gantt'),0,'v:gantt'],['tline','Časová osa',()=>showView('timeline'),0,'v:timeline'],['prio','Priority',()=>showView('prio'),0,'v:prio'],['board','Stav úkolů',()=>showView('board'),0,'v:board'],['matrix','Matice',()=>showView('matrix'),0,'v:matrix']]],['Filtr',[['tag','Štítek',e=>openTagMenu(e),0,'tagf']]],['Úrovně mapy',[['l1','Úroveň 1',()=>showLevel(1),0,null,1],['l2','Úroveň 2',()=>showLevel(2),0,null,1],['all','Vše',()=>showLevel(0),0,null,1]]],['Lupa',[['zin','Přiblížit',()=>zoom(1.2),0,null,1],['zout','Oddálit',()=>zoom(1/1.2),0,null,1],['fit','Celá mapa',fit,0,null,1]]]],
@@ -1082,14 +1113,20 @@ function linksIn(str){const out=[];if(!str)return out;String(str).replace(LK_RE,
   try{const x=new URL(u);if((x.protocol==='http:'||x.protocol==='https:')&&x.hostname.includes('.'))out.push({text:t,url:x.href,start:off,end:off+t.length})}catch(_){}return m});return out}
 function nodeLinks(n){const seen=new Set(),out=[];const add=(url,label)=>{const k=url.replace(/\/$/,'').toLowerCase();if(!seen.has(k)){seen.add(k);out.push({url,label})}};
   for(const l of linksIn(n.text))add(l.url,l.text);for(const l of linksIn(n.desc))add(l.url,l.text);
-  for(const f of n.files||[])if(f.kind==='link'&&safeUrl(f.url))add(f.url,f.name||f.url);return out}
+  for(const f of n.files||[])if(f.kind==='link'&&safeUrl(f.url))add(f.url,f.name||f.url);
+  if(n.mapLink)out.push({map:n.mapLink,url:'',label:`Otevřít mapu „${mapTitle(n.mapLink)}“`});
+  if(n.fromMap)out.push({map:n.fromMap,url:'',label:`Vzniklo z mapy „${mapTitle(n.fromMap)}“`});return out}
+/* Odkazy mezi mapami (nová mapa z větve): název se bere živě ze seznamu map, takže sedí i po přejmenování. */
+const mapTitle=id=>{const m=homeList.find(x=>x.id===id);return m?m.title:homeList.length?'smazaná mapa':'jiná mapa'};
+async function goMap(id){if(!ME)return say('Odkaz na jinou mapu funguje jen po přihlášení.');if(homeList.length&&!homeList.some(x=>x.id===id))return say('Tahle mapa už neexistuje, nebo k ní nemáš přístup.',true);await openMapById(id)}
 function openLink(u){if(safeUrl(u))window.open(u,'_blank','noopener,noreferrer')}
 function linkMenu(links,x,y){let m=$('#lkMenu');if(!m){m=document.createElement('div');m.id='lkMenu';m.className='lkmenu';m.setAttribute('role','menu');document.body.append(m);
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('#lkMenu'))m.hidden=true},true);document.addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true})}
-  m.innerHTML=links.map(l=>`<a role="menuitem" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label.length>60?l.label.slice(0,58)+'…':l.label)}</a>`).join('');
-  m.hidden=false;m.style.left=Math.min(x,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(y+8,innerHeight-m.offsetHeight-8)+'px';m.onclick=e=>{if(e.target.closest('a'))setTimeout(()=>m.hidden=true,0)}}
+  const lbl=l=>esc(l.label.length>60?l.label.slice(0,58)+'…':l.label);
+  m.innerHTML=links.map(l=>l.map?`<a role="menuitem" href="#" data-map="${esc(l.map)}">${lbl(l)}</a>`:`<a role="menuitem" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${lbl(l)}</a>`).join('');
+  m.hidden=false;m.style.left=Math.min(x,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(y+8,innerHeight-m.offsetHeight-8)+'px';m.onclick=e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.map){e.preventDefault();goMap(a.dataset.map)}setTimeout(()=>m.hidden=true,0)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.lki');if(!b)return;e.stopPropagation();e.preventDefault();openNodeLinks(b.dataset.lki,e.clientX,e.clientY)},true);
-function openNodeLinks(id,x,y){const L=nodeLinks(M.nodes[id]);if(!L.length)return;if(L.length===1)openLink(L[0].url);else linkMenu(L,x,y)}
+function openNodeLinks(id,x,y){const L=nodeLinks(M.nodes[id]);if(!L.length)return;if(L.length===1)L[0].map?goMap(L[0].map):openLink(L[0].url);else linkMenu(L,x,y)}
 const fmtSize=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' kB';
 function syncProps(){const p=$('#props');p.hidden=!propsOpen||!sel||!M.nodes[sel];if(p.hidden)return;p.style.top=(topH()+10)+'px';const n=M.nodes[sel];
   $('#pTitle').textContent=n.text;const set=(s,v)=>{if(document.activeElement!==$(s))$(s).value=v};
