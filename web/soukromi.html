@@ -20,7 +20,7 @@
 
 <main class="doc">
 <h1>Zásady ochrany osobních údajů</h1>
-<p class="meta">Platné od 6. 12. 2026 (doplněn asistent nápovědy)</p>
+<p class="meta">Platné od vydání funkce E-mail do mapy (doplněn příjem e-mailů do map); předchozí verze platná od 6. 12. 2026</p>
 
 <p>Tyto zásady popisují, jaké osobní údaje aplikace MindBranch (dále „aplikace“) zpracovává, proč, jak dlouho a jaká máš práva. Aplikace je v uzavřeném provozu: účet vzniká jen na pozvánku a je zdarma.</p>
 
@@ -37,6 +37,8 @@
 <tr><td>Záznamy o využití AI (čas, služba, počet tokenů nebo sekund, úspěch) – bez obsahu dotazů</td><td>Přehled spotřeby pro tebe, ochrana proti zneužití (limit požadavků)</td><td>Plnění smlouvy, oprávněný zájem</td></tr>
 <tr><td>Žádost o pozvánku z webu: jméno, e-mail, nepovinná zpráva, otisk IP adresy (ne samotná adresa)</td><td>Posouzení žádosti a odeslání pozvánky, ochrana proti spamu</td><td>Opatření před uzavřením smlouvy na tvou žádost, oprávněný zájem</td></tr>
 <tr><td>Dotazy na asistenta nápovědy: znění dotazu (bez vazby na účet) a počet dotazů na účet</td><td>Odpověď na dotaz, zlepšování nápovědy, limit proti zneužití</td><td>Plnění smlouvy, oprávněný zájem</td></tr>
+<tr><td>Další e-maily účtu (Můj účet → Další e-maily): adresa a datum ověření</td><td>Povolení odesílatelé pro E-mail do mapy</td><td>Plnění smlouvy</td></tr>
+<tr><td>E-maily, které pošleš na adresu mapy (E-mail do mapy): adresa odesílatele, předmět, text e-mailu, čas přijetí</td><td>Vytvoření karty v mapě, ověření, že e-mail poslal vlastník nebo editor mapy</td><td>Plnění smlouvy (na tvůj pokyn)</td></tr>
 <tr><td>Technické záznamy serveru (IP adresa, čas, chybové hlášky)</td><td>Bezpečnost a řešení chyb</td><td>Oprávněný zájem</td></tr>
 </table>
 <p>Aplikace nepoužívá analytiku, reklamní ani sledovací cookies. V prohlížeči se ukládá jen přihlašovací relace a tvoje drobná nastavení (localStorage).</p>
@@ -53,7 +55,7 @@
 <tr><th>Zpracovatel</th><th>Služba</th><th>Umístění</th></tr>
 <tr><td>Supabase, Inc.</td><td>Databáze, přihlašování, úložiště souborů, serverové funkce</td><td>EU – Frankfurt (AWS eu-central-1)</td></tr>
 <tr><td>Netlify, Inc.</td><td>Hosting webu aplikace (statické soubory)</td><td>Globální síť (CDN)</td></tr>
-<tr><td>Resend, Inc.</td><td>Odesílání e-mailů (pozvánky, přihlašovací odkazy, oznámení o žádostech)</td><td>EU (Irsko)</td></tr>
+<tr><td>Resend, Inc.</td><td>Odesílání e-mailů (pozvánky, přihlašovací odkazy, ověření dalších e-mailů, oznámení o žádostech) a příjem e-mailů poslaných na adresu mapy (E-mail do mapy)</td><td>EU (Irsko)</td></tr>
 <tr><td>Anthropic PBC</td><td>Odpovědi asistenta nápovědy (jen text dotazu a předchozí odpovědi v konverzaci, bez jména, e-mailu a obsahu map). Podle podmínek Anthropic API se data nepoužívají k trénování modelů.</td><td>USA</td></tr>
 <tr><td>Google LLC</td><td>Přihlášení přes Google (jen pokud ho použiješ)</td><td>USA / EU</td></tr>
 </table>
@@ -65,6 +67,7 @@
 <li>Záznamy o využití AI: po dobu existence účtu.</li>
 <li>Žádosti o pozvánku: nevyřízené do vyřízení, vyřízené (schválené i zamítnuté) se mažou 90 dní po rozhodnutí.</li>
 <li>Znění dotazů na asistenta nápovědy: 90 dní (bez vazby na účet). Počet dotazů na účet: nejvýš 400 dní.</li>
+<li>E-maily poslané na adresu mapy: jako karta v mapě po dobu existence mapy. Nepřevzaté e-maily čekající na otevření mapy se mažou po 30 dnech. Kopii přijatého e-mailu uchovává zpracovatel Resend 30 dní. E-maily od jiných odesílatelů než vlastníka nebo editora mapy se do mapy neuloží.</li>
 <li>Technické záznamy serveru: podle nastavení poskytovatele, zpravidla dny až týdny.</li>
 <li>Zálohy databáze u poskytovatele: podle jeho běžného cyklu, poté se přepíšou.</li>
 </ul>

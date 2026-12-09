@@ -1,6 +1,7 @@
 // Napojení žádostí o pozvánku na Supabase (funkce „public“).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import type { ReqDeps } from './requests.ts';
+import type { EmailDeps } from './emails.ts';
 import { hasMfa, jwtAal } from './mfa.ts';
 
 const env: Record<string, string | undefined> = {
@@ -56,4 +57,28 @@ export const reqDeps: ReqDeps = {
     const { data: p } = await admin.from('profiles').select('role, disabled').eq('id', data.user.id).maybeSingle();
     return p && p.role === 'admin' && !p.disabled ? data.user.id : null;
   },
+};
+
+// Další ověřené e-maily účtu (add-email, verify-email).
+export const emailDeps: EmailDeps = {
+  env,
+  fetch: (i, init) => fetch(i, init),
+  async userFromJwt(jwt) {
+    const { data, error } = await admin.auth.getUser(jwt);
+    if (error || !data?.user) return null;
+    if (hasMfa(data.user) && jwtAal(jwt) !== 'aal2') return null;
+    const { data: p } = await admin.from('profiles').select('email, disabled').eq('id', data.user.id).maybeSingle();
+    return p && !p.disabled ? { id: data.user.id, email: String(p.email || data.user.email || '') } : null;
+  },
+  async countEmails(uid) { const { count } = await admin.from('account_emails').select('id', { count: 'exact', head: true }).eq('user_id', uid); return count ?? 0; },
+  async emailTaken(email, uid) {
+    const { count: a } = await admin.from('profiles').select('id', { count: 'exact', head: true }).ilike('email', lit(email)).neq('id', uid);
+    const { count: b } = await admin.from('account_emails').select('id', { count: 'exact', head: true }).eq('email', email).not('verified_at', 'is', null).neq('user_id', uid);
+    return (a ?? 0) + (b ?? 0) > 0;
+  },
+  async own(uid, email) { const { data } = await admin.from('account_emails').select('verified_at, sent_at').eq('user_id', uid).eq('email', email).maybeSingle(); return data ? { verified: !!data.verified_at, sent_at: data.sent_at ?? null } : null; },
+  async savePending(row) {
+    must(await admin.from('account_emails').upsert({ ...row, sent_at: new Date().toISOString(), verified_at: null }, { onConflict: 'user_id,email' }));
+  },
+  async verifyByHash(hash) { return must(await admin.rpc('verify_account_email', { p_hash: hash })); },
 };

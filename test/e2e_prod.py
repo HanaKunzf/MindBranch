@@ -41,6 +41,15 @@ window.__MM_BACKEND = {
   async updateMapMeta(id, x) { log('updateMapMeta', {id, ...x}); Object.assign(S.maps[id], x, {t: Date.now()}); save(); },
   async patchMap(id, up, del, meta) { log('patchMap', {id, up: Object.keys(up), del, meta}); const m = S.maps[id]; for (const k of del) delete m.nodes[k]; Object.assign(m.nodes, up); if (meta.title) m.title = meta.title; m.t = Date.now(); save(); },
   async publicMap(t) { log('publicMap', t); if (!t.startsWith('a')) return null; return {title: 'Veřejná mapa', layout: 'map', updated_at: new Date().toISOString(), data: {root: 'r', nodes: {r: {id: 'r', text: 'Projekt Vánoce', parent: null, children: ['k', 'g']}, k: {id: 'k', text: 'Karta s textem', parent: 'r', children: [], desc: 'Tajný plán večírku', open: false, tags: ['akce']}, g: {id: 'g', text: 'Sbalená větev', parent: 'r', children: ['g1'], collapsed: true}, g1: {id: 'g1', text: 'Skrytý úkol', parent: 'g', children: []}}}}; },
+  async inboxGet(id) { return (S.inbox || {})[id] || null; },
+  async myEmails() { return S.alt || []; },
+  async addEmail(e) { log('addEmail', e); if (e.startsWith('cizi')) err('Tuhle adresu už používá jiný účet.'); S.alt = S.alt || []; if (!S.alt.find(x => x.email === e)) S.alt.push({id: 'e' + S.alt.length, email: e, verified_at: null}); save(); return {ok: true}; },
+  async removeEmail(id) { log('removeEmail', id); S.alt = (S.alt || []).filter(x => x.id !== id); save(); },
+  async verifyEmail(t) { log('verifyEmail', t); return t.startsWith('ok') ? 'ok' : t.startsWith('ex') ? 'expired' : 'invalid'; },
+  async inboxToken(id, rotate) { log('inboxToken', {id, rotate}); S.inbox = S.inbox || {}; if (!S.inbox[id] || rotate) S.inbox[id] = (rotate ? 'b' : 'a') + '1b2c3d4e5f6a7b8c9d0e1f2'.slice(0, 23); save(); return S.inbox[id]; },
+  async inboxDisable(id) { log('inboxDisable', id); delete (S.inbox || {})[id]; save(); },
+  async takeInbox(id) { const it = ((S.inboxItems || {})[id]) || []; if (S.inboxItems) delete S.inboxItems[id]; save(); log('takeInbox', {id, n: it.length}); return it; },
+  async inboxCounts() { return Object.entries(S.inboxItems || {}).map(([map_id, a]) => ({map_id, pending: a.length})); },
   async getLink(id) { return S.links && S.links[id] ? {token: S.links[id], created_at: new Date().toISOString()} : null; },
   async createLink(id) { S.links = S.links || {}; S.links[id] = 'b'.repeat(64); save(); log('createLink', id); return S.links[id]; },
   async deleteLink(id) { delete S.links[id]; save(); log('deleteLink', id); },
@@ -429,6 +438,29 @@ with sync_playwright() as p:
     an = node(pg, 'Napsat Petrovi')
     check('AI: přidá víc odkazů na jednu kartu (bez duplicit a nesmyslů) a text doplní, nepřepíše', [f['url'] for f in an.get('files', []) if f['kind'] == 'link'] == ['https://a.example.cz/1', 'https://www.b.example.cz/'] and an['desc'].startswith('Původní poznámka') and 'c.example.cz' in an['desc'] and pg.evaluate("nodeLinks(__mm.M.nodes['%s']).length" % hid) == 4, an)
     check('AI: vidí v osnově existující odkazy karty', 'odkazy: https://' in pg.evaluate("outline()"))
+    # ---- e-mail do mapy ----
+    imid = pg.evaluate("__mm.M.id"); ititle = pg.evaluate("__mm.M.title")
+    rb(pg, 'E-mail do mapy', 'Domů')
+    check('e-mail do mapy: okno s vysvětlením a tlačítkem pro zapnutí', pg.is_visible('#inboxSheet') and pg.is_visible('#ibMake') and pg.is_hidden('#ibOn'))
+    pg.click('#ibMake'); pg.wait_for_timeout(300)
+    pg.screenshot(path=f'{OUT}/p8_email_do_mapy.png')
+    addr = pg.input_value('#ibAddr')
+    check('e-mail do mapy: adresa nese název mapy a účtu a tajný token', pg.is_visible('#ibOn') and addr.endswith('.hana.a1b2c3d4e5f6a7b8c9d0e1f2@in.mindbranch.cz') and addr.split('@')[0].count('.') == 2, addr)
+    pg.click('#ibNew'); pg.click('#ibNew'); pg.wait_for_timeout(300)
+    check('e-mail do mapy: výměna adresy (s potvrzením) dá nový token', 'b1b2c3d4e5f6a7b8c9d0e1f2@' in pg.input_value('#ibAddr') and calls(pg, 'inboxToken')[-1]['rotate'] is True)
+    pg.click('#ibDel'); pg.click('#ibDel'); pg.wait_for_timeout(300)
+    check('e-mail do mapy: vypnutí adresy', pg.is_visible('#ibOff') and calls(pg, 'inboxDisable'))
+    pg.click('#inboxSheet [data-close]')
+    pg.evaluate("(m=>{const S=window.__S;S.inboxItems={[m]:[{id:'i1',subject:'Nabídka střechy',body:'Dobrý den, posílám nabídku https://example.cz/nabidka',from_email:'hana@example.cz',received_at:'2026-12-09T08:00:00Z'},{id:'i2',subject:'Faktura',body:'',from_email:'hana@example.cz',received_at:'2026-12-09T09:00:00Z'}]}})('%s')" % imid)
+    pg.click('#bHome'); pg.wait_for_timeout(500)
+    check('e-mail do mapy: na dlaždici počet nových e-mailů', '2 nové e-maily' in pg.inner_text(f'.tile[data-o="{imid}"]'))
+    pg.click(f'.tile[data-o="{imid}"]'); pg.wait_for_timeout(1500)
+    br = pg.evaluate("(()=>{const N=__mm.M.nodes,R=N[__mm.M.root];const b=R.children.map(c=>N[c]).find(n=>n.text==='Příchozí e-maily');return b?{n:b.children.map(c=>N[c].text),d:N[b.children[0]].desc,icons:b.icons}:null})()")
+    check('e-mail do mapy: při otevření mapy se e-maily převezmou do větve Příchozí e-maily (založí se sama)', br and br['n'] == ['Nabídka střechy', 'Faktura'] and 'https://example.cz/nabidka' in br['d'] and 'E-mail od hana@example.cz' in br['d'] and br['icons'] == ['mail'], br)
+    pg.evaluate("(m=>{const S=window.__S;S.inboxItems={[m]:[{id:'i3',subject:'Další',body:'x',from_email:'hana@example.cz',received_at:'2026-12-09T10:00:00Z'}]}})('%s')" % imid)
+    pg.evaluate("__mm.pullInbox(true)"); pg.wait_for_timeout(500)
+    cnt_br = pg.evaluate("(()=>{const N=__mm.M.nodes,R=N[__mm.M.root];return R.children.map(c=>N[c]).filter(n=>n.text==='Příchozí e-maily').map(b=>b.children.length)})()")
+    check('e-mail do mapy: další e-mail jde do stejné větve (nezaloží druhou)', cnt_br == [3], cnt_br)
     check('importy se uložily jako nové mapy', len({c['id'] for c in calls(pg, 'saveMap')}) >= 6)
     # vložení textu z úvodní stránky (bez odrážek, jen odsazení + smíšené odrážky)
     pg.click('#bHome'); pg.wait_for_timeout(400); pg.click('#home [data-h="import"]'); pg.wait_for_timeout(200)
@@ -578,7 +610,21 @@ with sync_playwright() as p:
     check('změna e-mailu: stejná adresa odmítnuta', not calls(pg, 'changeEmail'))
     pg.fill('#acEm', 'nova@example.cz'); pg.click('#acEmForm button'); pg.wait_for_timeout(300)
     check('změna e-mailu: potvrzení odesláno na obě adresy', calls(pg, 'changeEmail') == ['nova@example.cz'] and 'nova@example.cz' in pg.inner_text('#acEmSt'))
+    check('další e-maily: prázdný seznam', 'Zatím žádné' in pg.inner_text('#acAlt'))
+    pg.fill('#acAltEm', 'hana@example.cz'); pg.click('#acAltForm button'); pg.wait_for_timeout(200)
+    check('další e-maily: hlavní e-mail odmítnut bez volání serveru', not calls(pg, 'addEmail') and 'hlavní' in pg.inner_text('#acAltSt'))
+    pg.fill('#acAltEm', 'Prace@Firma.cz'); pg.click('#acAltForm button'); pg.wait_for_timeout(300)
+    check('další e-maily: ověření odesláno, adresa čeká na potvrzení', calls(pg, 'addEmail') == ['prace@firma.cz'] and 'odešel' in pg.inner_text('#acAltSt') and 'čeká na potvrzení' in pg.inner_text('#acAlt'))
+    pg.fill('#acAltEm', 'cizi@firma.cz'); pg.click('#acAltForm button'); pg.wait_for_timeout(300)
+    check('další e-maily: chyba serveru srozumitelně', 'jiný účet' in pg.inner_text('#acAltSt'))
+    pg.evaluate("__S.alt[0].verified_at='2026-12-09T10:00:00Z';__S.alt.push({id:'e9',email:'druha@firma.cz',verified_at:null})")
+    pg.click('#accSheet [data-close]'); pg.click('#bAcct'); pg.click('#amAcc'); pg.wait_for_timeout(300)
+    check('další e-maily: ověřená adresa označená', '✓ ověřeno' in pg.inner_text('#acAlt') and pg.locator('#acAlt li').count() == 2)
     pg.screenshot(path=f'{OUT}/p6b_my_account.png')
+    btn = pg.locator('#acAlt li', has_text='druha@firma.cz').locator('button'); btn.click(); pg.wait_for_timeout(100)
+    check('další e-maily: odebrání chce potvrzení', not calls(pg, 'removeEmail') and 'Opravdu' in btn.inner_text())
+    btn.click(); pg.wait_for_timeout(300)
+    check('další e-maily: adresa odebrána', calls(pg, 'removeEmail') == ['e9'] and pg.locator('#acAlt li').count() == 1)
     pg.click('#accSheet [data-close]')
 
     # ---- správa uživatelů ----
@@ -607,6 +653,12 @@ with sync_playwright() as p:
     ctx.close()
 
     # ---- veřejný náhled bez přihlášení ----
+    ctx, pg, errs = page_with(b, url=URL + '?overit-email=' + 'ok' + 'A' * 40)
+    check('ověřovací odkaz (přihlášená): potvrzeno a adresa vyčištěna', calls(pg, 'verifyEmail') and 'ověřený' in pg.inner_text('#msg') and 'overit' not in pg.url)
+    ctx.close()
+    ctx, pg, errs = page_with(b, logged=False, url=URL + '?overit-email=' + 'ex' + 'A' * 40)
+    check('ověřovací odkaz (nepřihlášená): vypršení vidět na přihlášení', 'vypršel' in pg.inner_text('#aMsg'))
+    ctx.close()
     ctx, pg, errs = page_with(b, logged=False, url=URL + '#v=' + 'a' * 64)
     pg.wait_for_timeout(600)
     check('náhled: mapa bez přihlášení, lišta s názvem', pg.locator('#auth').is_hidden() and 'Projekt Vánoce' in pg.evaluate("document.getElementById('nodes').textContent") and 'Veřejná mapa' in pg.inner_text('#viewBar'))
