@@ -33,3 +33,7 @@ verify_jwt = true
 
 [functions.public]
 verify_jwt = false
+
+# Webhook Resend (e-mail do mapy) – ověřuje se podpis webhooku, ne JWT
+[functions.inbound]
+verify_jwt = false

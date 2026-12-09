@@ -10,6 +10,7 @@ supabase/functions/
 ├── public/index.ts        cesty /public/<route> → requests.ts, závislosti reqdeps.ts verify_jwt = false
 ├── _shared/handlers.ts    save-ai-key, ai-complete, transcribe, admin-users (+ auth, limity, CORS, wrap)
 ├── _shared/requests.ts    request-invite, decide-invite, admin-requests, e-mailové šablony, sendMail
+├── _shared/emails.ts      add-email, verify-email (další ověřené e-maily účtu)
 ├── _shared/providers.ts   volání AI poskytovatelů, SSRF kontrola, čištění chyb
 ├── _shared/crypto.ts      AES-256-GCM pro API klíče
 ├── _shared/cors.ts        CORS hlavičky (sdílené)
@@ -88,6 +89,23 @@ Vstup `{token, action: 'peek' | 'approve' | 'reject'}`. Token `^[A-Za-z0-9_-]{40
 ### `POST /public/admin-requests` (JWT správce)
 `{action: 'requests'}` → `{requests:[…]}`; `{action: 'decide-request', id, decision: 'approve' | 'reject'}`. Frontend volá přes `BE.admin()`.
 
+### `POST /public/add-email` (JWT uživatele)
+`{email}` → `{ok:true}` (nebo `{ok:true, already:true}`, když je adresa už ověřená). Chyby: 401 bez přihlášení, 400 neplatný / hlavní e-mail / limit 5, 409 adresu používá jiný účet, 429 znovu do minuty, 502 Resend selhal. Uloží řádek do `account_emails` s otiskem tokenu a pošle odkaz `APP_URL/?overit-email=<token>`. Kód v `_shared/emails.ts`, napojení `emailDeps` v `_shared/reqdeps.ts`.
+
+### `POST /public/verify-email` (bez přihlášení)
+`{token}` → `{status: 'ok' | 'expired' | 'invalid' | 'taken'}`. Volá RPC `verify_account_email` (jen `service_role`). Frontend zpracuje parametr `?overit-email=` hned po startu, i když uživatel není přihlášený.
+
+## 5.3b Funkce `inbound` – e-mail do mapy (bez JWT brány)
+
+Webhook Resend `email.received` (Resend Inbound na doméně `in.mindbranch.cz`, MX v Netlify DNS). Logika v `_shared/inbound.ts`, testy v `test/functions.test.ts`.
+
+1. Ověří podpis Svix (`svix-id`, `svix-timestamp`, `svix-signature`, HMAC-SHA256 přes `id.timestamp.tělo`, tajemství `RESEND_WEBHOOK_SECRET`, okno 5 min). Špatný podpis → 401.
+2. Najde adresu mapy mezi `to`, `cc`, `received_for`: `<mapa>.<účet>.<token>@in.mindbranch.cz` – název mapy a účtu jsou jen pro čitelnost (`inboxAddress`), rozhoduje token (16–32 znaků `a-z0-9`), takže adresa platí i po přejmenování mapy.
+3. Stáhne obsah přes `GET https://api.resend.com/emails/receiving/{email_id}` (`RESEND_API_KEY`) – webhook nese jen metadata. HTML se převede na text, předmět bez `Fwd:/Re:/PŘ:/Odp:`, tělo max. 20 000 znaků.
+4. Zavolá `inbox_accept` (jen service role): ověří token, že odesílatel je vlastník nebo aktivní editor mapy (e-mail účtu), že mapa není zamčená, limit 200 čekajících, duplicitu podle `message_id`. Výsledek `ok | unknown | sender | locked | full | dup` → vždy 200 (opakování by nepomohlo). Dočasná chyba (Resend API, DB, chybí klíč) → 503 a Resend doručení zopakuje.
+5. Do mapy server nezapisuje: e-mail čeká v `map_inbox_items`, prohlížeč ho při otevření mapy převezme přes `take_inbox_items` (vrátí a smaže) a založí kartu ve větvi **Příchozí e-maily** (když neexistuje, vytvoří ji). Důvod: nesdílené mapy ukládá prohlížeč celé, přímý zápis by se při dalším uložení přepsal.
+6. Do logu jde jen výsledek (`ok`, `sender`…), nikdy obsah ani adresy.
+
 ## 5.4 Poskytovatelé AI (`providers.ts`)
 
 | Poskytovatel | Endpoint | Auth | Poznámka |
@@ -128,6 +146,9 @@ Odesílatel `MAIL_FROM` (výchozí `MindBranch <noreply@mindbranch.cz>`). Bez `R
 | `MAIL_FROM` | public | ne | `supabase secrets set` |
 | `HELP_AI_KEY` | api | pro asistenta nápovědy | `supabase secrets set` (Anthropic API klíč provozovatele, ideálně samostatný s měsíčním limitem útraty) |
 | `HELP_MODEL` | api | ne (výchozí `claude-haiku-5-5`) | `supabase secrets set` |
+| `RESEND_WEBHOOK_SECRET` | inbound | pro e-mail do mapy | Resend → Webhooks → signing secret (`whsec_…`) |
+| `RESEND_API_KEY` | inbound | pro e-mail do mapy | Resend API klíč s přístupem k přijatým e-mailům (stejná proměnná jako u `public`) |
+| `INBOUND_DOMAIN` | inbound | ne (výchozí `in.mindbranch.cz`) | `supabase secrets set` |
 
 ## 5.8 Nasazení a ladění
 

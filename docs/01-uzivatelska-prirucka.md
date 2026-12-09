@@ -16,6 +16,7 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 - Zapomenuté heslo obnovíš odkazem na přihlašovací obrazovce.
 - **Můj účet** (ikona účtu vpravo nahoře): změna hesla a e-mailu, vzhled a dvoufázové ověření. Při změně e-mailu přijde potvrzení na starou i novou adresu – e-mail se změní, až potvrdíš oba odkazy.
 - **Dvoufázové ověření (2FA):** Můj účet → *Zapnout dvoufázové ověření* → v ověřovací aplikaci (Google Authenticator, Microsoft Authenticator, 1Password…) naskenuj QR kód → zadej šestimístný kód. Od té doby po heslu (nebo Googlu) zadáváš kód z aplikace. Ověření vyžaduje i databáze – kdo zná jen heslo, k mapám se nedostane. Ztratíš-li telefon, požádej správkyni: v *Uživatelé a pozvánky* ti 2FA zruší a ty si ho zapneš znovu.
+- **Další e-maily:** v Můj účet si můžeš přidat až 5 dalších adres (třeba pracovní). Na každou přijde ověřovací odkaz (platí 24 hodin); po potvrzení z ní můžeš posílat e-maily do map. Přihlašuješ se dál jen hlavním e-mailem. Adresu jde kdykoli odebrat; ověřenou adresu může mít jen jeden účet.
 - **Vzhled:** světlý, tmavý nebo podle nastavení systému – v Můj účet, nebo rychle v menu účtu (*Vzhled: …*). Volba se pamatuje v prohlížeči i v účtu.
 - Na sdíleném počítači se vždy odhlas: ikona účtu vpravo nahoře → **Odhlásit**.
 
@@ -173,6 +174,17 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
   - **PDF:** mapa tak, jak ji vidíš (sbalené větve zůstanou sbalené; vždy ve světlém vzhledu), na stránku A4 nebo u velké mapy A3, a volitelně celá osnova na dalších stránkách (s texty, značkami a odkazy). Text v PDF je jako obrázek – nejde v něm vyhledávat ani kopírovat; na to slouží Excel nebo osnova.
   - **Osnova v Markdownu** (vložíš do Wordu, Notionu, e-mailu) nebo **JSON**.
 
+## 8a. E-mail do mapy
+
+Každá mapa může mít vlastní e-mailovou adresu, podobně jako kanál v Teams. Co na ni přepošleš, objeví se v mapě jako nová karta.
+
+- **Domů → E-mail do mapy** (nebo **⋯ u dlaždice → E-mail do mapy…**) → **Zapnout adresu mapy**. Adresa vypadá třeba `doma.hana.7k3x…@in.mindbranch.cz` – obsahuje název mapy a účtu, aby ji šlo poznat, a tajnou část na konci. Tlačítkem **Kopírovat** ji zkopíruješ, třeba do kontaktů nebo do pravidla pro přeposílání v Gmailu či Outlooku.
+- Přeposlaný e-mail se v mapě objeví ve větvi **Příchozí e-maily** (když větev ještě neexistuje, založí se sama): **předmět** je název karty (bez „Fwd:“, „Re:“ apod.), **text e-mailu** je doplňující text a pod ním odesílatel a čas. Odkazy v textu jsou klikací.
+- E-mail se do mapy přidá při jejím otevření (a když ji máš otevřenou, do dvou minut). Na úvodní stránce je u dlaždice vidět, kolik nových e-mailů čeká.
+- **Kartu založí jen e-mail z adresy tvého účtu** (hlavní, nebo ověřená v *Můj účet → Další e-maily*) – nebo editora, se kterým mapu sdílíš. Cizí pošta i spam se zahodí. Kdyby se adresa dostala k někomu dalšímu, dej **Vyměnit adresu** (stará přestane fungovat), nebo **Vypnout adresu**.
+- Adresa funguje i po přejmenování mapy. Nastavuje ji jen vlastník mapy. **Zamčená mapa** e-maily přijímat nemůže.
+- Přílohy e-mailu se zatím nepřenášejí. Text se ukládá bez formátování, nejvýš 20 000 znaků. Nepřevzaté e-maily se po 30 dnech smažou.
+
 ## 8b. Sdílení a spolupráce
 
 - **Sdílet** (ikona vpravo nahoře v otevřené mapě nebo ⋯ u dlaždice): zadej e-mail uživatele MindBranch a zvol *Může upravovat* nebo *Jen čtení*.
@@ -232,6 +244,10 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 **Funguje to na telefonu?** Ano, včetně přetahování (za úchyt ⋮⋮) a nahrávek z telefonu.
 
 **Jak dostanu mapu do Excelu nebo PDF?** Domů → Export (nebo ⋯ u dlaždice → Exportovat) → Excel (.xlsx) nebo PDF.
+
+**Jak pošlu e-mail do mapy?** Domů → E-mail do mapy → Zapnout adresu mapy, adresu zkopíruj a přepošli na ni e-mail ze svého účtu. Objeví se ve větvi Příchozí e-maily.
+
+**Můžu do mapy posílat i z pracovního e-mailu?** Ano: Můj účet → Další e-maily → přidej adresu a potvrď odkaz, který na ni přijde. Pak z ní e-maily do map projdou.
 
 **Vidí ostatní moje složky?** Ne. Složky jsou jen tvoje, i když do nich dáš mapu, kterou ti někdo sdílí.
 
