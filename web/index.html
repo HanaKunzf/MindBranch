@@ -549,6 +549,22 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
   <div class="row" style="margin-top:14px"><button class="btn pri" id="mtSave" type="button">Uložit</button><button class="btn" type="button" data-close>Zrušit</button></div>
 </div></div>
 
+<div class="sheet" id="b2mSheet" hidden><div class="panel">
+  <h2>Zkopírovat do nové mapy</h2>
+  <div class="form">
+    <label class="f">Název nové mapy<input id="b2mTitle" maxlength="200"></label>
+    <div class="f">Co přenést (témata a jejich struktura se přenesou vždy)</div>
+    <label class="chk"><input type="checkbox" data-k="desc" checked> Text karet</label>
+    <label class="chk"><input type="checkbox" data-k="files" checked> Přílohy a odkazy</label>
+    <label class="chk"><input type="checkbox" data-k="dates" checked> Termíny</label>
+    <label class="chk"><input type="checkbox" data-k="tasks" checked> Priorita, průběh a zodpovědný</label>
+    <label class="chk"><input type="checkbox" data-k="marks" checked> Ikony a štítky</label>
+    <div class="row"><button class="btn" id="b2mAll" type="button">Vše</button><button class="btn" id="b2mTpl" type="button">Jen struktura (šablona)</button></div>
+    <p class="hint" id="b2mHint"></p>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="b2mGo" type="button">Vytvořit mapu</button><button class="btn" type="button" data-close>Zrušit</button></div>
+</div></div>
+
 <div class="sheet" id="setSheet" hidden><div class="panel">
   <h2>Nastavení AI</h2>
   <p class="hint" style="margin:0 0 12px">Klíč se uloží šifrovaně na serveru a do prohlížeče se už nikdy nevrátí. Doporučení: vytvoř si u poskytovatele <b>samostatný klíč jen pro tuto aplikaci</b> a nastav <b>měsíční limit útraty</b>. Předplatné ChatGPT Plus nebo Claude Pro není API klíč.</p>
@@ -961,17 +977,29 @@ let b2mBusy=false;
 function b2mAsk(btn){if(!sel||!M.nodes[sel])return;
   let m=$('#b2mMenu');if(!m){m=document.createElement('div');m.id='b2mMenu';m.className='menu';m.setAttribute('role','menu');
     m.innerHTML='<button data-mv="1" role="menuitem">Přesunout do nové mapy (tady zůstane odkaz)</button><button data-mv="0" role="menuitem">Zkopírovat do nové mapy</button>';document.body.append(m);
-    m.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||b.disabled)return;m.hidden=true;branchToMap(sel,b.dataset.mv==='1')});
+    m.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b||b.disabled)return;m.hidden=true;b.dataset.mv==='1'?branchToMap(sel,true):b2mCopyAsk(sel)});
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('#b2mMenu')&&!e.target.closest('[data-b]'))m.hidden=true},true)}
   const mv=m.querySelector('[data-mv="1"]');mv.disabled=sel===M.root;mv.title=sel===M.root?'Hlavní téma jde jen zkopírovat':'';
   const r=(btn&&btn.getBoundingClientRect?btn:document.body).getBoundingClientRect();m.hidden=false;m.style.position='fixed';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left))+'px';m.style.top=(btn&&btn.getBoundingClientRect?r.bottom+6:120)+'px'}
-async function branchToMap(id,move){if(!ME||b2mBusy||!M||!M.nodes[id])return;if(roBlock())return;
+/* Kopie do nové mapy s výběrem, co přenést (využití mapy nebo větve jako šablony). Struktura témat, barvy a sbalení se přenesou vždy. */
+const B2M_K={desc:['desc','open'],files:['files'],dates:['start','due','time','dur','remind','gcal'],tasks:['priority','progress','who'],marks:['icons','tags']};
+let b2mId=null;
+function b2mCopyAsk(id){if(!M.nodes[id])return;b2mId=id;const S=$('#b2mSheet');$('#b2mTitle').value=String(M.nodes[id].text||'').replace(/\s+/g,' ').trim().slice(0,200);
+  S.querySelectorAll('[data-k]').forEach(c=>c.checked=true);b2mSync();S.hidden=false;setTimeout(()=>$('#b2mTitle').select(),30)}
+function b2mSync(){const f=$('#b2mSheet [data-k="files"]').checked;let n=0;const w=x=>{const d=M.nodes[x];if(!d)return;n+=(d.files||[]).filter(z=>z.kind!=='link'&&z.path).length;d.children.forEach(w)};if(b2mId)w(b2mId);
+  $('#b2mHint').textContent=n?(f?`Zkopíruje se ${n} souborů příloh (zabírají místo v úložišti).`:`${n} souborů příloh se nepřenese.`):''}
+$('#b2mSheet').addEventListener('change',b2mSync);
+$('#b2mAll').onclick=()=>{$('#b2mSheet').querySelectorAll('[data-k]').forEach(c=>c.checked=true);b2mSync()};
+$('#b2mTpl').onclick=()=>{$('#b2mSheet').querySelectorAll('[data-k]').forEach(c=>c.checked=false);b2mSync()};
+$('#b2mGo').onclick=()=>{const drop=[...$('#b2mSheet').querySelectorAll('[data-k]')].filter(c=>!c.checked).flatMap(c=>B2M_K[c.dataset.k]);$('#b2mSheet').hidden=true;
+  branchToMap(b2mId,false,{title:$('#b2mTitle').value,drop})};
+async function branchToMap(id,move,opt={}){if(!ME||b2mBusy||!M||!M.nodes[id])return;if(roBlock())return;
   if(M.role!=='owner')return say('Větev do nové mapy může přenést jen vlastník mapy.');
   if(M.lock)return say('Ze zamčené mapy větev přenést nejde – nejdřív zruš zámek.');
   if(move&&id===M.root)return say('Hlavní téma nejde přesunout – zvol Zkopírovat do nové mapy.');
   b2mBusy=true;const src=M.id,nid=crypto.randomUUID();let saved=false,files=0,failed=0;
-  try{const all=strip(M.nodes),nodes={},title=String(M.nodes[id].text||'').replace(/\s+/g,' ').trim().slice(0,200)||'Nová mapa';
-    const put=(x,p)=>{const c=JSON.parse(JSON.stringify(all[x]));c.parent=p;delete c.side;if(!move)delete c.gcal;nodes[x]=c;for(const ch of c.children)put(ch,x)};put(id,null);
+  try{const all=strip(M.nodes),nodes={},title=String(opt.title||M.nodes[id].text||'').replace(/\s+/g,' ').trim().slice(0,200)||'Nová mapa',drop=opt.drop||[];
+    const put=(x,p)=>{const c=JSON.parse(JSON.stringify(all[x]));c.parent=p;delete c.side;if(!move)delete c.gcal;for(const k of drop)delete c[k];nodes[x]=c;for(const ch of c.children)put(ch,x)};put(id,null);
     const R=nodes[id];R.children.forEach((c,i,a)=>{nodes[c].side=all[c].side||(i<Math.ceil(a.length/2)?'r':'l')});delete R.collapsed;R.fromMap=src;
     const fl=Object.values(nodes).flatMap(n=>(n.files||[]).filter(f=>f.kind!=='link'&&f.path).map(f=>({n,f})));
     for(let i=0;i<fl.length;i++){const {n,f}=fl[i];say(`Kopíruji přílohy ${i+1} z ${fl.length}…`);

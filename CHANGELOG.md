@@ -1,7 +1,7 @@
 # Historie verzí
 
 ## v1.14.0 – rozpracováno (páteční vydání)
-- **Nová mapa z větve:** Domů → *Do nové mapy*. Vybrané téma se stane hlavním tématem nové mapy i s podvětví, kartou, termíny a přílohami. *Přesunout* – v původní mapě po větvi zůstane téma-odkaz, kterým novou mapu otevřeš. *Zkopírovat* – původní větev zůstane (hlavní téma jde jen zkopírovat). Nová mapa má u hlavního tématu zpětný odkaz na původní mapu. Jen pro vlastníka mapy, ne u zamčené mapy.
+- **Nová mapa z větve:** Domů → *Do nové mapy*. Vybrané téma se stane hlavním tématem nové mapy i s podvětví, kartou, termíny a přílohami. *Přesunout* – v původní mapě po větvi zůstane téma-odkaz, kterým novou mapu otevřeš. *Zkopírovat* – původní větev zůstane (hlavní téma jde jen zkopírovat); v okně zadáš název nové mapy a zaškrtneš, co přenést (text karet, přílohy a odkazy, termíny, priorita a průběh, ikony a štítky). Tlačítko *Jen struktura (šablona)* přenese jen témata – hodí se pro použití mapy jako šablony. Nová mapa má u hlavního tématu zpětný odkaz na původní mapu. Jen pro vlastníka mapy, ne u zamčené mapy.
 - **Oprava importu .mmp:** centrální téma mapy se načítá správně (MindManager 2002 ho ukládá jinak než ostatní témata). Dřív se jako kořen vzalo první hlavní téma a ostatní hlavní větve skončily o úroveň níž jako jeho podtémata – např. větev *Knihy* s podvětvemi a vedle nich ostatní větve. Ověřeno na dvou skutečných souborech z MindManageru 4.6.
 
 ## v1.13.2 – 8. 12. 2026
