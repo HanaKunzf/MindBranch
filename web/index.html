@@ -669,7 +669,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <tr><td><kbd>Esc</kbd></td><td>zrušit výběr</td></tr><tr><td><kbd>F1</kbd></td><td>tato nápověda</td></tr>
     <tr><td>přetažení tématu na jiné</td><td>přesun pod něj</td></tr><tr><td>přetažení do prázdna</td><td>změna pořadí</td></tr>
     <tr><td>kolečko myši / dva prsty</td><td>zoom; tažením plochy posun</td></tr></table>
-    <p>Na Macu místo <kbd>Ctrl</kbd> používej <kbd>⌘</kbd>. Rozvržení (mapa, vpravo, organigram) a barvy větví najdeš na kartě <b>Návrh</b>, úrovně a lupu na kartě <b>Zobrazení</b>.</p></div></details>
+    <p>Na Macu místo <kbd>Ctrl</kbd> používej <kbd>⌘</kbd>. Rozvržení (mapa, vpravo, organigram) a barvy větví najdeš na kartě <b>Návrh</b>, úrovně a lupu na kartě <b>Zobrazení</b>. Mapa si v každém zařízení pamatuje poslední pohled. <b>Zobrazení → Nastavit výchozí</b> uloží aktuální výřez jako výchozí pohled – tak mapu uvidí lidé, se kterými ji sdílíš, i veřejný odkaz.</p></div></details>
   <details><summary>Karta tématu: text, štítky, přílohy, termíny</summary><div><ul>
     <li>Karta se otevře kliknutím na téma (na telefonu přes <b>Domů → Karta</b>). Obsahuje název, doplňující text, značky, štítky, přílohy, začátek a konec / termín (obojí nepovinné) a kdo zodpovídá.</li>
     <li>V mapě je text sbalený. Šipkou u tématu ho rozbalíš.</li>
@@ -815,7 +815,8 @@ const I={ // ribbon icons (24px)
  card:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',expand:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 11l4 4 4-4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/>',
  outline:'<path d="M4 6h2M9 6h11M7 12h2M12 12h8M7 18h2M12 18h8"/>',calv:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',prio:'<path d="M5 21V4h11l-2 4 2 4H5"/>',board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',matrix:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>',
  gantt:'<path d="M3 4v16h18"/><rect x="6" y="6" width="7" height="3" rx="1"/><rect x="9" y="11" width="9" height="3" rx="1"/><rect x="13" y="16" width="6" height="3" rx="1"/>',tline:'<path d="M3 12h18"/><circle cx="7" cy="12" r="2"/><circle cx="14" cy="12" r="2"/><path d="M7 8V5M14 16v3M19 9l2 3-2 3"/>',
- copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>',cut:'<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.1 16 18 4M15.9 16 6 4"/>',paste:'<path d="M9 4h6v3H9z"/><path d="M9 5H6v16h12V5h-3"/><path d="M9 12h6M9 16h4"/>',
+ svgo:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',svset:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12l3 3 5-6"/>',svdel:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 9l6 6M15 9l-6 6"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>',cut:'<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.1 16 18 4M15.9 16 6 4"/>',paste:'<path d="M9 4h6v3H9z"/><path d="M9 5H6v16h12V5h-3"/><path d="M9 12h6M9 16h4"/>',
 dup:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
  inbox:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -957,6 +958,20 @@ function restoreView(){if(!M||!M.id||document.body.classList.contains('view'))re
   const top=topH(),bot=$('.dock').getBoundingClientRect().top;
   const ok=visible().some(id=>{const t=T[id];if(!t)return false;const p=toScreen(t.x,t.y);return p.x>0&&p.x<innerWidth&&p.y>top&&p.y<bot});
   if(!ok){Object.assign(view,old);return false}setView();return true}
+/* Výchozí pohled mapy: vlastník uloží výřez mapy (souřadnice mapy, ne pixely) do hlavního tématu (root.startView = {x,y,w,h}).
+   Platí pro všechny – sdílení i veřejný odkaz. Vlastník ve svém zařízení otevírá poslední pohled, výchozí jen poprvé;
+   ostatní (sdílená mapa, náhled) vždy výchozí. Bez uloženého výchozího pohledu Celá mapa. */
+const viewArea=()=>{const top=topH()+10,bot=$('.dock').getBoundingClientRect().top-10;return{top,W:innerWidth,H:Math.max(100,bot-top)}};
+function startRect(){const v=M&&M.nodes[M.root]?.startView;return v&&[v.x,v.y,v.w,v.h].every(Number.isFinite)&&v.w>0&&v.h>0?v:null}
+function applyStart(){const v=startRect();if(!v)return false;const {top,W,H}=viewArea(),old={...view};
+  const k=Math.max(.2,Math.min(3,W/v.w,H/v.h));view.k=k;view.x=W/2-(v.x+v.w/2)*k;view.y=top+H/2-(v.y+v.h/2)*k;
+  const bot=top+H;if(!visible().some(id=>{const t=T[id];if(!t)return false;const p=toScreen(t.x,t.y);return p.x>0&&p.x<W&&p.y>top&&p.y<bot})){Object.assign(view,old);return false}setView();return true}
+function openView(){if(!M)return;const own=!M.role||M.role==='owner';if(!own&&applyStart())return;restoreView()||applyStart()||fit()}
+function goStart(){if(!applyStart())say(startRect()?'Výchozí pohled je mimo mapu (mapa se mezitím změnila) – nastav ho znovu.':'Mapa nemá výchozí pohled – nastav ho v Zobrazení → Nastavit výchozí.')}
+function setStart(){if(!M||roBlock())return;if(M.role&&M.role!=='owner')return say('Výchozí pohled nastavuje jen vlastník mapy.');
+  const {top,W,H}=viewArea(),a=toWorld(0,top),b=toWorld(W,top+H),r={x:Math.round(a.x),y:Math.round(a.y),w:Math.round(b.x-a.x),h:Math.round(b.y-a.y)};
+  commit(()=>{M.nodes[M.root].startView=r});say('Výchozí pohled uložen – takhle mapu uvidí každý při otevření (sdílení i veřejný odkaz).')}
+function clearStart(){if(!M||!startRect()||roBlock())return;if(M.role&&M.role!=='owner')return say('Výchozí pohled nastavuje jen vlastník mapy.');commit(()=>{delete M.nodes[M.root].startView});say('Výchozí pohled zrušen – mapa se otevře celá.')}
 let raf=0;
 function animate(instant){const vis=visible(),from={};
   for(const id of vis){if(!cur[id]){const p=M.nodes[id].parent;cur[id]=p&&cur[p]?{...cur[p]}:{x:T[id].x,y:T[id].y}}from[id]={...cur[id]}}
@@ -979,7 +994,7 @@ function ensureVisible(id){const t=T[id];if(!t)return;const n=M.nodes[id],p=toSc
   let dx=0,dy=0;if(p.x-mx<0)dx=mx-p.x;const pr=$('#props'),R=(!pr.hidden&&innerWidth>700)?pr.getBoundingClientRect().left-10:innerWidth;if(p.x+mx>R)dx=R-mx-p.x;if(p.y<top)dy=top-p.y;if(p.y>bot)dy=bot-p.y;if(dx||dy){view.x+=dx;view.y+=dy;setView()}}
 
 /* ---------- history + mutations ---------- */
-const KEYS=['side','color','collapsed','priority','progress','desc','files','open','start','due','time','dur','remind','who','gcal','tags','icons','mapLink','fromMap'];
+const KEYS=['side','color','collapsed','priority','progress','desc','files','open','start','due','time','dur','remind','who','gcal','tags','icons','mapLink','fromMap','startView'];
 const tagStr=t=>typeof t==='string'?t:t&&typeof t==='object'?Object.keys(t).sort((a,b)=>a-b).map(k=>t[k]).join(''):'';
 function fixTags(n){if(n&&Array.isArray(n.tags)){n.tags=n.tags.map(tagStr).map(x=>x.trim()).filter(Boolean);if(!n.tags.length)delete n.tags}return n}
 function strip(nodes){const o={};for(const id in nodes){const n=nodes[id];if(n.note&&!n.desc)n.desc=n.note;o[id]={id:n.id,text:n.text,parent:n.parent,children:[...n.children]};for(const k of KEYS){const v=n[k];if(v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))o[id][k]=k==='tags'?v.map(tagStr).filter(Boolean):Array.isArray(v)?v.map(x=>x&&typeof x==='object'?{...x}:x):v}}return o}
@@ -1001,7 +1016,7 @@ function addChild(id=sel){if(!id)return;let nid;commit(()=>{nid=addNode(id,'Nov�
 function addSib(id=sel){if(!id)return;const n=M.nodes[id];if(!n.parent)return addChild(id);const P=M.nodes[n.parent];let nid;
   commit(()=>{nid=addNode(n.parent,'Nové téma',P.children.indexOf(id)+1);if(n.side)M.nodes[nid].side=n.side});sel=nid;renderStructure();ensureVisible(nid);startEdit(nid,true)}
 /* Duplikace tématu: kopie hned pod originál (stejný rodič), volitelně i s celou podvětví. Přílohy sdílí stejný soubor. */
-function cloneNode(id,parent,deep){const n=M.nodes[id],nid=uid(),c=JSON.parse(JSON.stringify(strip({[id]:n})[id]));c.id=nid;c.parent=parent;c.children=[];
+function cloneNode(id,parent,deep){const n=M.nodes[id],nid=uid(),c=JSON.parse(JSON.stringify(strip({[id]:n})[id]));c.id=nid;c.parent=parent;c.children=[];delete c.startView;
   if(parent!==M.root)delete c.side;else c.side=n.side||sideFor();M.nodes[nid]=c;if(deep)for(const ch of n.children)c.children.push(cloneNode(ch,nid,true));return nid}
 function dupNode(id=sel,deep=true){if(!id||!M.nodes[id])return;if(id===M.root)return say('Hlavní téma nejde duplikovat – duplikuj celou mapu na úvodní stránce.');
   const n=M.nodes[id],P=M.nodes[n.parent];let nid;commit(()=>{nid=cloneNode(id,n.parent,deep);P.children.splice(P.children.indexOf(id)+1,0,nid)});
@@ -1043,7 +1058,7 @@ async function clipPaste(target=sel){if(!M||VIEW!=='map'||clipBusy)return;if(roB
       finally{clipBusy=false}if(!M||M.id!==mapId||!M.nodes[target])return say('Vkládání zrušeno – mezitím se otevřela jiná mapa nebo téma zmizelo.',true)}}
   for(const n of Object.values(src))if(n.files&&!n.files.length)delete n.files;
   let first=null;commit(()=>{const P=M.nodes[target];
-    const ins=(id,parent)=>{const n=src[id],nid=uid(),c={...n,id:nid,parent,children:[]};if(parent!==M.root)delete c.side;else c.side=sideFor();M.nodes[nid]=c;for(const ch of n.children)if(src[ch])c.children.push(ins(ch,nid));return nid};
+    const ins=(id,parent)=>{const n=src[id],nid=uid(),c={...n,id:nid,parent,children:[]};delete c.startView;if(parent!==M.root)delete c.side;else c.side=sideFor();M.nodes[nid]=c;for(const ch of n.children)if(src[ch])c.children.push(ins(ch,nid));return nid};
     for(const id of C.ids){if(!src[id])continue;const nid=ins(id,target);P.children.push(nid);first=first||nid}if(P.collapsed)P.collapsed=false});
   if(!first)return;MULTI.clear();sel=first;renderStructure();ensureVisible(first);syncUI();
   say(`Vloženo: ${C.ids.length===1?'1 téma':C.ids.length+' témat'}.`+(dropped?` Přílohy (${dropped}) se ze zamčené mapy nebo do ní nepřenášejí.`:'')+(failed?` ${failed} příloh se nepodařilo zkopírovat.`:''),!!(dropped||failed))}
@@ -1190,7 +1205,7 @@ const RIB={
  'Domů':[['Vložit',[['sub','Podtéma',()=>addChild(),1],['top','Téma',()=>addSib(),1]]],['Výběr',[['pick','Vybrat více',togglePickMode,0,'pick']]],['Schránka',[['copy','Kopírovat',()=>clipBtn(false),1],['cut','Vyjmout',()=>clipBtn(true),1],['paste','Vložit',()=>clipPaste(),1]]],['Úpravy',[['edit','Přejmenovat',()=>startEdit(sel,true),1],['del','Odstranit',delSel,1],['dup','Duplikovat',b=>dupAsk(b),1],['newm','Do nové mapy',b=>b2mAsk(b),1],['fold','Sbalit větev',()=>fold(),1]]],['Karta',[['card','Karta',()=>toggleProps(true),1],['expand','Rozbalit',()=>toggleOpen(sel),1]]],['Mapa',[['fit','Vycentrovat',fit],['lock','Zámek',openLock,0,'lock'],['exp','Export',openExp],['inbox','E-mail do mapy',()=>M&&openInbox(M.id)]]]],
  'Značky':[['Priorita',[['p1','Priorita 1',()=>togglePri(1),1],['p2','Priorita 2',()=>togglePri(2),1],['p3','Priorita 3',()=>togglePri(3),1]]],['Průběh úkolu',[['g0','0 %',()=>toggleProg(0),1],['g50','50 %',()=>toggleProg(50),1],['g100','Hotovo',()=>toggleProg(100),1]]],['Ikony',MKI.map(([k,l])=>['i:'+k,l,()=>setIcon(k),1])],['',[['clear','Bez značek',clearMarks,1],['cal','Termín',()=>{toggleProps(true);$('#pDue').focus()},1]]]],
  'Návrh':[['Rozvržení',[['map','Mapa',()=>setLayout('map'),0,'map',1],['right','Vpravo',()=>setLayout('right'),0,'right',1],['org','Organigram',()=>setLayout('org'),0,'org',1]]],['Formát',[['color','Barva větve',b=>showPop(b),1]]]],
- 'Zobrazení':[['Zobrazení',[['map','Mapa',()=>showView('map'),0,'v:map'],['outline','Osnova',()=>showView('outline'),0,'v:outline'],['calv','Kalendář',()=>showView('cal'),0,'v:cal'],['gantt','Gantt',()=>showView('gantt'),0,'v:gantt'],['tline','Časová osa',()=>showView('timeline'),0,'v:timeline'],['prio','Priority',()=>showView('prio'),0,'v:prio'],['board','Stav úkolů',()=>showView('board'),0,'v:board'],['matrix','Matice',()=>showView('matrix'),0,'v:matrix']]],['Filtr',[['tag','Štítek',e=>openTagMenu(e),0,'tagf']]],['Úrovně mapy',[['l1','Úroveň 1',()=>showLevel(1),0,null,1],['l2','Úroveň 2',()=>showLevel(2),0,null,1],['all','Vše',()=>showLevel(0),0,null,1]]],['Lupa',[['zin','Přiblížit',()=>zoom(1.2),0,null,1],['zout','Oddálit',()=>zoom(1/1.2),0,null,1],['fit','Celá mapa',fit,0,null,1]]]],
+ 'Zobrazení':[['Zobrazení',[['map','Mapa',()=>showView('map'),0,'v:map'],['outline','Osnova',()=>showView('outline'),0,'v:outline'],['calv','Kalendář',()=>showView('cal'),0,'v:cal'],['gantt','Gantt',()=>showView('gantt'),0,'v:gantt'],['tline','Časová osa',()=>showView('timeline'),0,'v:timeline'],['prio','Priority',()=>showView('prio'),0,'v:prio'],['board','Stav úkolů',()=>showView('board'),0,'v:board'],['matrix','Matice',()=>showView('matrix'),0,'v:matrix']]],['Filtr',[['tag','Štítek',e=>openTagMenu(e),0,'tagf']]],['Úrovně mapy',[['l1','Úroveň 1',()=>showLevel(1),0,null,1],['l2','Úroveň 2',()=>showLevel(2),0,null,1],['all','Vše',()=>showLevel(0),0,null,1]]],['Lupa',[['zin','Přiblížit',()=>zoom(1.2),0,null,1],['zout','Oddálit',()=>zoom(1/1.2),0,null,1],['fit','Celá mapa',fit,0,null,1],['svgo','Výchozí pohled',goStart,0,null,1],['svset','Nastavit výchozí',setStart,0,null,1],['svdel','Zrušit výchozí',clearStart,0,null,1]]]],
  'AI':[['Témata',[['spark','Nápady',()=>aiExpand(sel),1],['steps','Rozdělit na kroky',()=>aiOps('Rozděl vybrané téma na konkrétní kroky (podtémata) v logickém pořadí.'),1]]],['Mapa',[['risk','Najít rizika',()=>aiOps('Přidej hlavní větev Rizika s nejdůležitějšími riziky této mapy, každé s krátkým opatřením jako podtématem.')],['group','Uspořádat',()=>aiOps('Uspořádej mapu logičtěji: seskup podobná témata, sjednoť názvy, nic důležitého nemaž.')],['newai','Nová mapa z AI',newAiMap]]],['Nahrávka',[['media','Z audia / videa',startMedia]]]]};
 let tab='Domů';
 $('#tabs').innerHTML=Object.keys(RIB).map(t=>`<button class="tab" role="tab" data-tab="${t}" aria-selected="${t===tab}">${t}</button>`).join('');
@@ -1344,7 +1359,7 @@ function syncUI(){if(!M)return;const has=!!sel&&!!M.nodes[sel];
   document.querySelectorAll('.rb').forEach(b=>{const spec=RIB[tab][b.dataset.g][1][b.dataset.b];let dis=b.dataset.need==='1'&&!has;
     if(has&&spec[1]==='Odstranit')dis=sel===M.root;if(has&&spec[1]==='Téma')dis=false;if(has&&spec[0]==='fold'){dis=sel===M.root||!M.nodes[sel].children.length;b.lastChild.textContent=M.nodes[sel].collapsed?'Rozbalit větev':'Sbalit větev'}
     if(spec[0]==='expand'){dis=!has||!M.nodes[sel]._x;b.lastChild.textContent=has&&M.nodes[sel].open?'Sbalit kartu':'Rozbalit kartu'}
-    if(tab==='AI'&&(aiBusy||(!sample&&spec[0]!=='media')))dis=true;if(spec[0]==='media'&&!ME)dis=true;if(spec[0]==='paste'&&(!CLIP||!has))dis=true;if(spec[4])b.classList.toggle('on',isOn(spec[4]));if(spec[5]&&VIEW!=='map')dis=true;b.disabled=dis});
+    if(tab==='AI'&&(aiBusy||(!sample&&spec[0]!=='media')))dis=true;if(spec[0]==='media'&&!ME)dis=true;if(spec[0]==='paste'&&(!CLIP||!has))dis=true;if((spec[0]==='svgo'||spec[0]==='svdel')&&!startRect())dis=true;if((spec[0]==='svset'||spec[0]==='svdel')&&(RO()||(M.role&&M.role!=='owner')))dis=true;if(spec[4])b.classList.toggle('on',isOn(spec[4]));if(spec[5]&&VIEW!=='map')dis=true;b.disabled=dis});
   $('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;if(document.activeElement!==$('#title'))$('#title').value=M.title;
   $('#prompt').placeholder=!sample?'Nejdřív si nastav vlastní AI klíč':isEmpty()?'Napiš téma a AI vytvoří celou mapu…':has?'Pokyn k vybranému tématu…':'Pokyn pro AI, např. přidej větev Rozpočet…';
   $('#prompt').disabled=!sample||!!aiBusy;$('#send').disabled=!!aiBusy;$('#send').textContent=sample?'Pošli':'Nastavit AI';syncProps()}
@@ -1468,7 +1483,7 @@ function onbHtml(){if(PROFILE?.prefs?.onboardDone)return'';const sample=homeList
    ${st(4,own,'Založ vlastní mapu','Prázdnou, z AI, z nahrávky porady, vložením textu nebo importem z MindManageru.','new','Nová mapa')}
    ${st(5,false,'Zabezpeč účet','Zapni dvoufázové ověření a citlivé mapy zamkni heslem. Nápověda je kdykoli pod ? nebo F1.','acc','Můj účet')}</ol></section>`}
 async function hideOnb(v=true){const prefs={...(PROFILE.prefs||{}),onboardDone:v};PROFILE.prefs=prefs;try{await BE.savePrefs(prefs)}catch(_){}if(HOME)renderHome()}
-async function openFromHome(id){hideHome();if(id!==M.id||isEmpty())await openMapById(id);else{refresh(true);restoreView()||fit();setTimeout(maybeOfferTour,900);setTimeout(()=>pullInbox(true),600)}}
+async function openFromHome(id){hideHome();if(id!==M.id||isEmpty())await openMapById(id);else{refresh(true);openView();setTimeout(maybeOfferTour,900);setTimeout(()=>pullInbox(true),600)}}
 $('#home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li.clk[data-onb]')){e.preventDefault();e.target.click()}});
 $('#home').addEventListener('click',async e=>{const mb=e.target.closest('[data-menu]');if(mb){e.stopPropagation();tileTarget=mb.dataset.menu;const r=mb.getBoundingClientRect(),m=$('#tileMenu');m.hidden=false;
     const del=m.querySelector('[data-m=del]');del.textContent='Smazat mapu';delete del.dataset.sure;const tm=homeList.find(x=>x.id===tileTarget),own=!tm||(tm.role||'owner')==='owner';del.hidden=!own;m.querySelector('[data-m=edit]').hidden=!own;m.querySelector('[data-m=lock]').hidden=!own;m.querySelector('[data-m=share]').hidden=!!(tm&&tm.locked);m.querySelector('[data-m=leave]').hidden=own;m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';return}
@@ -1879,7 +1894,7 @@ $('#bShare').onclick=()=>{if(M&&ME){if(!homeList.find(x=>x.id===M.id))homeList.p
 async function listMaps(){try{return await BE.listMaps()}catch(e){say('Mapy se nepodařilo načíst: '+(e?.message||''),true);return[]}}
 function saveNow(){if(!ME||!M||!saveT)return;clearTimeout(saveT);saveT=0;if(isShared()){if(RO())return;const d=diffFrom(SAVED),id=M.id;SAVED=d.cur;if(!d.empty)BE.patchMap(id,d.up,d.del,d.meta).catch(e=>say('Změny se nepodařilo uložit: '+(e?.message||''),true));return}const snapM=pack(M),fail=e=>say(`Mapu „${snapM.title}“ se nepodařilo uložit: ${e?.message||''}`,true);
   if(M.lock){if(!LOCKS.has(M.id))return;lkSealMap(M.id,snapM.root,snapM.nodes).then(enc=>BE.saveMap({...snapM,enc})).catch(fail);return}BE.saveMap(snapM).catch(fail)}
-function openMap(m,isNew){saveNow();stopLive();TAGF=null;syncTagF();M={role:'owner',shareCount:0,...m,layout:m.layout||'map',nodes:JSON.parse(JSON.stringify(m.nodes))};for(const n of Object.values(M.nodes))fixTags(n);SAVED=snapNodes();SENT=snapNodes();syncShareUI();if(isShared())startLive();sel=null;undo=[];redo=[];cur={};propsOpen=false;refresh(true);restoreView()||fit();renderRibbon();if(isNew){M.updated=Date.now();clearTimeout(saveT);flush()}try{localStorage.setItem('mm.last',M.id)}catch(_){}}
+function openMap(m,isNew){saveNow();stopLive();TAGF=null;syncTagF();M={role:'owner',shareCount:0,...m,layout:m.layout||'map',nodes:JSON.parse(JSON.stringify(m.nodes))};for(const n of Object.values(M.nodes))fixTags(n);SAVED=snapNodes();SENT=snapNodes();syncShareUI();if(isShared())startLive();sel=null;undo=[];redo=[];cur={};propsOpen=false;refresh(true);openView();renderRibbon();if(isNew){M.updated=Date.now();clearTimeout(saveT);flush()}try{localStorage.setItem('mm.last',M.id)}catch(_){}}
 async function openMapById(id){if(saveT){clearTimeout(saveT);await flush()}let m=await BE.loadMap(id);if(!m)return say('Mapa nebyla nalezena.',true);
   if(m.enc){const L=LOCKS.get(id);if(L){const o=JSON.parse(new TextDecoder().decode(await lkDec(L.dek,ub64(m.enc.iv),ub64(m.enc.ct))));m={...m,root:o.root,nodes:o.nodes||{},lock:true}}else{m=await askUnlock(m);if(!m){if(!HOME&&isEmpty())showHome();return}}}
   openMap(m);setTimeout(maybeOfferTour,900);setTimeout(()=>pullInbox(true),600)}

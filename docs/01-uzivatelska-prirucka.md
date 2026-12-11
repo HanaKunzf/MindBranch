@@ -49,6 +49,8 @@ Mapa se po každé změně sama uspořádá a ukládá se automaticky.
 
 **Pohled se pamatuje:** každá mapa se otevře přiblížená a posunutá tak, jak jsi ji naposledy nechala. Pamatuje si to prohlížeč zvlášť v každém zařízení (telefon a počítač mají každý svůj pohled). Kdyby uložený pohled po změnách mapy mířil do prázdna, ukáže se celá mapa; celou mapu zobrazíš i kdykoli přes Domů → Vycentrovat.
 
+**Výchozí pohled:** přibliž a posuň mapu tak, jak ji mají lidé vidět, a klikni na **Zobrazení → Nastavit výchozí**. Mapa se tak otevře každému, se kterým ji sdílíš, i ve veřejném odkazu (na každé obrazovce stejný výřez). Ty sama ve svém zařízení otevíráš mapu tam, kde jsi skončila – výchozí pohled se ti ukáže jen poprvé a kdykoli se k němu vrátíš tlačítkem **Výchozí pohled**. **Zrušit výchozí** ho smaže. Nastavit a zrušit ho může jen vlastník mapy.
+
 **Návrh:** rozvržení Mapa (do obou stran), Vpravo nebo Organigram a barva větve.
 **Zobrazení → Úrovně:** jen hlavní větve, dvě úrovně nebo vše.
 
