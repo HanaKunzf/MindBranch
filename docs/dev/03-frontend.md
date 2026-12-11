@@ -302,3 +302,7 @@ Export: Markdown osnova (`mdOf` – značky, štítky, `od`/`do`, text, odkazy) 
 ## Schránka témat
 
 `clipCopy(cut)` / `clipPaste()` / `pasteText()` – obsluhují události `copy`, `cut`, `paste` na dokumentu (mimo pole formulářů, otevřená okna a označený text). `CLIP = {map, lock, ids, nodes, text}` drží v paměti stripnuté větve (`strip()`), `pickTop()` vybere z `MULTI` jen nejvyšší témata v pořadí mapy. Do systémové schránky jde `text` (osnova s tabulátory); když vkládaný text odpovídá `CLIP.text`, vkládá se z `CLIP` (s kartou, termíny, přílohami), jinak se text rozloží na řádky jako podtémata. Při vložení do jiné mapy se soubory příloh stáhnou a nahrají do složky cílové mapy (jako `dupMap`); u zamčené zdrojové nebo cílové mapy se soubory vynechají. Odebrání tématu soubory v úložišti nemaže, takže vyjmout + vložit v jedné mapě přílohy nepřijde. Hromadná duplikace `dupMany(deep)`.
+
+## Výchozí pohled
+
+`M.nodes[M.root].startView = {x,y,w,h}` – výřez mapy ve světových souřadnicích (ukládá se s mapou, je v `KEYS`). `openView()` při otevření: vlastník `restoreView() || applyStart() || fit()`, ostatní (sdílená mapa, veřejný náhled) nejdřív `applyStart()`. `applyStart()` vrátí false, když by výřez neukazoval žádné téma. Nastavení `setStart()` / zrušení `clearStart()` jen vlastník (commit, jde vrátit). `cloneNode` a vkládání ze schránky `startView` odstraňují.

@@ -9,6 +9,7 @@
 - **Kopírovat, vyjmout, vložit:** `Ctrl+C` / `Ctrl+X` / `Ctrl+V` (a tlačítka Domů → Kopírovat / Vyjmout / Vložit, i na telefonu). Víc vybraných témat (`Ctrl` + klik) se vloží každé jako samostatné podtéma cílového tématu – i s podvětvemi, kartou, termíny a přílohami. Dřív se zkopíroval jen text a vložil se jako jedno dlouhé téma. Vložit jde i do jiné mapy (přílohy se zkopírují), text z Wordu nebo e-mailu se vloží jako podtémata podle odsazení a zkopírovaná témata vložíš do Wordu jako odsazený seznam.
 - **Duplikace víc témat najednou:** `Ctrl+D` a Domů → Duplikovat fungují i pro víc vybraných témat.
 - **Mapa si pamatuje pohled:** každá mapa se otevře přiblížená a posunutá tak, jak jsi ji naposledy nechala (zvlášť v každém zařízení). Když by pohled mířil do prázdna, ukáže se celá mapa.
+- **Výchozí pohled mapy:** přibliž a posuň mapu, jak ji mají lidé vidět, a ulož *Zobrazení → Nastavit výchozí*. Mapa se tak otevře každému, se kterým ji sdílíš, i ve veřejném odkazu – na telefonu i na velkém monitoru stejný výřez. Ty sama ve svém zařízení otevíráš mapu tam, kde jsi skončila; k výchozímu pohledu se vrátíš tlačítkem *Výchozí pohled*. Nastavit a zrušit ho může jen vlastník mapy.
 - **Oprava importu .mmp:** centrální téma mapy se načítá správně (MindManager 2002 ho ukládá jinak než ostatní témata). Dřív se jako kořen vzalo první hlavní téma a ostatní hlavní větve skončily o úroveň níž jako jeho podtémata – např. větev *Knihy* s podvětvemi a vedle nich ostatní větve. Ověřeno na dvou skutečných souborech z MindManageru 4.6.
 
 ## v1.13.2 – 8. 12. 2026
