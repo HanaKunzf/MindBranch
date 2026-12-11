@@ -56,7 +56,7 @@ Pořadí sekcí ve skriptu (vyhledej `/* ---------- název`):
 | `SAVED`, `SENT`, `LIVE`, `PEERS` | stav uložení a vysílání sdílené mapy, Realtime kanál, lidé online |
 | `TL` | nastavení Ganttu / časové osy `{scale, all, sx}` |
 
-`localStorage`: `mm.view` (poslední zobrazení), `mm.tlScale` (měřítko Ganttu), `mm.last` (poslední mapa), klíč relace Supabase `sb-<ref>-auth-token`. Uživatelské preference (ceny AI, skrytý průvodce) jsou v `profiles.prefs` (`prices`, `onboardDone`).
+`localStorage`: `mm.view` (poslední zobrazení), `mm.tlScale` (měřítko Ganttu), `mm.last` (poslední mapa), `mb.v.<mapa>` (pohled mapy `{x,y,k,t}` – `restoreView()` při otevření, jinak `fit()`; max. 200 map, nejstarší se mažou), klíč relace Supabase `sb-<ref>-auth-token`. Uživatelské preference (ceny AI, skrytý průvodce) jsou v `profiles.prefs` (`prices`, `onboardDone`).
 
 ## 3.3 Životní cyklus
 
@@ -298,3 +298,7 @@ Export: Markdown osnova (`mdOf` – značky, štítky, `od`/`do`, text, odkazy) 
 
 **Novou metodu backendu**
 1. `makeSupabaseBE` → metoda; 2. mock v `test/e2e_prod.py`; 3. případně RPC v migraci + RLS test.
+
+## Schránka témat
+
+`clipCopy(cut)` / `clipPaste()` / `pasteText()` – obsluhují události `copy`, `cut`, `paste` na dokumentu (mimo pole formulářů, otevřená okna a označený text). `CLIP = {map, lock, ids, nodes, text}` drží v paměti stripnuté větve (`strip()`), `pickTop()` vybere z `MULTI` jen nejvyšší témata v pořadí mapy. Do systémové schránky jde `text` (osnova s tabulátory); když vkládaný text odpovídá `CLIP.text`, vkládá se z `CLIP` (s kartou, termíny, přílohami), jinak se text rozloží na řádky jako podtémata. Při vložení do jiné mapy se soubory příloh stáhnou a nahrají do složky cílové mapy (jako `dupMap`); u zamčené zdrojové nebo cílové mapy se soubory vynechají. Odebrání tématu soubory v úložišti nemaže, takže vyjmout + vložit v jedné mapě přílohy nepřijde. Hromadná duplikace `dupMany(deep)`.
