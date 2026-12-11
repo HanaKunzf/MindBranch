@@ -20,6 +20,8 @@ Platí od 7. 12. 2026. Cíl: méně produkčních nasazení (kredity Netlify), o
 Nastavení Netlify (jednorázově): Project configuration → Build & deploy → Branches and deploy contexts:
 - *Branch deploys:* Let me add individual branches → `vyvoj`
 - *Deploy Previews:* Any pull request against your production branch / branch deploy branches
+- Netlify začne `vyvoj` stavět až při **dalším pushi** po uložení nastavení (už mergnuté PR samo nepřestaví). Stejně tak náhled PR vznikne až po dalším commitu do PR.
+- Kontrola: v *Deploys* se objeví řádek `Branch deploy: vyvoj@…`.
 
 > **Pozor:** náhledy i `vyvoj` používají **produkční Supabase** (stejná databáze, stejné účty). Proto se migrace a serverové funkce nasazují až v den vydání a musí být zpětně kompatibilní se stávající verzí webu (nové sloupce s výchozí hodnotou, žádné mazání, které starý web potřebuje).
 

@@ -56,7 +56,7 @@ Pořadí sekcí ve skriptu (vyhledej `/* ---------- název`):
 | `SAVED`, `SENT`, `LIVE`, `PEERS` | stav uložení a vysílání sdílené mapy, Realtime kanál, lidé online |
 | `TL` | nastavení Ganttu / časové osy `{scale, all, sx}` |
 
-`localStorage`: `mm.view` (poslední zobrazení), `mm.tlScale` (měřítko Ganttu), `mm.last` (poslední mapa), klíč relace Supabase `sb-<ref>-auth-token`. Uživatelské preference (ceny AI, skrytý průvodce) jsou v `profiles.prefs` (`prices`, `onboardDone`).
+`localStorage`: `mm.view` (poslední zobrazení), `mm.tlScale` (měřítko Ganttu), `mm.last` (poslední mapa), `mb.v.<mapa>` (pohled mapy `{x,y,k,t}` – `restoreView()` při otevření, jinak `fit()`; max. 200 map, nejstarší se mažou), klíč relace Supabase `sb-<ref>-auth-token`. Uživatelské preference (ceny AI, skrytý průvodce) jsou v `profiles.prefs` (`prices`, `onboardDone`).
 
 ## 3.3 Životní cyklus
 
@@ -224,9 +224,11 @@ Max. 100 operací v jednom `commit()` (jedno undo). Prompty jsou anglicky s prav
 | MindManager `.mmap` | `parseMMAP` (ZIP → `Document.xml`) | témata, poznámky, priorita, průběh, `StartDate` → `start`, `DueDate` → `due`, zdroje → `who`, odkazy, plovoucí témata pod kořen |
 | XMind `.xmind` | `parseXMind` / `parseXMindXml` | témata, poznámky |
 | FreeMind `.mm`, OPML | `parseFreeMind`, `parseOPML` | témata, poznámky |
-| MindManager 2002–X5 `.mmp` | `parseMMP` (async, `TextDecoder("windows-1250")`, `DecompressionStream("deflate")`) | binární serializace MFC: témata = objekty `TopicC`/`ItemC` (značka třídy, bajt `0x33`, CString), počet potomků = WORD po `0x00 0xFF` před prvním potomkem, odkaz = CString za `0x32`, poznámka prostá (do značky `~`!@#…TeCfMt`) nebo zlib za `dule\x0f\0\0\0`; plovoucí `TopicC` pod kořen; název mapy z hlavičky. Testovací soubor generuje `test/fixtures/make_mmp.py`. |
+| MindManager 2002–X5 `.mmp` | `parseMMP` (async, `TextDecoder("windows-1250")`, `DecompressionStream("deflate")`) | centrální téma = CString za `32 FF 33` v hlavičce před prvním tématem, počet hlavních témat = WORD po `FF` těsně před prvním tématem; binární serializace MFC: témata = objekty `TopicC`/`ItemC` (značka třídy, bajt `0x33`, CString), počet potomků = WORD po `0x00 0xFF` před prvním potomkem, odkaz = CString za `0x32`, poznámka prostá (do značky `~`!@#…TeCfMt`) nebo zlib za `dule\x0f\0\0\0`; plovoucí `TopicC` pod kořen; název mapy z hlavičky. Testovací soubor generuje `test/fixtures/make_mmp.py`. |
 
 **Novinky** – `web/novinky.js` (`window.MB_RELEASES`) generuje `node tools/novinky.mjs` z `CHANGELOG.md`: jen sekce `## vX.Y.Z – datum` (bez „rozpracováno“ a „Provoz“), vynechá technické řádky (`DB:`, `Server:`, `Funkce:`, `Dokumentace`, `Bez změn`, řádky s názvem migrace). `maybeShowNews` po startu porovná `prefs.seenVer` (záloha `localStorage mb.seenVer`) s poslední verzí a ukáže `#nwBanner` s body všech neviděných verzí; úplně nový účet (bez prohlídky, průvodce a s ≤ 1 mapou) jen tiše uloží aktuální verzi. `openAbout` → `#aboutSheet` se všemi verzemi.
+
+**E-mail do mapy** – `#inboxSheet` (`openInbox`, `BE.inboxGet/inboxToken/inboxDisable`), adresa `inboxAddress(název mapy, účet, token)` – stejný formát jako `_shared/inbound.ts`. `pullInbox` (otevření mapy, návrat do okna, každé 2 min; ne u zamčené mapy a jen pro čtení) zavolá `take_inbox_items` a založí karty ve větvi `Příchozí e-maily` (vytvoří ji s ikonou obálky), hned uloží. Úvodní stránka: `loadInboxCounts` → odznak na dlaždici.
 
 **Export Excel / PDF** – `exportXlsx` sestaví .xlsx ručně přes JSZip (inline řetězce, styly: hlavička, datum `d.m.yyyy`, odsazení 1–6 podle úrovně, zalamování textu; ukotvená hlavička, autofiltr). `exportPdf` načte jsPDF 2.5.1 z cdnjs (`loadJsPDF`), `mapCanvas` zkopíruje `#svg` s vypočtenými styly (CSS proměnné a `light-dark()` v obrázku SVG nefungují) dočasně ve světlém vzhledu a bez výběru, vykreslí do canvasu (max. 4200 px) a vloží jako obrázek; hlavička a osnova (`outlinePages`, A4 150 dpi) se kreslí do canvasu, protože standardní písma jsPDF neumí češtinu.
 
@@ -296,3 +298,11 @@ Export: Markdown osnova (`mdOf` – značky, štítky, `od`/`do`, text, odkazy) 
 
 **Novou metodu backendu**
 1. `makeSupabaseBE` → metoda; 2. mock v `test/e2e_prod.py`; 3. případně RPC v migraci + RLS test.
+
+## Schránka témat
+
+`clipCopy(cut)` / `clipPaste()` / `pasteText()` – obsluhují události `copy`, `cut`, `paste` na dokumentu (mimo pole formulářů, otevřená okna a označený text). `CLIP = {map, lock, ids, nodes, text}` drží v paměti stripnuté větve (`strip()`), `pickTop()` vybere z `MULTI` jen nejvyšší témata v pořadí mapy. Do systémové schránky jde `text` (osnova s tabulátory); když vkládaný text odpovídá `CLIP.text`, vkládá se z `CLIP` (s kartou, termíny, přílohami), jinak se text rozloží na řádky jako podtémata. Při vložení do jiné mapy se soubory příloh stáhnou a nahrají do složky cílové mapy (jako `dupMap`); u zamčené zdrojové nebo cílové mapy se soubory vynechají. Odebrání tématu soubory v úložišti nemaže, takže vyjmout + vložit v jedné mapě přílohy nepřijde. Hromadná duplikace `dupMany(deep)`.
+
+## Výchozí pohled
+
+`M.nodes[M.root].startView = {x,y,w,h}` – výřez mapy ve světových souřadnicích (ukládá se s mapou, je v `KEYS`). `openView()` při otevření: vlastník `restoreView() || applyStart() || fit()`, ostatní (sdílená mapa, veřejný náhled) nejdřív `applyStart()`. `applyStart()` vrátí false, když by výřez neukazoval žádné téma. Nastavení `setStart()` / zrušení `clearStart()` jen vlastník (commit, jde vrátit). `cloneNode` a vkládání ze schránky `startView` odstraňují.

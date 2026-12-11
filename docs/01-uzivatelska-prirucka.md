@@ -16,6 +16,7 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 - Zapomenuté heslo obnovíš odkazem na přihlašovací obrazovce.
 - **Můj účet** (ikona účtu vpravo nahoře): změna hesla a e-mailu, vzhled a dvoufázové ověření. Při změně e-mailu přijde potvrzení na starou i novou adresu – e-mail se změní, až potvrdíš oba odkazy.
 - **Dvoufázové ověření (2FA):** Můj účet → *Zapnout dvoufázové ověření* → v ověřovací aplikaci (Google Authenticator, Microsoft Authenticator, 1Password…) naskenuj QR kód → zadej šestimístný kód. Od té doby po heslu (nebo Googlu) zadáváš kód z aplikace. Ověření vyžaduje i databáze – kdo zná jen heslo, k mapám se nedostane. Ztratíš-li telefon, požádej správkyni: v *Uživatelé a pozvánky* ti 2FA zruší a ty si ho zapneš znovu.
+- **Další e-maily:** v Můj účet si můžeš přidat až 5 dalších adres (třeba pracovní). Na každou přijde ověřovací odkaz (platí 24 hodin); po potvrzení z ní můžeš posílat e-maily do map. Přihlašuješ se dál jen hlavním e-mailem. Adresu jde kdykoli odebrat; ověřenou adresu může mít jen jeden účet.
 - **Vzhled:** světlý, tmavý nebo podle nastavení systému – v Můj účet, nebo rychle v menu účtu (*Vzhled: …*). Volba se pamatuje v prohlížeči i v účtu.
 - Na sdíleném počítači se vždy odhlas: ikona účtu vpravo nahoře → **Odhlásit**.
 
@@ -35,14 +36,20 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 | Nové téma vedle | `Enter` (Domů → Téma) |
 | Přejmenovat | dvojklik, `F2`, mezerník, nebo rovnou začni psát |
 | Smazat | `Delete` (smaže i celou větev) |
-| Duplikovat | Domů → Duplikovat. U tématu s podtématy si vybereš: i s podřízenou větví, nebo jen téma. Zkratky `Ctrl+D` (s větví) a `Ctrl+Shift+D` (jen téma). Kopie se objeví hned pod originálem i se značkami, termíny, textem a přílohami. Hlavní téma duplikovat nejde – na to je duplikace celé mapy. |
-| Přesunout | přetáhni téma na jiné téma |
+| Duplikovat | Domů → Duplikovat. U tématu s podtématy si vybereš: i s podřízenou větví, nebo jen téma. Zkratky `Ctrl+D` (s větví) a `Ctrl+Shift+D` (jen téma). Kopie se objeví hned pod originálem i se značkami, termíny, textem a přílohami. Hlavní téma duplikovat nejde – na to je duplikace celé mapy. Funguje i pro víc vybraných témat najednou (`Ctrl` + klik). |
+| Kopírovat, vyjmout, vložit | `Ctrl+C`, `Ctrl+X`, `Ctrl+V` (Domů → Kopírovat / Vyjmout / Vložit). Zkopírují se vybraná témata i s podvětvemi, textem karty, termíny a přílohami. Vyber cílové téma a vlož – každé zkopírované téma se vloží jako jeho samostatné podtéma. Víc témat označíš `Ctrl` + klikem (na telefonu Domů → Vybrat více). Vložit jde i do jiné mapy, přílohy se pak zkopírují; ze zamčené mapy nebo do ní se soubory příloh nepřenášejí. Text z Wordu, e-mailu nebo Notionu se vloží jako podtémata – každý řádek jedno téma, odsazení určí úroveň. Zkopírovaná témata vložíš i do Wordu nebo e-mailu jako odsazený seznam. Hlavní téma jde zkopírovat, ne vyjmout. |
+| Do nové mapy | Domů → Do nové mapy. Vybrané téma se stane hlavním tématem nové mapy i s podvětví, kartou, termíny a přílohami (přílohy se zkopírují). **Přesunout** – větev z mapy zmizí a na jejím místě zůstane téma-odkaz (ikonka ↗ otevře novou mapu). **Zkopírovat** – původní větev zůstane, v okně zadáš název nové mapy a zaškrtneš, co přenést: text karet, přílohy a odkazy, termíny, priorita/průběh/zodpovědný, ikony a štítky. **Jen struktura (šablona)** přenese jen témata – takhle uděláš z hotové mapy (vyber hlavní téma) nebo větve šablonu. Hlavní téma jde jen zkopírovat. Nová mapa má u hlavního tématu ikonku ↗ zpět na původní mapu. Jen vlastník mapy, ne u zamčené mapy. U zkopírovaných termínů se nepřenáší značka exportu do Google Kalendáře – do kalendáře je případně přidej znovu. |
+| Přesunout | přetáhni téma na jiné téma, nebo vyjmi (`Ctrl+X`) a vlož (`Ctrl+V`) |
 | Změnit pořadí | přetáhni téma do prázdného místa nad nebo pod sourozence |
 | Sbalit větev | kolečko u tématu nebo Domů → Sbalit větev |
 | Zpět / znovu | `Ctrl+Z` / `Ctrl+Y` |
 | Pohyb | šipky |
 
 Mapa se po každé změně sama uspořádá a ukládá se automaticky.
+
+**Pohled se pamatuje:** každá mapa se otevře přiblížená a posunutá tak, jak jsi ji naposledy nechala. Pamatuje si to prohlížeč zvlášť v každém zařízení (telefon a počítač mají každý svůj pohled). Kdyby uložený pohled po změnách mapy mířil do prázdna, ukáže se celá mapa; celou mapu zobrazíš i kdykoli přes Domů → Vycentrovat.
+
+**Výchozí pohled:** přibliž a posuň mapu tak, jak ji mají lidé vidět, a klikni na **Zobrazení → Nastavit výchozí**. Mapa se tak otevře každému, se kterým ji sdílíš, i ve veřejném odkazu (na každé obrazovce stejný výřez). Ty sama ve svém zařízení otevíráš mapu tam, kde jsi skončila – výchozí pohled se ti ukáže jen poprvé a kdykoli se k němu vrátíš tlačítkem **Výchozí pohled**. **Zrušit výchozí** ho smaže. Nastavit a zrušit ho může jen vlastník mapy.
 
 **Návrh:** rozvržení Mapa (do obou stran), Vpravo nebo Organigram a barva větve.
 **Zobrazení → Úrovně:** jen hlavní větve, dvě úrovně nebo vše.
@@ -172,6 +179,17 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
   - **PDF:** mapa tak, jak ji vidíš (sbalené větve zůstanou sbalené; vždy ve světlém vzhledu), na stránku A4 nebo u velké mapy A3, a volitelně celá osnova na dalších stránkách (s texty, značkami a odkazy). Text v PDF je jako obrázek – nejde v něm vyhledávat ani kopírovat; na to slouží Excel nebo osnova.
   - **Osnova v Markdownu** (vložíš do Wordu, Notionu, e-mailu) nebo **JSON**.
 
+## 8a. E-mail do mapy
+
+Každá mapa může mít vlastní e-mailovou adresu, podobně jako kanál v Teams. Co na ni přepošleš, objeví se v mapě jako nová karta.
+
+- **Domů → E-mail do mapy** (nebo **⋯ u dlaždice → E-mail do mapy…**) → **Zapnout adresu mapy**. Adresa vypadá třeba `doma.hana.7k3x…@in.mindbranch.cz` – obsahuje název mapy a účtu, aby ji šlo poznat, a tajnou část na konci. Tlačítkem **Kopírovat** ji zkopíruješ, třeba do kontaktů nebo do pravidla pro přeposílání v Gmailu či Outlooku.
+- Přeposlaný e-mail se v mapě objeví ve větvi **Příchozí e-maily** (když větev ještě neexistuje, založí se sama): **předmět** je název karty (bez „Fwd:“, „Re:“ apod.), **text e-mailu** je doplňující text a pod ním odesílatel a čas. Odkazy v textu jsou klikací.
+- E-mail se do mapy přidá při jejím otevření (a když ji máš otevřenou, do dvou minut). Na úvodní stránce je u dlaždice vidět, kolik nových e-mailů čeká.
+- **Kartu založí jen e-mail z adresy tvého účtu** (hlavní, nebo ověřená v *Můj účet → Další e-maily*) – nebo editora, se kterým mapu sdílíš. Cizí pošta i spam se zahodí. Kdyby se adresa dostala k někomu dalšímu, dej **Vyměnit adresu** (stará přestane fungovat), nebo **Vypnout adresu**.
+- Adresa funguje i po přejmenování mapy. Nastavuje ji jen vlastník mapy. **Zamčená mapa** e-maily přijímat nemůže.
+- Přílohy e-mailu se zatím nepřenášejí. Text se ukládá bez formátování, nejvýš 20 000 znaků. Nepřevzaté e-maily se po 30 dnech smažou.
+
 ## 8b. Sdílení a spolupráce
 
 - **Sdílet** (ikona vpravo nahoře v otevřené mapě nebo ⋯ u dlaždice): zadej e-mail uživatele MindBranch a zvol *Může upravovat* nebo *Jen čtení*.
@@ -231,6 +249,10 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 **Funguje to na telefonu?** Ano, včetně přetahování (za úchyt ⋮⋮) a nahrávek z telefonu.
 
 **Jak dostanu mapu do Excelu nebo PDF?** Domů → Export (nebo ⋯ u dlaždice → Exportovat) → Excel (.xlsx) nebo PDF.
+
+**Jak pošlu e-mail do mapy?** Domů → E-mail do mapy → Zapnout adresu mapy, adresu zkopíruj a přepošli na ni e-mail ze svého účtu. Objeví se ve větvi Příchozí e-maily.
+
+**Můžu do mapy posílat i z pracovního e-mailu?** Ano: Můj účet → Další e-maily → přidej adresu a potvrď odkaz, který na ni přijde. Pak z ní e-maily do map projdou.
 
 **Vidí ostatní moje složky?** Ne. Složky jsou jen tvoje, i když do nich dáš mapu, kterou ti někdo sdílí.
 

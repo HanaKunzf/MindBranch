@@ -1,5 +1,5 @@
 """Vyrobí syntetický test/fixtures/ukazka.mmp ve stejné struktuře jako MindManager 2002 (v4.6):
-serializace MFC – třídy TopicC/ItemC, text za bajtem 0x33, počet potomků jako WORD po 0xFF před prvním potomkem,
+serializace MFC – třídy TopicC/ItemC, centrální téma v hlavičce za 32 FF 33, text za bajtem 0x33, počet potomků jako WORD po 0xFF před prvním potomkem,
 odkaz za bajtem 0x32, poznámka buď prostá (se značkou ~`!@#…TeCfMt), nebo zlib za „dule\\x0f\\0\\0\\0“.
 Obsah je vymyšlený (bez dat uživatelů). Spuštění: python3 test/fixtures/make_mmp.py"""
 import zlib, struct, os
@@ -8,6 +8,8 @@ def cs(t):
     b=t.encode('cp1250') if isinstance(t,str) else t
     return (bytes([len(b)]) if len(b)<255 else b'\xff'+struct.pack('<H',len(b)))+b
 out=bytearray(b'\x32'+cs('Výlety a plány')+b'\x1b\x89\xfa4\n'+cs('v4.6.171')+b'\x00'*40)
+# centrální téma: CString za 32 FF 33 v hlavičce dokumentu (ne jako TopicC); počet hlavních témat jako WORD po FF před prvním TopicC
+out+=b'\x20\x00\x32\xff\x33'+cs('Moje cesty')+b'\x00'*24+b'\x0aTaskModule\x0f\x00\x00\x00\xff'+struct.pack('<H',2)
 seen={}
 def topic(cls, text, kids=(), link=None, note=None, znote=None):
     global out
@@ -38,7 +40,8 @@ topic('TopicC','Cestovani',kids=[
     ]),
     T('Kemp u moře',note='Z Arles asi 30 km k moři.'),
 ])
-# plovoucí hlavní téma (TopicC) až po vyčerpání potomků kořene
 topic('TopicC','PLÁN',kids=[T('Květen – Skotsko'),T('Září – Chorvatsko')])
+# plovoucí téma (TopicC) až po vyčerpání hlavních témat centrálního tématu
+topic('TopicC','Nápady na později')
 open(os.path.join(os.path.dirname(__file__),'ukazka.mmp'),'wb').write(out)
 print(len(out),'B')
