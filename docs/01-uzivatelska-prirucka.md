@@ -36,15 +36,18 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 | Nové téma vedle | `Enter` (Domů → Téma) |
 | Přejmenovat | dvojklik, `F2`, mezerník, nebo rovnou začni psát |
 | Smazat | `Delete` (smaže i celou větev) |
-| Duplikovat | Domů → Duplikovat. U tématu s podtématy si vybereš: i s podřízenou větví, nebo jen téma. Zkratky `Ctrl+D` (s větví) a `Ctrl+Shift+D` (jen téma). Kopie se objeví hned pod originálem i se značkami, termíny, textem a přílohami. Hlavní téma duplikovat nejde – na to je duplikace celé mapy. |
+| Duplikovat | Domů → Duplikovat. U tématu s podtématy si vybereš: i s podřízenou větví, nebo jen téma. Zkratky `Ctrl+D` (s větví) a `Ctrl+Shift+D` (jen téma). Kopie se objeví hned pod originálem i se značkami, termíny, textem a přílohami. Hlavní téma duplikovat nejde – na to je duplikace celé mapy. Funguje i pro víc vybraných témat najednou (`Ctrl` + klik). |
+| Kopírovat, vyjmout, vložit | `Ctrl+C`, `Ctrl+X`, `Ctrl+V` (Domů → Kopírovat / Vyjmout / Vložit). Zkopírují se vybraná témata i s podvětvemi, textem karty, termíny a přílohami. Vyber cílové téma a vlož – každé zkopírované téma se vloží jako jeho samostatné podtéma. Víc témat označíš `Ctrl` + klikem (na telefonu Domů → Vybrat více). Vložit jde i do jiné mapy, přílohy se pak zkopírují; ze zamčené mapy nebo do ní se soubory příloh nepřenášejí. Text z Wordu, e-mailu nebo Notionu se vloží jako podtémata – každý řádek jedno téma, odsazení určí úroveň. Zkopírovaná témata vložíš i do Wordu nebo e-mailu jako odsazený seznam. Hlavní téma jde zkopírovat, ne vyjmout. |
 | Do nové mapy | Domů → Do nové mapy. Vybrané téma se stane hlavním tématem nové mapy i s podvětví, kartou, termíny a přílohami (přílohy se zkopírují). **Přesunout** – větev z mapy zmizí a na jejím místě zůstane téma-odkaz (ikonka ↗ otevře novou mapu). **Zkopírovat** – původní větev zůstane, v okně zadáš název nové mapy a zaškrtneš, co přenést: text karet, přílohy a odkazy, termíny, priorita/průběh/zodpovědný, ikony a štítky. **Jen struktura (šablona)** přenese jen témata – takhle uděláš z hotové mapy (vyber hlavní téma) nebo větve šablonu. Hlavní téma jde jen zkopírovat. Nová mapa má u hlavního tématu ikonku ↗ zpět na původní mapu. Jen vlastník mapy, ne u zamčené mapy. U zkopírovaných termínů se nepřenáší značka exportu do Google Kalendáře – do kalendáře je případně přidej znovu. |
-| Přesunout | přetáhni téma na jiné téma |
+| Přesunout | přetáhni téma na jiné téma, nebo vyjmi (`Ctrl+X`) a vlož (`Ctrl+V`) |
 | Změnit pořadí | přetáhni téma do prázdného místa nad nebo pod sourozence |
 | Sbalit větev | kolečko u tématu nebo Domů → Sbalit větev |
 | Zpět / znovu | `Ctrl+Z` / `Ctrl+Y` |
 | Pohyb | šipky |
 
 Mapa se po každé změně sama uspořádá a ukládá se automaticky.
+
+**Pohled se pamatuje:** každá mapa se otevře přiblížená a posunutá tak, jak jsi ji naposledy nechala. Pamatuje si to prohlížeč zvlášť v každém zařízení (telefon a počítač mají každý svůj pohled). Kdyby uložený pohled po změnách mapy mířil do prázdna, ukáže se celá mapa; celou mapu zobrazíš i kdykoli přes Domů → Vycentrovat.
 
 **Návrh:** rozvržení Mapa (do obou stran), Vpravo nebo Organigram a barva větve.
 **Zobrazení → Úrovně:** jen hlavní větve, dvě úrovně nebo vše.
