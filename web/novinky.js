@@ -1,6 +1,44 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.14.0",
+  "date": "11. 12. 2026",
+  "items": [
+   {
+    "t": "E-mail do mapy",
+    "h": "<b>E-mail do mapy:</b> každá mapa může mít vlastní e-mailovou adresu (Domů → E-mail do mapy). Přeposlaný e-mail se objeví jako karta ve větvi <i>Příchozí e-maily</i> – předmět jako název, text e-mailu jako doplňující text. Kartu založí jen e-mail z adresy účtu vlastníka nebo editora mapy; adresu jde vyměnit i vypnout. Na úvodní stránce je u dlaždice počet nových e-mailů."
+   },
+   {
+    "t": "Další e-maily účtu",
+    "h": "<b>Další e-maily účtu:</b> v Můj účet si přidáš až 5 dalších adres (třeba pracovní). Po potvrzení odkazem z nich můžeš posílat e-maily do map. Přihlášení zůstává jen přes hlavní e-mail."
+   },
+   {
+    "t": "Nová mapa z větve",
+    "h": "<b>Nová mapa z větve:</b> Domů → <i>Do nové mapy</i>. Vybrané téma se stane hlavním tématem nové mapy i s podvětví, kartou, termíny a přílohami. <i>Přesunout</i> – v původní mapě po větvi zůstane téma-odkaz, kterým novou mapu otevřeš. <i>Zkopírovat</i> – původní větev zůstane (hlavní téma jde jen zkopírovat); v okně zadáš název nové mapy a zaškrtneš, co přenést (text karet, přílohy a odkazy, termíny, priorita a průběh, ikony a štítky). Tlačítko <i>Jen struktura (šablona)</i> přenese jen témata – hodí se pro použití mapy jako šablony. Nová mapa má u hlavního tématu zpětný odkaz na původní mapu. Jen pro vlastníka mapy, ne u zamčené mapy."
+   },
+   {
+    "t": "Kopírovat, vyjmout, vložit",
+    "h": "<b>Kopírovat, vyjmout, vložit:</b> <code>Ctrl+C</code> / <code>Ctrl+X</code> / <code>Ctrl+V</code> (a tlačítka Domů → Kopírovat / Vyjmout / Vložit, i na telefonu). Víc vybraných témat (<code>Ctrl</code> + klik) se vloží každé jako samostatné podtéma cílového tématu – i s podvětvemi, kartou, termíny a přílohami. Dřív se zkopíroval jen text a vložil se jako jedno dlouhé téma. Vložit jde i do jiné mapy (přílohy se zkopírují), text z Wordu nebo e-mailu se vloží jako podtémata podle odsazení a zkopírovaná témata vložíš do Wordu jako odsazený seznam."
+   },
+   {
+    "t": "Duplikace víc témat najednou",
+    "h": "<b>Duplikace víc témat najednou:</b> <code>Ctrl+D</code> a Domů → Duplikovat fungují i pro víc vybraných témat."
+   },
+   {
+    "t": "Mapa si pamatuje pohled",
+    "h": "<b>Mapa si pamatuje pohled:</b> každá mapa se otevře přiblížená a posunutá tak, jak jsi ji naposledy nechala (zvlášť v každém zařízení). Když by pohled mířil do prázdna, ukáže se celá mapa."
+   },
+   {
+    "t": "Výchozí pohled mapy",
+    "h": "<b>Výchozí pohled mapy:</b> přibliž a posuň mapu, jak ji mají lidé vidět, a ulož <i>Zobrazení → Nastavit výchozí</i>. Mapa se tak otevře každému, se kterým ji sdílíš, i ve veřejném odkazu – na telefonu i na velkém monitoru stejný výřez. Ty sama ve svém zařízení otevíráš mapu tam, kde jsi skončila; k výchozímu pohledu se vrátíš tlačítkem <i>Výchozí pohled</i>. Nastavit a zrušit ho může jen vlastník mapy."
+   },
+   {
+    "t": "Oprava importu .mmp",
+    "h": "<b>Oprava importu .mmp:</b> centrální téma mapy se načítá správně (MindManager 2002 ho ukládá jinak než ostatní témata). Dřív se jako kořen vzalo první hlavní téma a ostatní hlavní větve skončily o úroveň níž jako jeho podtémata – např. větev <i>Knihy</i> s podvětvemi a vedle nich ostatní větve. Ověřeno na dvou skutečných souborech z MindManageru 4.6."
+   }
+  ]
+ },
+ {
   "v": "1.13.2",
   "date": "8. 12. 2026",
   "items": [
