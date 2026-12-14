@@ -29,7 +29,7 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
   - **Domů:** Schránka (Vložit, Kopírovat, Vyjmout), Písmo (Tučné, Kurzíva, Podtržené, Zvýraznit), Témata (Podtéma, Téma, Přejmenovat, Odstranit, Duplikovat), Výběr (Vybrat více, Sbalit větev, Vycentrovat).
   - **Vložení:** Karta (Karta, Rozbalit), Do tématu (Termín, Příloha, Odkaz, Štítek – otevřou kartu tématu rovnou na daném poli), Větev (Do nové mapy).
   - **Značky:** Priorita, Průběh úkolu, Ikony, Bez značek.
-  - **Vzhled:** Zobrazení (Mapa, Osnova, Kalendář, Gantt…), Rozvržení (Mindmapa, Vpravo, Organigram), Barva větve, Filtr, Úrovně mapy, Pohled.
+  - **Vzhled:** Zobrazení (Mapa, Osnova, Kalendář, Gantt…), Rozvržení (Mindmapa, Vpravo, Organigram), Barva větve, Filtr (priorita, stav, důležitost, štítky), Úrovně mapy, Pohled.
   - **AI:** Nápady, Rozdělit na kroky, Najít rizika, Uspořádat, Nová mapa z AI, Z audia / videa.
   - Na telefonu nebo v úzkém okně se pás karet posouvá do strany (vpravo vybledne, když pokračuje) a pamatuje si, kde jsi na každé kartě skončila.
 - **Záložky map:** když máš otevřené aspoň dvě mapy, pod pásem karet je pruh záložek (na telefonu tlačítko s počtem map vedle názvu mapy).
@@ -103,7 +103,7 @@ Karta **Vzhled**, skupina **Zobrazení**:
 
 Ve všech pohledech funguje filtr podle hlavní větve. Na telefonu se přetahuje za úchyt ⋮⋮.
 
-**Filtr podle štítku nebo ikony:** klik na štítek v kartě nebo **Vzhled → Štítek** (přehled všech použitých ikon a štítků s počty – např. všechno, co je potřeba *Zavolat*). Témata se štítkem se zvýrazní, ostatní ztlumí a sbalené větve se rozbalí; v kalendáři a na nástěnkách se ostatní skryjí. Filtr zrušíš křížkem v liště nahoře.
+**Filtr v mapě:** **Vzhled → Filtr** nabídne **prioritu 1–3**, **stav úkolu** (Bez stavu, K udělání, Rozpracováno, Hotovo), **důležitost a ikony** (Důležité, Zavolat, Čeká se, Napsat, Otázka) a všechny **štítky** z mapy – u každé volby je počet témat. Štítek jde vybrat i klikem v kartě tématu. Odpovídající témata se zvýrazní, ostatní ztlumí a sbalené větve se rozbalí; v kalendáři a na nástěnkách se ostatní skryjí. Filtr zrušíš křížkem v liště nahoře.
 
 ## 7. AI
 

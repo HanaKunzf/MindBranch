@@ -1,5 +1,8 @@
 # Historie verzí
 
+## v1.16.1 – 14. 12. 2026
+- **Filtr v mapě i podle priority, stavu a důležitosti:** Vzhled → Filtr nabízí Prioritu 1–3, stav úkolu (Bez stavu, K udělání, Rozpracováno, Hotovo), důležitost a ikony a štítky, vše s počty. Odpovídající témata se v mapě zvýrazní, ostatní ztlumí.
+
 ## v1.16.0 – 14. 12. 2026
 - **Pás karet podle Wordu a Excelu:** karty **Soubor** (Sdílet, Export, Zámek, E-mail do mapy), **Domů** (Schránka, Písmo, Témata, Výběr), **Vložení** (Karta; Termín, Příloha, Odkaz, Štítek rovnou do karty tématu; Do nové mapy), **Značky**, **Vzhled** (zobrazení, rozvržení Mindmapa / Vpravo / Organigram, barva větve, filtr, úrovně, pohled) a **AI**. Podnět Romana.
 - **Zvýraznit** a **Barva větve** jsou dělená tlačítka: klik použije poslední barvu, šipka otevře paletu.
