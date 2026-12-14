@@ -1,6 +1,20 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.16.2",
+  "date": "14. 12. 2026",
+  "items": [
+   {
+    "t": "Oprava: mapy „mizely“ z úvodní stránky.",
+    "h": "<b>Oprava: mapy „mizely“ z úvodní stránky.</b> Chrome do pole hledání sám doplňoval uložený e-mail, takže hledání nic nenašlo. Hledání má teď automatické doplňování vypnuté a klik na <b>Moje mapy</b> nebo <b>Všechny mapy</b> hledání vždy vymaže. Podnět Romana."
+   },
+   {
+    "t": "Oprava: Chrome nabízel uložit heslo s názvem větve jako jménem.",
+    "h": "<b>Oprava: Chrome nabízel uložit heslo s názvem větve jako jménem.</b> Heslo k mapě a API klíče jsou teď maskovaná pole, která prohlížeč nepovažuje za přihlášení – nenabízí jejich uložení ani do nich nedoplňuje heslo k účtu."
+   }
+  ]
+ },
+ {
   "v": "1.16.1",
   "date": "14. 12. 2026",
   "items": [
