@@ -1146,7 +1146,10 @@ with sync_playwright() as p:
     pg.click('#mtabs .mt.on [data-mtx]'); pg.wait_for_timeout(700)
     check('záložky: zavření aktivní otevře sousední mapu', pg.evaluate("__mm.M.id") != 'map-beta02' and pg.locator('[data-mt="map-beta02"]').count() == 0 and pg.locator('#home').is_hidden())
     # adresa ?mapa= při načtení stránky
-    pg.goto(URL + '?mapa=map-beta02'); pg.wait_for_timeout(1500)
+    pg.goto(URL + '?mapa=map-beta02')
+    try: pg.wait_for_function("window.__mm&&__mm.M&&__mm.M.id==='map-beta02'&&document.getElementById('home').hidden", timeout=8000)
+    except Exception: pass
+    pg.wait_for_timeout(200)
     check('adresa: ?mapa=<id> otevře mapu po načtení', pg.evaluate("__mm.M.id") == 'map-beta02' and pg.locator('#home').is_hidden() and qs() == '?mapa=map-beta02')
     pg.goto(URL + '?mapa=neexistuje-123'); pg.wait_for_timeout(1500)
     check('adresa: neexistující mapa = hláška a úvodní stránka', pg.locator('#home').is_visible() and 'nepodařilo otevřít' in pg.inner_text('#msg') and qs() == '')
