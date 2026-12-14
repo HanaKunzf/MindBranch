@@ -56,7 +56,7 @@ Pořadí sekcí ve skriptu (vyhledej `/* ---------- název`):
 | `SAVED`, `SENT`, `LIVE`, `PEERS` | stav uložení a vysílání sdílené mapy, Realtime kanál, lidé online |
 | `TL` | nastavení Ganttu / časové osy `{scale, all, sx}` |
 
-`localStorage`: `mm.view` (poslední zobrazení), `mm.tlScale` (měřítko Ganttu), `mm.last` (poslední mapa), `mb.v.<mapa>` (pohled mapy `{x,y,k,t}` – `restoreView()` při otevření, jinak `fit()`; max. 200 map, nejstarší se mažou), klíč relace Supabase `sb-<ref>-auth-token`. Uživatelské preference (ceny AI, skrytý průvodce) jsou v `profiles.prefs` (`prices`, `onboardDone`).
+`localStorage`: `mm.view` (poslední zobrazení), `mm.tlScale` (měřítko Ganttu), `mm.last` (poslední mapa), `mb.tabs.<uživatel>` (záložky otevřených map `[{id, t}]`, max. 12 – `loadTabs`, `tabOpen`, `tabClose`, `renderTabs`; adresa `?mapa=<id>` přes `setUrl()` / `openWanted()`, zálohovaná v `sessionStorage mb.want` kvůli přihlášení přes Google; `BroadcastChannel('mb-tabs')` upozorní na stejnou nesdílenou mapu ve dvou záložkách), `mb.v.<mapa>` (pohled mapy `{x,y,k,t}` – `restoreView()` při otevření, jinak `fit()`; max. 200 map, nejstarší se mažou), klíč relace Supabase `sb-<ref>-auth-token`. Uživatelské preference (ceny AI, skrytý průvodce) jsou v `profiles.prefs` (`prices`, `onboardDone`).
 
 ## 3.3 Životní cyklus
 
@@ -94,6 +94,7 @@ Mapa se ukládá jako `maps.data = {root, nodes}`; ostatní metadata jsou sloupc
 | `priority` | 1–3 | značka priority |
 | `progress` | 0 / 50 / 100 (AI zaokrouhluje na 25) | průběh úkolu |
 | `icons` | pole z `phone`, `wait`, `mail`, `alert`, `question` (pořadí podle `MKI`) | ikony; `iconsOf(n)` vrací jen platné, `setIcon(k)` přepíná u výběru, filtr `TAGF='§<k>'`; import mapuje ikony MindManageru/FreeMindu přes `iconFrom()` |
+| `fmt` | `{b, i, u, hl}` | formát celého tématu: tučné, kurzíva, podtržení (1), zvýraznění `hl` = klíč palety `HL` (`y`, `g`, `b`, `p`, `o`). `fmtOf(n)` vrací jen platné hodnoty, `setFmt(k, v)` mění výběr (`targets()`); prázdný objekt se maže. Měření (`measure`) počítá s tučným a kurzívou, zvýraznění = `rect.hl` pod každým řádkem textu |
 | `desc` | text | doplňující text (max ~4 000 znaků z AI) |
 | `files` | pole | přílohy (`kind: file` s cestou ve Storage, nebo `kind: link`) |
 | `start` | `YYYY-MM-DD` | začátek úkolu (Gantt, časová osa, vícedenní událost v kalendáři) |

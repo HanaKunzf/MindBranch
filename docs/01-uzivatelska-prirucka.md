@@ -25,6 +25,7 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 - **Horní lišta:** název mapy (klikni a přepiš), stav ukládání, zpět/znovu, nápověda, účet.
 - **Úvodní stránka (klik na logo):** všechny mapy jako dlaždice – ikona, název, popis a čas poslední úpravy. Vyhledávání (i bez diakritiky) a řazení podle data nebo názvu.
 - **Pás karet (ribbon):** Domů, Značky, Návrh, Zobrazení, AI.
+- **Záložky map:** když máš otevřené aspoň dvě mapy, pod pásem karet je pruh záložek (na telefonu tlačítko s počtem map vedle názvu mapy).
 - **Plocha:** mapa. Tažením posouváš, kolečkem nebo dvěma prsty přibližuješ.
 - **Dole:** pole pro pokyny AI.
 
@@ -39,7 +40,7 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 | Duplikovat | Domů → Duplikovat. U tématu s podtématy si vybereš: i s podřízenou větví, nebo jen téma. Zkratky `Ctrl+D` (s větví) a `Ctrl+Shift+D` (jen téma). Kopie se objeví hned pod originálem i se značkami, termíny, textem a přílohami. Hlavní téma duplikovat nejde – na to je duplikace celé mapy. Funguje i pro víc vybraných témat najednou (`Ctrl` + klik). |
 | Kopírovat, vyjmout, vložit | `Ctrl+C`, `Ctrl+X`, `Ctrl+V` (Domů → Kopírovat / Vyjmout / Vložit). Zkopírují se vybraná témata i s podvětvemi, textem karty, termíny a přílohami. Vyber cílové téma a vlož – každé zkopírované téma se vloží jako jeho samostatné podtéma. Víc témat označíš `Ctrl` + klikem (na telefonu Domů → Vybrat více). Vložit jde i do jiné mapy, přílohy se pak zkopírují; ze zamčené mapy nebo do ní se soubory příloh nepřenášejí. Text z Wordu, e-mailu nebo Notionu se vloží jako podtémata – každý řádek jedno téma, odsazení určí úroveň. Zkopírovaná témata vložíš i do Wordu nebo e-mailu jako odsazený seznam. Hlavní téma jde zkopírovat, ne vyjmout. |
 | Do nové mapy | Domů → Do nové mapy. Vybrané téma se stane hlavním tématem nové mapy i s podvětví, kartou, termíny a přílohami (přílohy se zkopírují). **Přesunout** – větev z mapy zmizí a na jejím místě zůstane téma-odkaz (ikonka ↗ otevře novou mapu). **Zkopírovat** – původní větev zůstane, v okně zadáš název nové mapy a zaškrtneš, co přenést: text karet, přílohy a odkazy, termíny, priorita/průběh/zodpovědný, ikony a štítky. **Jen struktura (šablona)** přenese jen témata – takhle uděláš z hotové mapy (vyber hlavní téma) nebo větve šablonu. Hlavní téma jde jen zkopírovat. Nová mapa má u hlavního tématu ikonku ↗ zpět na původní mapu. Jen vlastník mapy, ne u zamčené mapy. U zkopírovaných termínů se nepřenáší značka exportu do Google Kalendáře – do kalendáře je případně přidej znovu. |
-| Přesunout | přetáhni téma na jiné téma, nebo vyjmi (`Ctrl+X`) a vlož (`Ctrl+V`) |
+| Přesunout | přetáhni téma na jiné téma, nebo vyjmi (`Ctrl+X`) a vlož (`Ctrl+V`). Víc vybraných témat (`Ctrl` + klik, na telefonu Domů → Vybrat více) přesuneš najednou: přetáhni kterékoli z nich na cílové téma. Když táhneš k okraji obrazovky, mapa se posouvá za tebou – pustit tak jde i na téma, které na začátku nebylo vidět. |
 | Změnit pořadí | přetáhni téma do prázdného místa nad nebo pod sourozence |
 | Sbalit větev | kolečko u tématu nebo Domů → Sbalit větev |
 | Zpět / znovu | `Ctrl+Z` / `Ctrl+Y` |
@@ -51,7 +52,7 @@ Mapa se po každé změně sama uspořádá a ukládá se automaticky.
 
 **Výchozí pohled:** přibliž a posuň mapu tak, jak ji mají lidé vidět, a klikni na **Zobrazení → Nastavit výchozí**. Mapa se tak otevře každému, se kterým ji sdílíš, i ve veřejném odkazu (na každé obrazovce stejný výřez). Ty sama ve svém zařízení otevíráš mapu tam, kde jsi skončila – výchozí pohled se ti ukáže jen poprvé a kdykoli se k němu vrátíš tlačítkem **Výchozí pohled**. **Zrušit výchozí** ho smaže. Nastavit a zrušit ho může jen vlastník mapy.
 
-**Návrh:** rozvržení Mapa (do obou stran), Vpravo nebo Organigram a barva větve.
+**Návrh:** rozvržení Mapa (do obou stran), Vpravo nebo Organigram a barva větve. Ve skupině **Písmo** nastavíš celému tématu tučné (`Ctrl+B`), kurzívu (`Ctrl+I`), podtržení (`Ctrl+U`) a zvýraznění v pěti barvách (třeba podle priority nebo místa, kde věc vyřešíš). Platí i pro víc vybraných témat najednou a formát se přenese při kopírování.
 **Zobrazení → Úrovně:** jen hlavní větve, dvě úrovně nebo vše.
 
 ## 4. Značky a hromadné úpravy
@@ -74,7 +75,7 @@ Kliknutím na téma se na počítači vpravo otevře jeho karta (na telefonu př
 - **Značky:** priorita a průběh (viz kapitola 4).
 - **Štítky:** napiš štítek a stiskni `Enter` (víc najednou oddělíš čárkou). Aplikace našeptává štítky, které už v mapě jsou; odebereš je křížkem nebo `Backspace`. V mapě se štítky zobrazí jako `#štítek`.
 - **Klikací odkazy:** adresa začínající `http://`, `https://` nebo `www.` v názvu tématu nebo v doplňujícím textu se rozpozná sama. V mapě se u tématu ukáže ikonka ↗ (s počtem, když je odkazů víc) – klik otevře odkaz v nové záložce, u více odkazů nabídne výběr. Stejná ikonka je v seznamových pohledech (osnova, kanban…). V kartě i v rozbalené kartě v mapě jsou odkazy klikací přímo v textu – v kartě se text upravuje po kliknutí do textu mimo odkaz nebo na tužku ✎. Odkazů může být v jednom textu kolik chceš. Holá doména bez `www` (např. `firma.cz`) se odkazem nestane, aby z textu bez mezery za tečkou nevznikl odkaz omylem – napiš `www.firma.cz` nebo `https://firma.cz`. Odkazy v přílohách jdou v rozbalené kartě v mapě taky rozkliknout.
-- **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory vidíš ty a lidé, se kterými mapu sdílíš.
+- **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory vidíš ty a lidé, se kterými mapu sdílíš. Klik na přílohu ji otevře v nové záložce prohlížeče: obrázky, PDF, text, audio a video prohlížeč rovnou zobrazí, ostatní soubory (Word, Excel…) stáhne.
 - **Termín a trvání:** *Začátek* a *Konec / termín* (obojí nepovinné), čas (nepovinný), délka, kdo zodpovídá. Po termínu se datum zbarví červeně. Úkol se začátkem i koncem se v Ganttu a na časové ose ukáže jako pruh, jen s koncem jako milník ◆.
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
 - **Upozornění** si nastavíš v kalendáři (použije se jeho výchozí). Aplikace sama e-maily ani notifikace neposílá.
@@ -139,6 +140,8 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 
 ## 8. Mapy, import a export
 
+- **Záložky otevřených map:** jakmile otevřeš druhou mapu, objeví se pod pásem karet pruh se záložkami map, se kterými pracuješ. Klik přepne mapu (rozpracovaná se předtím uloží), ✕ záložku zavře (prostředním tlačítkem myši taky). Na telefonu je místo pruhu tlačítko s počtem map vedle názvu mapy. Záložky si pamatuje prohlížeč, maximálně 12.
+- **Adresa mapy:** každá otevřená mapa má v adrese `?mapa=…`. Dáš si ji do oblíbených, nebo ji pošleš kolegovi, se kterým mapu sdílíš (bez sdílení ji neotevře). `Ctrl` + klik na dlaždici (nebo kolečkem myši) otevře mapu v nové záložce prohlížeče. Stejnou mapu ale neupravuj ve dvou záložkách najednou – aplikace na to upozorní, jinak by si změny přepisovaly.
 - **Úvodní stránka → dlaždice:** klik mapu otevře. Přes **⋯** změníš název, popis a ikonu (18 na výběr), přesuneš mapu do složky, zduplikuješ ji, exportuješ nebo smažeš (s potvrzením).
 - **Složky:** nad dlaždicemi je řádek složek – *Všechny mapy*, tvoje složky a *Bez složky*. Novou složku založíš polem **Nová složka** (nebo rovnou v nabídce ⋯ → Přesunout do složky). Mapu do složky dáš přes **⋯ → Přesunout do složky**. U otevřené složky jde **Přejmenovat** a **Smazat složku** – smažeš jen složku, mapy zůstanou v *Bez složky*. Nová mapa založená uvnitř složky se do ní rovnou zařadí. Hledání prohledává vždy všechny složky. Složky jsou jen tvoje (uložené v tvém účtu) – můžeš do nich řadit i mapy, které ti někdo sdílí, a on to nevidí. Jedna mapa je vždy nejvýš v jedné složce.
 - **⋯ → Duplikovat mapu:** vytvoří tvou vlastní kopii „… (kopie)“ i se všemi přílohami (zkopírují se, takže smazání jedné mapy druhé nevadí). Jde to i u mapy, kterou ti někdo sdílí. Zamčenou mapu duplikovat nejde – nejdřív zruš zámek.
@@ -247,6 +250,12 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 **Proč nevidím AI funkce?** Nemáš uložený klíč. Spodní tlačítko „Nastavit AI“ tě dovede do nastavení.
 
 **Funguje to na telefonu?** Ano, včetně přetahování (za úchyt ⋮⋮) a nahrávek z telefonu.
+
+**Jde přílohu otevřít rovnou ve Wordu nebo Excelu bez stahování?** Ne – webová aplikace z bezpečnostních důvodů nemůže spouštět programy v počítači. Prohlížeč to ale umí za tebe: v Chrome nebo Edge po prvním stažení klikni u staženého souboru na ⋮ → *Vždy otevírat soubory tohoto typu*, ve Firefoxu nastav program v *Nastavení → Aplikace*. Příště se soubor po kliknutí otevře sám.
+
+**Jde zvýraznit jen část textu tématu?** Ne, písmo (tučné, kurzíva, podtržení, zvýraznění) platí pro celé téma. Pro rychlou orientaci můžeš kombinovat zvýraznění s ikonami, štítky a prioritou.
+
+**Můžu mít stejnou mapu otevřenou ve dvou záložkách prohlížeče?** Otevřít ano, ale upravuj ji jen v jedné – jinak si záložky změny navzájem přepíšou. Aplikace na to upozorní. Sdílené mapy se synchronizují živě.
 
 **Jak dostanu mapu do Excelu nebo PDF?** Domů → Export (nebo ⋯ u dlaždice → Exportovat) → Excel (.xlsx) nebo PDF.
 
