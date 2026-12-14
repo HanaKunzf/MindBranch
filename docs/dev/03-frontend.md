@@ -56,7 +56,7 @@ Pořadí sekcí ve skriptu (vyhledej `/* ---------- název`):
 | `SAVED`, `SENT`, `LIVE`, `PEERS` | stav uložení a vysílání sdílené mapy, Realtime kanál, lidé online |
 | `TL` | nastavení Ganttu / časové osy `{scale, all, sx}` |
 
-`localStorage`: `mm.view` (poslední zobrazení), `mm.tlScale` (měřítko Ganttu), `mm.last` (poslední mapa), `mb.v.<mapa>` (pohled mapy `{x,y,k,t}` – `restoreView()` při otevření, jinak `fit()`; max. 200 map, nejstarší se mažou), klíč relace Supabase `sb-<ref>-auth-token`. Uživatelské preference (ceny AI, skrytý průvodce) jsou v `profiles.prefs` (`prices`, `onboardDone`).
+`localStorage`: `mm.view` (poslední zobrazení), `mm.tlScale` (měřítko Ganttu), `mm.last` (poslední mapa), `mb.tabs.<uživatel>` (záložky otevřených map `[{id, t}]`, max. 12 – `loadTabs`, `tabOpen`, `tabClose`, `renderTabs`; adresa `?mapa=<id>` přes `setUrl()` / `openWanted()`, zálohovaná v `sessionStorage mb.want` kvůli přihlášení přes Google; `BroadcastChannel('mb-tabs')` upozorní na stejnou nesdílenou mapu ve dvou záložkách), `mb.v.<mapa>` (pohled mapy `{x,y,k,t}` – `restoreView()` při otevření, jinak `fit()`; max. 200 map, nejstarší se mažou), klíč relace Supabase `sb-<ref>-auth-token`. Uživatelské preference (ceny AI, skrytý průvodce) jsou v `profiles.prefs` (`prices`, `onboardDone`).
 
 ## 3.3 Životní cyklus
 
