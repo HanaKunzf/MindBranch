@@ -51,7 +51,7 @@ Mapa se po každé změně sama uspořádá a ukládá se automaticky.
 
 **Výchozí pohled:** přibliž a posuň mapu tak, jak ji mají lidé vidět, a klikni na **Zobrazení → Nastavit výchozí**. Mapa se tak otevře každému, se kterým ji sdílíš, i ve veřejném odkazu (na každé obrazovce stejný výřez). Ty sama ve svém zařízení otevíráš mapu tam, kde jsi skončila – výchozí pohled se ti ukáže jen poprvé a kdykoli se k němu vrátíš tlačítkem **Výchozí pohled**. **Zrušit výchozí** ho smaže. Nastavit a zrušit ho může jen vlastník mapy.
 
-**Návrh:** rozvržení Mapa (do obou stran), Vpravo nebo Organigram a barva větve.
+**Návrh:** rozvržení Mapa (do obou stran), Vpravo nebo Organigram a barva větve. Ve skupině **Písmo** nastavíš celému tématu tučné (`Ctrl+B`), kurzívu (`Ctrl+I`), podtržení (`Ctrl+U`) a zvýraznění v pěti barvách (třeba podle priority nebo místa, kde věc vyřešíš). Platí i pro víc vybraných témat najednou a formát se přenese při kopírování.
 **Zobrazení → Úrovně:** jen hlavní větve, dvě úrovně nebo vše.
 
 ## 4. Značky a hromadné úpravy
