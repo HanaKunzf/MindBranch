@@ -1986,7 +1986,10 @@ $('#fSetPw').addEventListener('submit',async e=>{e.preventDefault();const a=$('#
 async function openWanted(l){let id=URLMAP;try{id=id||sessionStorage.getItem('mb.want')||'';sessionStorage.removeItem('mb.want')}catch(_){}if(!id||!TABRE.test(id))return;
   let ok=l.some(m=>m.id===id);if(!ok){try{ok=!!(await BE.loadMap(id))}catch(_){ok=false}}
   if(ok)await openFromHome(id);else{setUrl(null);say('Mapu z odkazu se nepodařilo otevřít – neexistuje, nebo k ní nemáš přístup.',true)}}
-async function startApp(){if(location.search==='?prihlaseni')history.replaceState(null,'',location.pathname);
+/* Po použití hesla vyprázdnit pole. Chrome jinak bere každou změnu adresy (?mapa=<id> při otevření mapy) jako odeslání
+   přihlášení a pořád dokola nabízí uložit heslo. */
+function clearPw(...ids){for(const i of ids.length?ids.map(x=>$(x)):document.querySelectorAll('input[type=password]'))if(i)i.value=''}
+async function startApp(){clearPw();$('#aCode').value='';if(location.search==='?prihlaseni')history.replaceState(null,'',location.pathname);
   if(BE.mfaState){let ms=null;try{ms=await BE.mfaState()}catch(_){}if(ms&&ms.next==='aal2'&&ms.current!=='aal2'&&ms.totp.length){MFAF=ms.totp[0];showAuth('mfa');setTimeout(()=>$('#aCode').focus(),30);return}}
 PROFILE=await BE.getProfile();if(PROFILE.disabled){await BE.signOut();showAuth('login');aMsg('Účet je zablokovaný.',true);return}
   if(PROFILE.prefs?.theme&&PROFILE.prefs.theme!==curTheme())applyTheme(PROFILE.prefs.theme);else applyTheme(curTheme());ME={id:PROFILE.id,email:PROFILE.email};$('#auth').hidden=true;$('#bAsk').hidden=false;$('#amWho').textContent=PROFILE.email||'';$('#amAdm').hidden=PROFILE.role!=='admin';
@@ -2198,7 +2201,7 @@ $('#lkDo').onclick=async()=>{const pw=$('#lkPw').value,err=pwOk(pw,$('#lkPw2').v
   try{if(BE.getLink){const l=await BE.getLink(M.id);if(l)return st('#lkSt','Mapa má veřejný odkaz. Nejdřív ho zruš v okně Sdílet.','err')}}catch(_){}
   $('#lkDo').disabled=true;st('#lkSt','Zamykám… (může chvíli trvat)');let old=[];
   try{await saveNowAwait();const dek=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);const meta=await lkWrap(pw,dek);
-    LOCKS.set(M.id,{dek,meta});old=await lkConvertFiles(true,dek);M.lock=true;undo=[];redo=[];await saveNowAwait();
+    clearPw('#lkPw','#lkPw2');LOCKS.set(M.id,{dek,meta});old=await lkConvertFiles(true,dek);M.lock=true;undo=[];redo=[];await saveNowAwait();
     for(const p of old)BE.removeFile(p).catch(()=>{});$('#lockSheet').hidden=true;syncShareUI();syncUI();say('Mapa je zamčená. Bez hesla ji nikdo neotevře – heslo si dobře ulož.')}
   catch(e){M.lock=false;LOCKS.delete(M.id);st('#lkSt','Zamknutí se nepodařilo: '+(e?.message||''),'err')}finally{$('#lkDo').disabled=false}};
 $('#lkChange').onclick=async()=>{const pw=$('#lkNew').value,err=pwOk(pw,$('#lkNew2').value);if(err)return st('#lkSt',err,'err');
@@ -2211,7 +2214,7 @@ $('#lkRemove').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.d
 let unlockWait=null;
 function askUnlock(m){return new Promise(res=>{unlockWait={m,res};$('#ulMap').textContent=`„${m.title||'Bez názvu'}“`;$('#ulPw').value='';st('#ulSt','');$('#unlockSheet').hidden=false;setTimeout(()=>$('#ulPw').focus(),30)})}
 $('#ulForm').addEventListener('submit',async e=>{e.preventDefault();if(!unlockWait)return;const {m,res}=unlockWait;st('#ulSt','Odemykám…');$('#ulGo').disabled=true;
-  try{const o=await lkOpenMap(m.enc,$('#ulPw').value);if(!o){st('#ulSt','Nesprávné heslo.','err');return}LOCKS.set(m.id,{dek:o.dek,meta:o.meta});unlockWait=null;$('#unlockSheet').hidden=true;res({...m,root:o.root,nodes:o.nodes,lock:true})}
+  try{const o=await lkOpenMap(m.enc,$('#ulPw').value);if(!o){st('#ulSt','Nesprávné heslo.','err');return}clearPw('#ulPw');LOCKS.set(m.id,{dek:o.dek,meta:o.meta});unlockWait=null;$('#unlockSheet').hidden=true;res({...m,root:o.root,nodes:o.nodes,lock:true})}
   catch(err){st('#ulSt','Mapu se nepodařilo odemknout: '+(err?.message||''),'err')}finally{$('#ulGo').disabled=false}});
 $('#unlockSheet').addEventListener('click',e=>{if(e.target.id==='unlockSheet')$('#ulCancel').click()});
 $('#ulCancel').onclick=()=>{if(!unlockWait)return;const {res}=unlockWait;unlockWait=null;$('#unlockSheet').hidden=true;res(null)};
