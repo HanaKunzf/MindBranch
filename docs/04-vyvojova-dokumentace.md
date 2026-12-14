@@ -84,4 +84,4 @@ Tajné hodnoty (service role klíč, `KEY_ENCRYPTION_SECRET`, `RESEND_API_KEY`, 
 | **role k mapě** | `owner` / `editor` / `viewer` (funkce `map_role`) |
 | **patch** | rozdíl po jednotlivých uzlech (`{up, del, meta}`), kterým se ukládají a vysílají změny sdílených map |
 | **veřejný odkaz** | `https://…/#v=<64 hex>` – náhled jen ke čtení bez účtu |
-| **ribbon** | pás karet s tlačítky (Domů, Značky, Návrh, Zobrazení, AI) |
+| **ribbon** | pás karet s tlačítky (Soubor, Domů, Vložení, Značky, Vzhled, AI) |

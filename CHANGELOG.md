@@ -1,5 +1,11 @@
 # Historie verzí
 
+## v1.16.0 – 14. 12. 2026
+- **Pás karet podle Wordu a Excelu:** karty **Soubor** (Sdílet, Export, Zámek, E-mail do mapy), **Domů** (Schránka, Písmo, Témata, Výběr), **Vložení** (Karta; Termín, Příloha, Odkaz, Štítek rovnou do karty tématu; Do nové mapy), **Značky**, **Vzhled** (zobrazení, rozvržení Mindmapa / Vpravo / Organigram, barva větve, filtr, úrovně, pohled) a **AI**. Podnět Romana.
+- **Zvýraznit** a **Barva větve** jsou dělená tlačítka: klik použije poslední barvu, šipka otevře paletu.
+- **Telefon a úzké okno:** popisky skupin, přichycení ke skupinám, vybledlý okraj, když pás karet pokračuje, a paměť polohy pro každou kartu. V úzkém okně na počítači jsou Úrovně mapy a Pohled malá tlačítka.
+- **Oprava:** Chrome po přihlášení heslem nabízel uložit heslo při každém otevření mapy. Pole s heslem se teď po přihlášení, nastavení hesla, zamčení i odemčení mapy vyprázdní.
+
 ## v1.15.0 – 14. 12. 2026
 - **Záložky otevřených map:** když pracuješ s víc mapami, pod pásem karet se objeví záložky – klikem mezi mapami přepínáš, ✕ záložku zavře. Na telefonu je místo pruhu tlačítko s počtem map vedle názvu mapy.
 - **Každá mapa má vlastní adresu** (`?mapa=…`): dáš si ji do oblíbených prohlížeče a `Ctrl` + klik na dlaždici otevře mapu v nové záložce prohlížeče. Když máš stejnou mapu otevřenou ve dvou záložkách, aplikace upozorní, ať ji upravuješ jen v jedné.

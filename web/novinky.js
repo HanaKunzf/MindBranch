@@ -1,6 +1,28 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.16.0",
+  "date": "14. 12. 2026",
+  "items": [
+   {
+    "t": "Pás karet podle Wordu a Excelu",
+    "h": "<b>Pás karet podle Wordu a Excelu:</b> karty <b>Soubor</b> (Sdílet, Export, Zámek, E-mail do mapy), <b>Domů</b> (Schránka, Písmo, Témata, Výběr), <b>Vložení</b> (Karta; Termín, Příloha, Odkaz, Štítek rovnou do karty tématu; Do nové mapy), <b>Značky</b>, <b>Vzhled</b> (zobrazení, rozvržení Mindmapa / Vpravo / Organigram, barva větve, filtr, úrovně, pohled) a <b>AI</b>. Podnět Romana."
+   },
+   {
+    "t": "Zvýraznit",
+    "h": "<b>Zvýraznit</b> a <b>Barva větve</b> jsou dělená tlačítka: klik použije poslední barvu, šipka otevře paletu."
+   },
+   {
+    "t": "Telefon a úzké okno",
+    "h": "<b>Telefon a úzké okno:</b> popisky skupin, přichycení ke skupinám, vybledlý okraj, když pás karet pokračuje, a paměť polohy pro každou kartu. V úzkém okně na počítači jsou Úrovně mapy a Pohled malá tlačítka."
+   },
+   {
+    "t": "Oprava",
+    "h": "<b>Oprava:</b> Chrome po přihlášení heslem nabízel uložit heslo při každém otevření mapy. Pole s heslem se teď po přihlášení, nastavení hesla, zamčení i odemčení mapy vyprázdní."
+   }
+  ]
+ },
+ {
   "v": "1.15.0",
   "date": "14. 12. 2026",
   "items": [
