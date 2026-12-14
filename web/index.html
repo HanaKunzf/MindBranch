@@ -85,8 +85,10 @@ svg#svg{width:100%;height:100%;display:block}
 #ed[hidden]{display:none}
 .pop{position:fixed;z-index:8;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:10px}
 .pop[hidden]{display:none}
-#colors{display:flex;gap:8px;flex-wrap:wrap;max-width:240px}
+#colors,#hls{display:flex;gap:8px;flex-wrap:wrap;max-width:240px}
+.rb .fti{width:24px;height:24px;display:grid;place-items:center;font:600 19px/1 Georgia,'Times New Roman',serif}.rb .fti.fb{font-weight:800}.rb .fti.fi{font-style:italic}.rb .fti.fu{text-decoration:underline}
 .sw{width:44px;height:44px;border-radius:8px;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.sw.none{background:var(--card) linear-gradient(135deg,transparent 45%,#d9433b 45% 55%,transparent 55%)}
 .sw.auto{background:linear-gradient(135deg,#2f6fd0 0 25%,#f08a24 0 50%,#3aa655 0 75%,#8b5cc7 0)}
 #props{position:fixed;z-index:4;right:10px;width:360px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:14px;display:grid;gap:10px;max-height:calc(100dvh - 200px);overflow:auto}
 #props[hidden]{display:none}
@@ -461,6 +463,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
 
 <input id="ed" hidden aria-label="Text tématu">
 <div class="pop" id="colPop" hidden><div id="colors"></div></div>
+<div class="pop" id="hlPop" hidden><div id="hls"></div></div>
 
 <div class="sheet" id="accSheet" hidden><div class="panel">
   <h2>Můj účet</h2>
@@ -582,7 +585,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <label class="chk"><input type="checkbox" data-k="files" checked> Přílohy a odkazy</label>
     <label class="chk"><input type="checkbox" data-k="dates" checked> Termíny</label>
     <label class="chk"><input type="checkbox" data-k="tasks" checked> Priorita, průběh a zodpovědný</label>
-    <label class="chk"><input type="checkbox" data-k="marks" checked> Ikony a štítky</label>
+    <label class="chk"><input type="checkbox" data-k="marks" checked> Ikony, štítky a formát písma</label>
     <div class="row"><button class="btn" id="b2mAll" type="button">Vše</button><button class="btn" id="b2mTpl" type="button">Jen struktura (šablona)</button></div>
     <p class="hint" id="b2mHint"></p>
   </div>
@@ -669,7 +672,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <tr><td><kbd>Esc</kbd></td><td>zrušit výběr</td></tr><tr><td><kbd>F1</kbd></td><td>tato nápověda</td></tr>
     <tr><td>přetažení tématu na jiné</td><td>přesun pod něj (i víc vybraných najednou)</td></tr><tr><td>tažení k okraji obrazovky</td><td>mapa se posouvá za tebou</td></tr><tr><td>přetažení do prázdna</td><td>změna pořadí</td></tr>
     <tr><td>kolečko myši / dva prsty</td><td>zoom; tažením plochy posun</td></tr></table>
-    <p>Na Macu místo <kbd>Ctrl</kbd> používej <kbd>⌘</kbd>. Rozvržení (mapa, vpravo, organigram) a barvy větví najdeš na kartě <b>Návrh</b>, úrovně a lupu na kartě <b>Zobrazení</b>. Mapa si v každém zařízení pamatuje poslední pohled. <b>Zobrazení → Nastavit výchozí</b> uloží aktuální výřez jako výchozí pohled – tak mapu uvidí lidé, se kterými ji sdílíš, i veřejný odkaz.</p></div></details>
+    <p>Na Macu místo <kbd>Ctrl</kbd> používej <kbd>⌘</kbd>. Rozvržení (mapa, vpravo, organigram), barvy větví a písmo tématu (tučné <kbd>Ctrl</kbd>+<kbd>B</kbd>, kurzíva <kbd>Ctrl</kbd>+<kbd>I</kbd>, podtržení <kbd>Ctrl</kbd>+<kbd>U</kbd>, zvýraznění) najdeš na kartě <b>Návrh</b>, úrovně a lupu na kartě <b>Zobrazení</b>. Mapa si v každém zařízení pamatuje poslední pohled. <b>Zobrazení → Nastavit výchozí</b> uloží aktuální výřez jako výchozí pohled – tak mapu uvidí lidé, se kterými ji sdílíš, i veřejný odkaz.</p></div></details>
   <details><summary>Karta tématu: text, štítky, přílohy, termíny</summary><div><ul>
     <li>Karta se otevře kliknutím na téma (na telefonu přes <b>Domů → Karta</b>). Obsahuje název, doplňující text, značky, štítky, přílohy, začátek a konec / termín (obojí nepovinné) a kdo zodpovídá.</li>
     <li>V mapě je text sbalený. Šipkou u tématu ho rozbalíš.</li>
@@ -798,6 +801,7 @@ const uid=()=>Math.random().toString(36).slice(2,8);
 const mid=()=>crypto.randomUUID();
 const mctx=document.createElement('canvas').getContext('2d');
 const I={ // ribbon icons (24px)
+ hl:'<path d="M14.5 4.5l5 5-7.5 7.5H7v-5z"/><path d="M7 17l-2.5 2.5M4 21h16"/>',
  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
  pick:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M15 17.5l2 2 4-4"/>',
  sub:'<rect x="2" y="9" width="9" height="6" rx="2"/><path d="M11 12h3c2 0 2-5 4-5h4M18 12h4"/>',top:'<rect x="3" y="4" width="10" height="6" rx="2"/><rect x="3" y="14" width="10" height="6" rx="2"/><path d="M17 17h5M19.5 14.5v5"/>',
@@ -848,6 +852,9 @@ function colorOf(id){let n=M.nodes[id];if(!n.parent)return'var(--root)';while(n)
 const org=()=>M.layout==='org';
 const shape=id=>{const d=depth(id);return d===0?'root':d===1||org()?'box':'line'};
 
+/* ---------- formát tématu: tučné, kurzíva, podtržení, zvýraznění (fmt = {b,i,u,hl}, celé téma) ---------- */
+const HL={y:['#ffe066','Žlutá'],g:['#b2f2bb','Zelená'],b:['#a5d8ff','Modrá'],p:['#fcc2d7','Růžová'],o:['#ffc078','Oranžová']};
+function fmtOf(n){const f=n&&n.fmt;if(!f||typeof f!=='object')return{};const o={};for(const k of['b','i','u'])if(f[k])o[k]=1;if(HL[f.hl])o.hl=f.hl;return o}
 /* ---------- measure + layout ---------- */
 const ST={root:{s:20,w:700,lh:26,px:24,py:14,max:280},box:{s:15,w:600,lh:20,px:14,py:9,max:230},line:{s:14,w:400,lh:19,px:6,py:6,max:220}};
 const fmtDate=d=>{const [y,m,dd]=d.split('-');return`${+dd}. ${+m}.`};
@@ -866,8 +873,9 @@ const CW=320;
 function measure(id){const n=M.nodes[id],sh=shape(id),s=ST[sh],files=n.files||[],hasX=!!(n.desc||files.length);
   const mk=(n.priority?1:0)+(n.progress!=null?1:0)+iconsOf(n).length,card=!!(n.open&&hasX);n._st=sh;n._sh=card&&sh==='line'?'box':sh;n._x=hasX;n._card=card;
   n._mw=mk?mk*22+4:0;n._nw=hasX?28:0;n._lk=nodeLinks(n).length;n._lkw=n._lk?26:0;n._m=meta(n);
-  const font=`${s.w} ${s.s}px ${FONT}`;n._l=wrapText(n.text||' ',font,card?CW-s.px*2-n._mw-n._nw-n._lkw:s.max);mctx.font=font;
-  let tw=Math.max(...n._l.map(l=>mctx.measureText(l).width),24),mh=0;
+  const F=fmtOf(n),fw=F.b?(s.w>=700?800:700):s.w;n._F=F;n._fw=fw;
+  const font=`${F.i?'italic ':''}${fw} ${s.s}px ${FONT}`;n._l=wrapText(n.text||' ',font,card?CW-s.px*2-n._mw-n._nw-n._lkw:s.max);mctx.font=font;
+  n._lw=n._l.map(l=>mctx.measureText(l).width);let tw=Math.max(...n._lw,24),mh=0;
   if(n._m){mctx.font=`400 12px ${FONT}`;tw=Math.max(tw,mctx.measureText(n._m).width);mh=17}
   n._tw=tw;const head=Math.max(n._l.length*s.lh+mh,mk||hasX||n._lk?20:0);n._head=head;
   if(card){n._d=n.desc?wrapText(n.desc,`400 13px ${FONT}`,CW-s.px*2).slice(0,120):[];n._f=files.slice(0,12);
@@ -918,7 +926,8 @@ function renderStructure(){const vis=visible();let eh='',nh='';
     const onRoot=cs==='root',tf=onRoot?'#fff':'var(--ink)',mc=onRoot?'#cfe0f7':late(n)?'#d9433b':'var(--muted)';
     let x0,ty0;if(n._card){x0=-w/2+s.px;ty0=-h/2+s.py+(n._head-(n._l.length*s.lh+(n._m?17:0)))/2}else{x0=-(n._mw+n._tw+n._nw+n._lkw)/2;ty0=-(n._l.length*s.lh+(n._m?17:0))/2}
     const tx=x0+n._mw;
-    let t=`<text font-size="${s.s}" font-weight="${s.w}" fill="${tf}">`;n._l.forEach((l,i)=>{t+=`<tspan x="${tx}" y="${ty0+s.lh*(i+.5)}" dominant-baseline="central">${esc(l)}</tspan>`});t+='</text>';
+    const F=n._F||{};let t='';if(F.hl)n._l.forEach((l,i)=>{if(l)t+=`<rect class="hl" x="${tx-3}" y="${ty0+s.lh*i+1}" width="${n._lw[i]+6}" height="${s.lh-2}" rx="3" fill="${HL[F.hl][0]}"/>`});
+    t+=`<text font-size="${s.s}" font-weight="${n._fw||s.w}" fill="${F.hl?'#1d1d1f':tf}"${F.i?' font-style="italic"':''}${F.u?' text-decoration="underline"':''}>`;n._l.forEach((l,i)=>{t+=`<tspan x="${tx}" y="${ty0+s.lh*(i+.5)}" dominant-baseline="central">${esc(l)}</tspan>`});t+='</text>';
     if(n._m)t+=`<text font-size="12" fill="${mc}"${late(n)?' font-weight="700"':''}><tspan x="${tx}" y="${ty0+n._l.length*s.lh+8.5}" dominant-baseline="central">${esc(n._m)}</tspan></text>`;
     const mk=n._mw?`<g transform="translate(0,${n._l.length>1||n._m?ty0+s.lh/2:0})">${marker(n,x0)}</g>`:'';
     let xp='';if(n._x){const cx=n._card?w/2-s.px-10:x0+n._mw+n._tw+16,cy=n._card?-h/2+s.py+10:(n._l.length>1||n._m?ty0+s.lh/2:0);
@@ -994,7 +1003,7 @@ function ensureVisible(id){const t=T[id];if(!t)return;const n=M.nodes[id],p=toSc
   let dx=0,dy=0;if(p.x-mx<0)dx=mx-p.x;const pr=$('#props'),R=(!pr.hidden&&innerWidth>700)?pr.getBoundingClientRect().left-10:innerWidth;if(p.x+mx>R)dx=R-mx-p.x;if(p.y<top)dy=top-p.y;if(p.y>bot)dy=bot-p.y;if(dx||dy){view.x+=dx;view.y+=dy;setView()}}
 
 /* ---------- history + mutations ---------- */
-const KEYS=['side','color','collapsed','priority','progress','desc','files','open','start','due','time','dur','remind','who','gcal','tags','icons','mapLink','fromMap','startView'];
+const KEYS=['side','color','collapsed','priority','progress','desc','files','open','start','due','time','dur','remind','who','gcal','tags','icons','mapLink','fromMap','startView','fmt'];
 const tagStr=t=>typeof t==='string'?t:t&&typeof t==='object'?Object.keys(t).sort((a,b)=>a-b).map(k=>t[k]).join(''):'';
 function fixTags(n){if(n&&Array.isArray(n.tags)){n.tags=n.tags.map(tagStr).map(x=>x.trim()).filter(Boolean);if(!n.tags.length)delete n.tags}return n}
 function strip(nodes){const o={};for(const id in nodes){const n=nodes[id];if(n.note&&!n.desc)n.desc=n.note;o[id]={id:n.id,text:n.text,parent:n.parent,children:[...n.children]};for(const k of KEYS){const v=n[k];if(v!=null&&v!==''&&v!==false&&!(Array.isArray(v)&&!v.length))o[id][k]=k==='tags'?v.map(tagStr).filter(Boolean):Array.isArray(v)?v.map(x=>x&&typeof x==='object'?{...x}:x):v}}return o}
@@ -1086,7 +1095,7 @@ function b2mAsk(btn){if(!sel||!M.nodes[sel])return;
   const mv=m.querySelector('[data-mv="1"]');mv.disabled=sel===M.root;mv.title=sel===M.root?'Hlavní téma jde jen zkopírovat':'';
   const r=(btn&&btn.getBoundingClientRect?btn:document.body).getBoundingClientRect();m.hidden=false;m.style.position='fixed';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left))+'px';m.style.top=(btn&&btn.getBoundingClientRect?r.bottom+6:120)+'px'}
 /* Kopie do nové mapy s výběrem, co přenést (využití mapy nebo větve jako šablony). Struktura témat, barvy a sbalení se přenesou vždy. */
-const B2M_K={desc:['desc','open'],files:['files'],dates:['start','due','time','dur','remind','gcal'],tasks:['priority','progress','who'],marks:['icons','tags']};
+const B2M_K={desc:['desc','open'],files:['files'],dates:['start','due','time','dur','remind','gcal'],tasks:['priority','progress','who'],marks:['icons','tags','fmt']};
 let b2mId=null;
 function b2mCopyAsk(id){if(!M.nodes[id])return;b2mId=id;const S=$('#b2mSheet');$('#b2mTitle').value=String(M.nodes[id].text||'').replace(/\s+/g,' ').trim().slice(0,200);
   S.querySelectorAll('[data-k]').forEach(c=>c.checked=true);b2mSync();S.hidden=false;setTimeout(()=>$('#b2mTitle').select(),30)}
@@ -1202,6 +1211,7 @@ document.addEventListener('keydown',e=>{const tag=document.activeElement?.tagNam
   if(VIEW!=='map')return;
   if(!sel||!M.nodes[sel])return;
   if(mod&&['1','2','3'].includes(e.key)){e.preventDefault();setProp('priority',M.nodes[sel].priority==+e.key?null:+e.key);return}
+  if(mod&&!e.shiftKey&&!e.altKey&&['b','i','u'].includes(e.key.toLowerCase())){e.preventDefault();setFmt(e.key.toLowerCase());return}
   if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();MULTI.size>1?dupMany(!e.shiftKey):dupNode(sel,!e.shiftKey);return}
   if(e.key==='Tab'||e.key==='Insert'){e.preventDefault();addChild()}else if(e.key==='Enter'){e.preventDefault();addSib()}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel()}
@@ -1220,28 +1230,33 @@ function nav(k){const n=M.nodes[sel],dir=T[sel].dir,P=n.parent&&M.nodes[n.parent
 const RIB={
  'Domů':[['Vložit',[['sub','Podtéma',()=>addChild(),1],['top','Téma',()=>addSib(),1]]],['Výběr',[['pick','Vybrat více',togglePickMode,0,'pick']]],['Schránka',[['copy','Kopírovat',()=>clipBtn(false),1],['cut','Vyjmout',()=>clipBtn(true),1],['paste','Vložit',()=>clipPaste(),1]]],['Úpravy',[['edit','Přejmenovat',()=>startEdit(sel,true),1],['del','Odstranit',delSel,1],['dup','Duplikovat',b=>dupAsk(b),1],['newm','Do nové mapy',b=>b2mAsk(b),1],['fold','Sbalit větev',()=>fold(),1]]],['Karta',[['card','Karta',()=>toggleProps(true),1],['expand','Rozbalit',()=>toggleOpen(sel),1]]],['Mapa',[['fit','Vycentrovat',fit],['lock','Zámek',openLock,0,'lock'],['exp','Export',openExp],['inbox','E-mail do mapy',()=>M&&openInbox(M.id)]]]],
  'Značky':[['Priorita',[['p1','Priorita 1',()=>togglePri(1),1],['p2','Priorita 2',()=>togglePri(2),1],['p3','Priorita 3',()=>togglePri(3),1]]],['Průběh úkolu',[['g0','0 %',()=>toggleProg(0),1],['g50','50 %',()=>toggleProg(50),1],['g100','Hotovo',()=>toggleProg(100),1]]],['Ikony',MKI.map(([k,l])=>['i:'+k,l,()=>setIcon(k),1])],['',[['clear','Bez značek',clearMarks,1],['cal','Termín',()=>{toggleProps(true);$('#pDue').focus()},1]]]],
- 'Návrh':[['Rozvržení',[['map','Mapa',()=>setLayout('map'),0,'map',1],['right','Vpravo',()=>setLayout('right'),0,'right',1],['org','Organigram',()=>setLayout('org'),0,'org',1]]],['Formát',[['color','Barva větve',b=>showPop(b),1]]]],
+ 'Návrh':[['Rozvržení',[['map','Mapa',()=>setLayout('map'),0,'map',1],['right','Vpravo',()=>setLayout('right'),0,'right',1],['org','Organigram',()=>setLayout('org'),0,'org',1]]],['Formát',[['color','Barva větve',b=>showPop(b),1]]],['Písmo',[['fb','Tučné',()=>setFmt('b'),1,'f:b'],['fi','Kurzíva',()=>setFmt('i'),1,'f:i'],['fu','Podtržené',()=>setFmt('u'),1,'f:u'],['hl','Zvýraznit',b=>showPop(b,'#hlPop'),1,'f:hl']]]],
  'Zobrazení':[['Zobrazení',[['map','Mapa',()=>showView('map'),0,'v:map'],['outline','Osnova',()=>showView('outline'),0,'v:outline'],['calv','Kalendář',()=>showView('cal'),0,'v:cal'],['gantt','Gantt',()=>showView('gantt'),0,'v:gantt'],['tline','Časová osa',()=>showView('timeline'),0,'v:timeline'],['prio','Priority',()=>showView('prio'),0,'v:prio'],['board','Stav úkolů',()=>showView('board'),0,'v:board'],['matrix','Matice',()=>showView('matrix'),0,'v:matrix']]],['Filtr',[['tag','Štítek',e=>openTagMenu(e),0,'tagf']]],['Úrovně mapy',[['l1','Úroveň 1',()=>showLevel(1),0,null,1],['l2','Úroveň 2',()=>showLevel(2),0,null,1],['all','Vše',()=>showLevel(0),0,null,1]]],['Lupa',[['zin','Přiblížit',()=>zoom(1.2),0,null,1],['zout','Oddálit',()=>zoom(1/1.2),0,null,1],['fit','Celá mapa',fit,0,null,1],['svgo','Výchozí pohled',goStart,0,null,1],['svset','Nastavit výchozí',setStart,0,null,1],['svdel','Zrušit výchozí',clearStart,0,null,1]]]],
  'AI':[['Témata',[['spark','Nápady',()=>aiExpand(sel),1],['steps','Rozdělit na kroky',()=>aiOps('Rozděl vybrané téma na konkrétní kroky (podtémata) v logickém pořadí.'),1]]],['Mapa',[['risk','Najít rizika',()=>aiOps('Přidej hlavní větev Rizika s nejdůležitějšími riziky této mapy, každé s krátkým opatřením jako podtématem.')],['group','Uspořádat',()=>aiOps('Uspořádej mapu logičtěji: seskup podobná témata, sjednoť názvy, nic důležitého nemaž.')],['newai','Nová mapa z AI',newAiMap]]],['Nahrávka',[['media','Z audia / videa',startMedia]]]]};
 let tab='Domů';
 $('#tabs').innerHTML=Object.keys(RIB).map(t=>`<button class="tab" role="tab" data-tab="${t}" aria-selected="${t===tab}">${t}</button>`).join('');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));renderRibbon()});
-function btnIcon(k){if(k.startsWith('i:'))return iconSvg(k.slice(2)).replace('class="pg"','class="pg rbi"');if(/^p\d$/.test(k))return`<span class="mk" style="background:${PRI[k[1]-1]}">${k[1]}</span>`;
+function btnIcon(k){if(k==='fb'||k==='fi'||k==='fu')return`<span class="fti ${k}" aria-hidden="true">${k==='fb'?'B':k==='fi'?'I':'U'}</span>`;if(k.startsWith('i:'))return iconSvg(k.slice(2)).replace('class="pg"','class="pg rbi"');if(/^p\d$/.test(k))return`<span class="mk" style="background:${PRI[k[1]-1]}">${k[1]}</span>`;
   if(/^g\d+$/.test(k))return`<svg class="i" viewBox="-12 -12 24 24" style="stroke:none">${marker({progress:+k.slice(1)},-9)}</svg>`;return ic(k)}
-function isOn(k){if(!k||!M)return false;if(k==='tagf')return!!TAGF;if(k==='lock')return!!M.lock;if(k==='pick')return PICK;return k.startsWith('v:')?VIEW===k.slice(2):(M.layout||'map')===k}
+function isOn(k){if(!k||!M)return false;if(k==='tagf')return!!TAGF;if(k==='lock')return!!M.lock;if(k==='pick')return PICK;if(k.startsWith('f:')){const t=targets();return!!t.length&&t.every(id=>fmtOf(M.nodes[id])[k.slice(2)])}return k.startsWith('v:')?VIEW===k.slice(2):(M.layout||'map')===k}
 function renderRibbon(){let h='';RIB[tab].forEach((g,gi)=>{h+=`<div class="grp"><div>`;g[1].forEach((b,bi)=>{const on=isOn(b[4]);h+=`<button class="rb${on?' on':''}" data-g="${gi}" data-b="${bi}" data-need="${b[3]?1:0}">${btnIcon(b[0])}<span>${b[1]}</span></button>`});h+=`</div><span>${g[0]}</span></div>`});
   $('#ribbon').innerHTML=h;syncUI()}
 $('#ribbon').addEventListener('click',e=>{const b=e.target.closest('.rb');if(!b||b.disabled)return;RIB[tab][b.dataset.g][1][b.dataset.b][2](b)});
 function setMark(k,v){const ids=targets();if(!ids.length)return;const all=ids.every(id=>M.nodes[id][k]===v);commit(()=>{for(const id of ids){if(all||v==null)delete M.nodes[id][k];else M.nodes[id][k]=v}})}
 function togglePri(p){setMark('priority',p)}
+/* Formát celého tématu (i u víc vybraných): b/i/u přepíná – když ho mají všechna vybraná, zruší se; hl = barva zvýraznění nebo null. */
+function setFmt(k,v){const ids=targets();if(!ids.length)return;const all=k!=='hl'&&ids.every(id=>fmtOf(M.nodes[id])[k]);
+  commit(()=>{for(const id of ids){const n=M.nodes[id],f=fmtOf(n);if(k==='hl'){if(HL[v])f.hl=v;else delete f.hl}else if(all)delete f[k];else f[k]=1;if(Object.keys(f).length)n.fmt=f;else delete n.fmt}})}
 function setIcon(k){const ids=targets();if(!ids.length||!MKI_K.includes(k))return;const all=ids.every(id=>iconsOf(M.nodes[id]).includes(k));
   commit(()=>{for(const id of ids){const n=M.nodes[id];let a=iconsOf(n);a=all?a.filter(x=>x!==k):[...new Set([...a,k])];a=MKI_K.filter(x=>a.includes(x));if(a.length)n.icons=a;else delete n.icons}})}
 function toggleProg(p){setMark('progress',p)}
 function clearMarks(){const ids=targets();if(ids.length)commit(()=>{for(const id of ids){delete M.nodes[id].priority;delete M.nodes[id].progress;delete M.nodes[id].icons}})}
 $('#colors').innerHTML=`<button class="sw auto" data-c="" aria-label="Automatická barva"></button>`+PAL.map(p=>`<button class="sw" data-c="${p}" style="background:${p}" aria-label="Barva"></button>`).join('');
 $('#colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!sel)return;const c=b.dataset.c;setProp('color',c||null);hidePop()});
-function showPop(btn){const p=$('#colPop'),r=btn.getBoundingClientRect();p.hidden=false;const pr=p.getBoundingClientRect();p.style.left=Math.max(10,Math.min(innerWidth-pr.width-10,r.left))+'px';p.style.top=(r.bottom+6)+'px'}
-function hidePop(){$('#colPop').hidden=true}
+function showPop(btn,id='#colPop'){hidePop();const p=$(id),r=btn.getBoundingClientRect();p.hidden=false;const pr=p.getBoundingClientRect();p.style.left=Math.max(10,Math.min(innerWidth-pr.width-10,r.left))+'px';p.style.top=(r.bottom+6)+'px'}
+function hidePop(){$('#colPop').hidden=true;$('#hlPop').hidden=true}
+$('#hls').innerHTML=Object.entries(HL).map(([k,[c,l]])=>`<button class="sw" data-h="${k}" style="background:${c}" aria-label="${l}" title="${l}"></button>`).join('')+`<button class="sw none" data-h="" aria-label="Bez zvýraznění" title="Bez zvýraznění"></button>`;
+$('#hls').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;setFmt('hl',b.dataset.h||null);hidePop()});
 $('#bUndo').onclick=doUndo;$('#bRedo').onclick=doRedo;
 $('#title').addEventListener('change',e=>{const v=e.target.value.trim()||'Bez názvu';commit(()=>{M.title=v})});
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
