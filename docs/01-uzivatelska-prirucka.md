@@ -25,6 +25,7 @@ Stejné informace v kratší podobě najdeš přímo v aplikaci pod tlačítkem 
 - **Horní lišta:** název mapy (klikni a přepiš), stav ukládání, zpět/znovu, nápověda, účet.
 - **Úvodní stránka (klik na logo):** všechny mapy jako dlaždice – ikona, název, popis a čas poslední úpravy. Vyhledávání (i bez diakritiky) a řazení podle data nebo názvu.
 - **Pás karet (ribbon):** Domů, Značky, Návrh, Zobrazení, AI.
+- **Záložky map:** když máš otevřené aspoň dvě mapy, pod pásem karet je pruh záložek (na telefonu tlačítko s počtem map vedle názvu mapy).
 - **Plocha:** mapa. Tažením posouváš, kolečkem nebo dvěma prsty přibližuješ.
 - **Dole:** pole pro pokyny AI.
 
@@ -74,7 +75,7 @@ Kliknutím na téma se na počítači vpravo otevře jeho karta (na telefonu př
 - **Značky:** priorita a průběh (viz kapitola 4).
 - **Štítky:** napiš štítek a stiskni `Enter` (víc najednou oddělíš čárkou). Aplikace našeptává štítky, které už v mapě jsou; odebereš je křížkem nebo `Backspace`. V mapě se štítky zobrazí jako `#štítek`.
 - **Klikací odkazy:** adresa začínající `http://`, `https://` nebo `www.` v názvu tématu nebo v doplňujícím textu se rozpozná sama. V mapě se u tématu ukáže ikonka ↗ (s počtem, když je odkazů víc) – klik otevře odkaz v nové záložce, u více odkazů nabídne výběr. Stejná ikonka je v seznamových pohledech (osnova, kanban…). V kartě i v rozbalené kartě v mapě jsou odkazy klikací přímo v textu – v kartě se text upravuje po kliknutí do textu mimo odkaz nebo na tužku ✎. Odkazů může být v jednom textu kolik chceš. Holá doména bez `www` (např. `firma.cz`) se odkazem nestane, aby z textu bez mezery za tečkou nevznikl odkaz omylem – napiš `www.firma.cz` nebo `https://firma.cz`. Odkazy v přílohách jdou v rozbalené kartě v mapě taky rozkliknout.
-- **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory vidíš ty a lidé, se kterými mapu sdílíš.
+- **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory vidíš ty a lidé, se kterými mapu sdílíš. Klik na přílohu ji otevře v nové záložce prohlížeče: obrázky, PDF, text, audio a video prohlížeč rovnou zobrazí, ostatní soubory (Word, Excel…) stáhne.
 - **Termín a trvání:** *Začátek* a *Konec / termín* (obojí nepovinné), čas (nepovinný), délka, kdo zodpovídá. Po termínu se datum zbarví červeně. Úkol se začátkem i koncem se v Ganttu a na časové ose ukáže jako pruh, jen s koncem jako milník ◆.
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
 - **Upozornění** si nastavíš v kalendáři (použije se jeho výchozí). Aplikace sama e-maily ani notifikace neposílá.
@@ -249,6 +250,12 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 **Proč nevidím AI funkce?** Nemáš uložený klíč. Spodní tlačítko „Nastavit AI“ tě dovede do nastavení.
 
 **Funguje to na telefonu?** Ano, včetně přetahování (za úchyt ⋮⋮) a nahrávek z telefonu.
+
+**Jde přílohu otevřít rovnou ve Wordu nebo Excelu bez stahování?** Ne – webová aplikace z bezpečnostních důvodů nemůže spouštět programy v počítači. Prohlížeč to ale umí za tebe: v Chrome nebo Edge po prvním stažení klikni u staženého souboru na ⋮ → *Vždy otevírat soubory tohoto typu*, ve Firefoxu nastav program v *Nastavení → Aplikace*. Příště se soubor po kliknutí otevře sám.
+
+**Jde zvýraznit jen část textu tématu?** Ne, písmo (tučné, kurzíva, podtržení, zvýraznění) platí pro celé téma. Pro rychlou orientaci můžeš kombinovat zvýraznění s ikonami, štítky a prioritou.
+
+**Můžu mít stejnou mapu otevřenou ve dvou záložkách prohlížeče?** Otevřít ano, ale upravuj ji jen v jedné – jinak si záložky změny navzájem přepíšou. Aplikace na to upozorní. Sdílené mapy se synchronizují živě.
 
 **Jak dostanu mapu do Excelu nebo PDF?** Domů → Export (nebo ⋯ u dlaždice → Exportovat) → Excel (.xlsx) nebo PDF.
 

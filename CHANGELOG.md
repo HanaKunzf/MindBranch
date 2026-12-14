@@ -1,10 +1,11 @@
 # Historie verzí
 
-## v1.15.0 – rozpracováno
+## v1.15.0 – 14. 12. 2026
 - **Záložky otevřených map:** když pracuješ s víc mapami, pod pásem karet se objeví záložky – klikem mezi mapami přepínáš, ✕ záložku zavře. Na telefonu je místo pruhu tlačítko s počtem map vedle názvu mapy.
 - **Každá mapa má vlastní adresu** (`?mapa=…`): dáš si ji do oblíbených prohlížeče a `Ctrl` + klik na dlaždici otevře mapu v nové záložce prohlížeče. Když máš stejnou mapu otevřenou ve dvou záložkách, aplikace upozorní, ať ji upravuješ jen v jedné.
 - **Přesun víc témat najednou:** vyber víc témat (`Ctrl` + klik, na telefonu Domů → Vybrat více) a přetáhni kterékoli z nich na cílové téma – přesunou se všechna. Podtéma vybrané větve jde s ní, na vlastní podtéma pustit nejde, jedno `Ctrl+Z` vrátí celý přesun.
 - **Písmo tématu:** Návrh → Písmo – tučné (`Ctrl+B`), kurzíva (`Ctrl+I`), podtržení (`Ctrl+U`) a zvýraznění v pěti barvách (žlutá, zelená, modrá, růžová, oranžová). Formát platí pro celé téma, jde nastavit i víc vybraným tématům najednou a přenese se při kopírování a do nové mapy z větve.
+- Funkce: nápověda asistenta (`api`) zná novinky v1.14 a v1.15.
 - **Mapa se posouvá při tažení:** když táhneš téma k okraji obrazovky, mapa se sama posouvá daným směrem. Pustit tak jde i na téma, které na začátku nebylo vidět – hodí se hlavně na telefonu.
 
 ## v1.14.0 – 11. 12. 2026

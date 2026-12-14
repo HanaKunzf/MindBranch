@@ -1,6 +1,32 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.15.0",
+  "date": "14. 12. 2026",
+  "items": [
+   {
+    "t": "Záložky otevřených map",
+    "h": "<b>Záložky otevřených map:</b> když pracuješ s víc mapami, pod pásem karet se objeví záložky – klikem mezi mapami přepínáš, ✕ záložku zavře. Na telefonu je místo pruhu tlačítko s počtem map vedle názvu mapy."
+   },
+   {
+    "t": "Každá mapa má vlastní adresu",
+    "h": "<b>Každá mapa má vlastní adresu</b> (<code>?mapa=…</code>): dáš si ji do oblíbených prohlížeče a <code>Ctrl</code> + klik na dlaždici otevře mapu v nové záložce prohlížeče. Když máš stejnou mapu otevřenou ve dvou záložkách, aplikace upozorní, ať ji upravuješ jen v jedné."
+   },
+   {
+    "t": "Přesun víc témat najednou",
+    "h": "<b>Přesun víc témat najednou:</b> vyber víc témat (<code>Ctrl</code> + klik, na telefonu Domů → Vybrat více) a přetáhni kterékoli z nich na cílové téma – přesunou se všechna. Podtéma vybrané větve jde s ní, na vlastní podtéma pustit nejde, jedno <code>Ctrl+Z</code> vrátí celý přesun."
+   },
+   {
+    "t": "Písmo tématu",
+    "h": "<b>Písmo tématu:</b> Návrh → Písmo – tučné (<code>Ctrl+B</code>), kurzíva (<code>Ctrl+I</code>), podtržení (<code>Ctrl+U</code>) a zvýraznění v pěti barvách (žlutá, zelená, modrá, růžová, oranžová). Formát platí pro celé téma, jde nastavit i víc vybraným tématům najednou a přenese se při kopírování a do nové mapy z větve."
+   },
+   {
+    "t": "Mapa se posouvá při tažení",
+    "h": "<b>Mapa se posouvá při tažení:</b> když táhneš téma k okraji obrazovky, mapa se sama posouvá daným směrem. Pustit tak jde i na téma, které na začátku nebylo vidět – hodí se hlavně na telefonu."
+   }
+  ]
+ },
+ {
   "v": "1.14.0",
   "date": "11. 12. 2026",
   "items": [
