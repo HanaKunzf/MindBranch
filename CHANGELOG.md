@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.16.2 – 14. 12. 2026
+- **Oprava: mapy „mizely“ z úvodní stránky.** Chrome do pole hledání sám doplňoval uložený e-mail, takže hledání nic nenašlo. Hledání má teď automatické doplňování vypnuté a klik na **Moje mapy** nebo **Všechny mapy** hledání vždy vymaže. Podnět Romana.
+- **Oprava: Chrome nabízel uložit heslo s názvem větve jako jménem.** Heslo k mapě a API klíče jsou teď maskovaná pole, která prohlížeč nepovažuje za přihlášení – nenabízí jejich uložení ani do nich nedoplňuje heslo k účtu.
+
 ## v1.16.1 – 14. 12. 2026
 - **Filtr v mapě i podle priority, stavu a důležitosti:** Vzhled → Filtr nabízí Prioritu 1–3, stav úkolu (Bez stavu, K udělání, Rozpracováno, Hotovo), důležitost a ikony a štítky, vše s počty. Odpovídající témata se v mapě zvýrazní, ostatní ztlumí.
 
