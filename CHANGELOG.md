@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.15.0 – rozpracováno
+- **Přesun víc témat najednou:** vyber víc témat (`Ctrl` + klik, na telefonu Domů → Vybrat více) a přetáhni kterékoli z nich na cílové téma – přesunou se všechna. Podtéma vybrané větve jde s ní, na vlastní podtéma pustit nejde, jedno `Ctrl+Z` vrátí celý přesun.
+- **Mapa se posouvá při tažení:** když táhneš téma k okraji obrazovky, mapa se sama posouvá daným směrem. Pustit tak jde i na téma, které na začátku nebylo vidět – hodí se hlavně na telefonu.
+
 ## v1.14.0 – 11. 12. 2026
 - **E-mail do mapy:** každá mapa může mít vlastní e-mailovou adresu (Domů → E-mail do mapy). Přeposlaný e-mail se objeví jako karta ve větvi *Příchozí e-maily* – předmět jako název, text e-mailu jako doplňující text. Kartu založí jen e-mail z adresy účtu vlastníka nebo editora mapy; adresu jde vyměnit i vypnout. Na úvodní stránce je u dlaždice počet nových e-mailů.
 - **Další e-maily účtu:** v Můj účet si přidáš až 5 dalších adres (třeba pracovní). Po potvrzení odkazem z nich můžeš posílat e-maily do map. Přihlášení zůstává jen přes hlavní e-mail.

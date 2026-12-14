@@ -667,7 +667,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd>–<kbd>3</kbd></td><td>priorita 1–3</td></tr><tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + klik</td><td>výběr více témat</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>kopírovat / vyjmout / vložit témata (i víc vybraných, vkládá se pod vybrané téma)</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>duplikovat téma i s podřízenou větví</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>duplikovat jen téma</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>zrušit výběr</td></tr><tr><td><kbd>F1</kbd></td><td>tato nápověda</td></tr>
-    <tr><td>přetažení tématu na jiné</td><td>přesun pod něj</td></tr><tr><td>přetažení do prázdna</td><td>změna pořadí</td></tr>
+    <tr><td>přetažení tématu na jiné</td><td>přesun pod něj (i víc vybraných najednou)</td></tr><tr><td>tažení k okraji obrazovky</td><td>mapa se posouvá za tebou</td></tr><tr><td>přetažení do prázdna</td><td>změna pořadí</td></tr>
     <tr><td>kolečko myši / dva prsty</td><td>zoom; tažením plochy posun</td></tr></table>
     <p>Na Macu místo <kbd>Ctrl</kbd> používej <kbd>⌘</kbd>. Rozvržení (mapa, vpravo, organigram) a barvy větví najdeš na kartě <b>Návrh</b>, úrovně a lupu na kartě <b>Zobrazení</b>. Mapa si v každém zařízení pamatuje poslední pohled. <b>Zobrazení → Nastavit výchozí</b> uloží aktuální výřez jako výchozí pohled – tak mapu uvidí lidé, se kterými ji sdílíš, i veřejný odkaz.</p></div></details>
   <details><summary>Karta tématu: text, štítky, přílohy, termíny</summary><div><ul>
@@ -679,7 +679,7 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
     <li>Termín přidáš do kalendáře tlačítky <b>Google Kalendář</b>, <b>Outlook 365</b> nebo <b>Stáhnout .ics</b> (Apple Kalendář a další). Upozornění si případně nastavíš přímo v kalendáři.</li></ul></div></details>
   <details><summary>Značky a hromadné úpravy</summary><div><ul>
     <li>Značky (priorita 1–3, průběh 0 / 50 / 100 % a ikony Zavolat, Čeká se, Napsat, Důležité, Otázka) nastavíš v kartě tématu nebo na kartě <b>Značky</b> v horní liště. Podle ikony jde i filtrovat (Zobrazení → Štítek).</li>
-    <li>Více témat najednou: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + klik, na telefonu <b>Domů → Vybrat více</b>. Karta pak nastaví značky a přidá nebo odebere štítky u všech vybraných.</li>
+    <li>Více témat najednou: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + klik, na telefonu <b>Domů → Vybrat více</b>. Karta pak nastaví značky a přidá nebo odebere štítky u všech vybraných. Přetažením jednoho z nich na jiné téma přesuneš všechna vybraná.</li>
     <li><kbd>Esc</kbd> nebo klik do prázdna výběr zruší.</li></ul></div></details>
   <details><summary>Zobrazení a filtr štítků</summary><div><ul>
     <li><b>Osnova</b> – celá mapa jako seznam. <b>Kalendář</b> – témata s termínem, přetažením změníš datum, dole jsou témata bez termínu.</li>
@@ -943,7 +943,7 @@ function edgePath(pid,id){const P=M.nodes[pid],C=M.nodes[id],a=cur[pid],b=cur[id
   if(dir===0){const y1=a.y+P.h/2,y2=b.y-C.h/2,m=(y1+y2)/2;return`M${a.x} ${y1}C${a.x} ${m} ${b.x} ${m} ${b.x} ${y2}`}
   const x1=a.x+dir*P.w/2,y1=a.y+(P._sh==='line'?P.h/2:0),x2=b.x-dir*C.w/2,y2=b.y+(C._sh==='line'?C.h/2:0),k=(x2-x1)*.5;
   return`M${x1} ${y1}C${x1+k} ${y1} ${x2-k} ${y2} ${x2} ${y2}`}
-function applyFrame(){for(const id in elN){const p=cur[id];if(p&&!(drag&&drag.id===id))elN[id].setAttribute('transform',`translate(${p.x},${p.y})`)}
+function applyFrame(){for(const id in elN){const p=cur[id];if(p&&!(drag&&drag.ids.includes(id)))elN[id].setAttribute('transform',`translate(${p.x},${p.y})`)}
   for(const id in elE){if(M.nodes[id])elE[id].setAttribute('d',edgePath(M.nodes[id].parent,id))}}
 /* Pohled mapy (přiblížení a posun) si prohlížeč pamatuje pro každou mapu zvlášť – jen v tomto zařízení (localStorage mb.v.<mapa>), nic se neukládá na server. */
 const VKEY='mb.v.',VMAX=200;let vT=0;
@@ -1149,10 +1149,23 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
     const r=svg.getBoundingClientRect(),wx=(pinch.mx-r.left-pinch.vx)/pinch.k,wy=(pinch.my-r.top-pinch.vy)/pinch.k;view.k=k;view.x=mx-r.left-wx*k;view.y=my-r.top-wy*k;setView();return}
   if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;
   if(mode==='pan'){view.x=start.vx+dx;view.y=start.vy+dy;setView()}
-  else if(mode==='node'&&Math.hypot(dx,dy)>7){if(start.id===M.root){mode='pan';cv.classList.add('panning')}else{drag={id:start.id,target:null};elN[start.id]?.classList.add('drag');mode='drag'}}
-  if(mode==='drag'){const w=toWorld(e.clientX,e.clientY);elN[drag.id]?.setAttribute('transform',`translate(${w.x},${w.y})`);
-    const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.n'),tid=hit&&!isDesc(hit.dataset.id,drag.id)?hit.dataset.id:null;
-    if(tid!==drag.target){drag.target&&elN[drag.target]?.classList.remove('drop');drag.target=tid;tid&&elN[tid]?.classList.add('drop')}}});
+  else if(mode==='node'&&Math.hypot(dx,dy)>7){if(start.id===M.root){mode='pan';cv.classList.add('panning')}else{startDrag(start.id,e.pointerType);mode='drag'}}
+  if(mode==='drag'){drag.cx=e.clientX;drag.cy=e.clientY;dragAt(e.clientX,e.clientY)}});
+/* Přetahování témat. Víc vybraných (Ctrl+klik / Vybrat více): táhne se celý výběr – jen nejvyšší témata (podtéma vybrané větve jde s ní).
+   U okraje plátna se mapa sama posouvá, takže jde pustit i na téma, které na začátku nebylo vidět (hlavně telefon). */
+let edgeRaf=0;
+function startDrag(id,pt){const ids=MULTI.size>1&&MULTI.has(id)?pickTop().filter(x=>x!==M.root):[id];if(!ids.includes(id))ids.unshift(id);
+  const c0=cur[id]||{x:0,y:0},off={};for(const x of ids){const c=cur[x]||c0;off[x]={x:c.x-c0.x,y:c.y-c0.y};elN[x]?.classList.add('drag')}
+  drag={id,ids,off,target:null,touch:pt==='touch',cx:start.x,cy:start.y};if(!edgeRaf)edgeRaf=requestAnimationFrame(edgeTick)}
+function dragAt(cx,cy){const w=toWorld(cx,cy);for(const x of drag.ids)elN[x]?.setAttribute('transform',`translate(${w.x+drag.off[x].x},${w.y+drag.off[x].y})`);
+  const hit=document.elementFromPoint(cx,cy)?.closest('.n'),tid=hit&&!drag.ids.some(x=>isDesc(hit.dataset.id,x))?hit.dataset.id:null;
+  if(tid!==drag.target){drag.target&&elN[drag.target]?.classList.remove('drop');drag.target=tid;tid&&elN[tid]?.classList.add('drop')}}
+function edgeBox(){const r=cv.getBoundingClientRect(),pr=$('#props'),dk=$('.dock');let R=r.right,B=r.bottom;
+  if(pr&&!pr.hidden&&innerWidth>700)R=Math.min(R,pr.getBoundingClientRect().left);if(dk&&dk.offsetParent)B=Math.min(B,dk.getBoundingClientRect().top);
+  return{L:r.left,T:Math.max(r.top,topH()),R,B}}
+function edgeTick(){edgeRaf=0;if(!drag||mode!=='drag')return;const b=edgeBox(),E=drag.touch?56:40,S=drag.touch?12:16,f=d=>d<E?(1-Math.max(0,d)/E):0;
+  const vx=S*(f(drag.cx-b.L)-f(b.R-drag.cx)),vy=S*(f(drag.cy-b.T)-f(b.B-drag.cy));
+  if(vx||vy){view.x+=vx;view.y+=vy;setView();dragAt(drag.cx,drag.cy)}edgeRaf=requestAnimationFrame(edgeTick)}
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.classList.remove('panning');
   if(mode==='pinch'){mode=ptrs.size?'none':null;return}
   const moved=start?Math.hypot(e.clientX-start.x,e.clientY-start.y):0;
@@ -1166,8 +1179,11 @@ function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.
   else if(mode==='pan'&&moved<5&&(sel||MULTI.size)){sel=null;MULTI.clear();renderStructure();syncUI()}
   mode=null;start=null}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{cancelDrag();endPtr(e)});
-function cancelDrag(){if(!drag)return;elN[drag.id]?.classList.remove('drag');drag.target&&elN[drag.target]?.classList.remove('drop');drag=null;applyFrame()}
-function drop(e){const d=drag;drag=null;if(RO()){elN[d.id]?.classList.remove('drag');d.target&&elN[d.target]?.classList.remove('drop');applyFrame();roBlock();return}elN[d.id]?.classList.remove('drag');d.target&&elN[d.target]?.classList.remove('drop');const id=d.id,n=M.nodes[id];
+function unDrag(d){for(const x of d.ids)elN[x]?.classList.remove('drag');d.target&&elN[d.target]?.classList.remove('drop')}
+function cancelDrag(){if(!drag)return;unDrag(drag);drag=null;applyFrame()}
+function drop(e){const d=drag;drag=null;unDrag(d);if(RO()){applyFrame();roBlock();return}const id=d.id,n=M.nodes[id];
+  if(d.ids.length>1){const mv=d.target?d.ids.filter(x=>M.nodes[x]&&M.nodes[x].parent!==d.target):[];if(!mv.length){applyFrame();if(!d.target)say('Víc vybraných témat přesuneš puštěním na jiné téma.');return}
+    commit(()=>{for(const x of mv)moveNode(x,d.target)});sel=id;renderStructure();syncUI();say(`Přesunuto témat: ${mv.length}.`);return}
   if(d.target&&d.target!==n.parent){commit(()=>moveNode(id,d.target));sel=id;renderStructure();return}
   const w=toWorld(e.clientX,e.clientY),pid=n.parent,P=M.nodes[pid];let side=n.side;const free=pid===M.root&&M.layout==='map';
   if(free)side=w.x<0?'l':'r';
