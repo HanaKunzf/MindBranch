@@ -1,6 +1,16 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.16.1",
+  "date": "14. 12. 2026",
+  "items": [
+   {
+    "t": "Filtr v mapě i podle priority, stavu a důležitosti",
+    "h": "<b>Filtr v mapě i podle priority, stavu a důležitosti:</b> Vzhled → Filtr nabízí Prioritu 1–3, stav úkolu (Bez stavu, K udělání, Rozpracováno, Hotovo), důležitost a ikony a štítky, vše s počty. Odpovídající témata se v mapě zvýrazní, ostatní ztlumí."
+   }
+  ]
+ },
+ {
   "v": "1.16.0",
   "date": "14. 12. 2026",
   "items": [
