@@ -1451,7 +1451,7 @@ function syncUI(){if(!M)return;renderTabs();const has=!!sel&&!!M.nodes[sel];
     if(tab==='AI'&&(aiBusy||(!sample&&spec[0]!=='media')))dis=true;if(spec[0]==='media'&&!ME)dis=true;if(spec[0]==='paste'&&(!CLIP||!has))dis=true;if((spec[0]==='svgo'||spec[0]==='svdel')&&!startRect())dis=true;if((spec[0]==='svset'||spec[0]==='svdel')&&(RO()||(M.role&&M.role!=='owner')))dis=true;if(spec[4])b.classList.toggle('on',isOn(spec[4]));if(spec[5]&&VIEW!=='map')dis=true;b.disabled=dis});
   $('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;if(document.activeElement!==$('#title'))$('#title').value=M.title;
   $('#prompt').placeholder=!sample?'Nejdřív si nastav vlastní AI klíč':isEmpty()?'Napiš téma a AI vytvoří celou mapu…':has?'Pokyn k vybranému tématu…':'Pokyn pro AI, např. přidej větev Rozpočet…';
-  $('#prompt').disabled=!sample||!!aiBusy;$('#send').disabled=!!aiBusy;$('#send').textContent=sample?'Pošli':'Nastavit AI';syncProps()}
+  $('#aiForm').hidden=!sample;$('#prompt').disabled=!sample||!!aiBusy;$('#send').disabled=!!aiBusy;$('#send').textContent=sample?'Pošli':'Nastavit AI';syncProps()}
 const isEmpty=()=>M.nodes[M.root].children.length===0;
 
 /* ---------- AI ---------- */
@@ -2113,7 +2113,7 @@ const TOUR=[
  {pre:()=>showView('timeline'),el:()=>$('#vw'),t:'Časová osa',d:'Přehled fází po hlavních větvích – ideální na poradu.'},
  {pre:()=>showView('cal'),el:()=>$('#vw'),t:'Kalendář',d:'Úkoly podle dní. Přetažením změníš datum, termín pošleš do Google nebo Outlook kalendáře.'},
  {pre:()=>showView('matrix'),el:()=>$('#vw'),t:'Nástěnky a Matice',d:'Priority, Stav úkolů a Eisenhowerova matice (důležité × naléhavé). Další zobrazení najdeš na kartě Vzhled – Osnova, Priority, Stav úkolů.'},
- {pre:()=>{showView('map');tourTab('Domů')},el:()=>$('#aiForm'),t:'AI s vlastním klíčem',d:'Napiš téma nebo pokyn a AI vytvoří či upraví mapu. Na kartě AI jsou nápady, kroky, rizika a mapa z nahrávky porady. Nejdřív si v účtu ulož svůj API klíč.'},
+ {pre:()=>{showView('map');tourTab('Domů')},el:()=>sample?$('#aiForm'):$('.tab[data-tab="AI"]'),t:'AI s vlastním klíčem',d:'Napiš téma nebo pokyn a AI vytvoří či upraví mapu. Na kartě AI jsou nápady, kroky, rizika a mapa z nahrávky porady. Nejdřív si v účtu → Nastavení AI ulož svůj API klíč, pak se dole objeví pole pro pokyny.'},
  {el:()=>$('#bShare'),t:'Sdílení',d:'Sdílej mapu s dalšími uživateli MindBranch (úpravy nebo jen čtení) – změny se ukazují živě. Pro ostatní vytvoříš veřejný odkaz jen pro náhled.'},
  {el:()=>$('#bAcct'),t:'Účet a bezpečnost',d:'Můj účet: heslo, e-mail, dvoufázové ověření a vzhled (světlý / tmavý). Najdeš tu i Nastavení AI a zálohu celého účtu.'},
  {el:()=>$('#bHome'),t:'Všechny mapy',d:'Logo tě vrátí na úvodní stránku: nová mapa, import, záloha. A je to – tuhle ukázku klidně uprav nebo smaž. Průvodce spustíš znovu v Nápovědě (?).'}];

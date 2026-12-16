@@ -255,7 +255,7 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 
 **Kam jdou data, která posílám AI?** K tvému poskytovateli AI přes tvůj klíč, podle jeho podmínek.
 
-**Proč nevidím AI funkce?** Nemáš uložený klíč. Spodní tlačítko „Nastavit AI“ tě dovede do nastavení.
+**Proč nevidím AI funkce ani spodní pole pro pokyny?** Nemáš uložený klíč. Ulož ho v **účtu → Nastavení AI**, pole pro pokyny se pak dole objeví.
 
 **Funguje to na telefonu?** Ano, včetně přetahování (za úchyt ⋮⋮) a nahrávek z telefonu.
 
