@@ -275,8 +275,8 @@ with sync_playwright() as p:
     rb(pg, 'Mapa', 'Vzhled'); pg.wait_for_timeout(300); tab(pg, 'Domů')
     check('zpět do mapy', pg.locator('#vw').is_hidden())
     # bez klíče
-    check('bez AI klíče tlačítko „Nastavit AI“', pg.inner_text('#send') == 'Nastavit AI')
-    pg.click('#send'); pg.wait_for_timeout(300)
+    check('bez AI klíče není dole pole pro AI', pg.locator('#aiForm').is_hidden())
+    pg.click('#bAcct'); pg.click('#amSet'); pg.wait_for_timeout(300)
     check('klik otevře Nastavení AI', pg.locator('#setSheet').is_visible())
     check('nápověda ke klíči', 'console.anthropic.com' in pg.inner_text('#sHelp'))
     pg.fill('#sKey', 'sk-ant-test-1234567890wxyz'); pg.click('#sSave'); pg.wait_for_timeout(400)
@@ -296,7 +296,7 @@ with sync_playwright() as p:
     check('souhrn spotřeby s odhadem', '$3,03' in pg.inner_text('#uSum'), pg.inner_text('#uSum'))
     pg.screenshot(path=f'{OUT}/p2_settings.png', full_page=True)
     pg.click('#setSheet [data-close]')
-    check('po uložení klíče funguje AI vstup', pg.inner_text('#send') == 'Pošli' and pg.locator('#prompt').is_enabled())
+    check('po uložení klíče se objeví a funguje AI vstup', pg.locator('#aiForm').is_visible() and pg.inner_text('#send') == 'Pošli' and pg.locator('#prompt').is_enabled())
 
     # ---- přílohy ----
     nid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
@@ -1059,6 +1059,7 @@ with sync_playwright() as p:
     check('ikony: export do Markdownu', 'Čeká se' in md and 'Otázka' in md)
     pg.locator('.rb', has_text='Bez značek').click(); pg.wait_for_timeout(250)
     check('ikony: Bez značek je smaže', not node(pg, 'Připravit podklady').get('icons'))
+    pg.evaluate("toggleProps(false)"); pg.wait_for_timeout(150)  # bez AI klíče chybí spodní pole, mapa je níž a téma může být pod kartou
     pg.click(f'#nodes [data-id="{nid}"]'); pg.wait_for_timeout(150); pg.keyboard.press('Tab'); pg.wait_for_timeout(60)
     pos = pg.evaluate("(()=>{const ed=document.getElementById('ed');if(ed.hidden||ed.value!=='Nové téma')return null;const r=ed.getBoundingClientRect(),id=__mm.sel,T=__mm.T,M=__mm.M,p=toScreen(T[id].x,T[id].y),q=toScreen(T[M.nodes[id].parent].x,T[M.nodes[id].parent].y);return [Math.abs(r.left+r.width/2-p.x),Math.abs(r.left+r.width/2-q.x),M.nodes[id].text]})()")
     check('nová větev: editace na místě nové větve, ne rodiče', pos and pos[0] < 3 and pos[1] > 40 and pos[2] == 'Nové téma', pos)
