@@ -37,3 +37,7 @@ verify_jwt = false
 # Webhook Resend (e-mail do mapy) – ověřuje se podpis webhooku, ne JWT
 [functions.inbound]
 verify_jwt = false
+
+# Odběr kalendáře (iCal) – kalendářové aplikace neposílají JWT, /token si ho ověřuje sám
+[functions.calendar]
+verify_jwt = false

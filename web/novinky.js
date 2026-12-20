@@ -1,6 +1,16 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.17.0",
+  "date": "20. 12. 2026",
+  "items": [
+   {
+    "t": "Termíny v kalendáři",
+    "h": "<b>Termíny v kalendáři:</b> v Můj účet si vytvoříš tajný odkaz a přidáš ho do kalendáře v telefonu nebo počítači (Apple Kalendář, Google Kalendář, Outlook a další). Uvidíš v něm termíny ze svých map, vlastních i sdílených, a změny se do kalendáře propisují samy. Hotové úkoly se nezobrazují. Odkaz jde kdykoli vyměnit nebo zrušit."
+   }
+  ]
+ },
+ {
   "v": "1.16.3",
   "date": "20. 12. 2026",
   "items": [
