@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.17.0 – 20. 12. 2026
+- **Termíny v kalendáři:** v Můj účet si vytvoříš tajný odkaz a přidáš ho do kalendáře v telefonu nebo počítači (Apple Kalendář, Google Kalendář, Outlook a další). Uvidíš v něm termíny ze svých map, vlastních i sdílených, a změny se do kalendáře propisují samy. Hotové úkoly se nezobrazují. Odkaz jde kdykoli vyměnit nebo zrušit.
+- Server: funkce `calendar` (feed `.ics` a správa odkazu), tabulka `calendar_feeds` s jen otiskem tokenu, `calendar_items` jen pro service role.
+
 ## v1.16.3 – 20. 12. 2026
 - **AI jen tam, kde ji máš:** spodní pole pro pokyny AI se zobrazí jen účtům s uloženým AI klíčem. Bez klíče je místo něj vlevo dole malá ikonka ✦ **Nastavit AI**, která otevře nastavení; po uložení klíče zmizí a objeví se pole pro pokyny.
 - Prohlídka aplikace a nápověda popisují, kde AI nastavit.
