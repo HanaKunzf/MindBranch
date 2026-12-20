@@ -61,6 +61,9 @@ Užitečné: `select q, created_at from public.help_questions order by created_a
 ### `public.ai_usage`
 `id` bigserial, `user_id`, `kind` (`chat`, `transcribe`, `test`), `provider`, `model`, `input_tokens`, `output_tokens`, `seconds`, `ok`, `created_at`. Index `(user_id, created_at desc)`. Klient čte jen své řádky, zapisuje jen server. Slouží pro rate limit a přehled spotřeby – **neobsahuje obsah dotazů**.
 
+### `public.mcp_audit`
+`id` identity, `user_id` (default `auth.uid()`), `client_id` (z tokenu), `map_id` → maps (cascade), `tool`, `summary` ≤ 500, `before`/`after` jsonb `{id: téma | null}`, `undone_at`, `created_at`. Indexy `(user_id, created_at desc)`, `(map_id, created_at desc)`. Klient čte jen své řádky (`is_active()`), zapisuje jen `mcp_apply_patch` / `mcp_mark_undone`. Úklid po 90 dnech při každém zápisu.
+
 ### `public.invite_requests`
 `id`, `email` (3–200), `name` ≤ 100, `note` ≤ 1000, `status` (`pending`, `approved`, `rejected`, `existing` = log upozornění pro existující účet), `token_hash` (SHA-256), `ip_hash`, `created_at`, `decided_at`, `decided_by`. Unikátní čekající žádost na e-mail (`lower(email) where status='pending'`), index `(ip_hash, created_at)`. **Bez klientského přístupu**.
 
@@ -143,6 +146,8 @@ Bucket `attachments`: soukromý, limit 52 428 800 B (50 MB).
 | `20261206100000_help_chat.sql` | asistent nápovědy: `help_usage`, `help_questions`, úklid po 90 dnech |
 | `20261205100000_mfa_locked_maps.sql` | `mfa_ok()`, 2FA v `is_active()` a `map_role()`, pojistky zamčených map (triggery, `public_map`) |
 | `20261205090000_sample_map.sql` | ukázková mapa pro nové i existující účty (**generovaná** `node tools/sample-sql.mjs` ze `SAMPLE_TREE` v `index.html`) |
+| `20261220213001_calendar_feeds.sql` | odběr kalendáře (iCal): `calendar_feeds`, `calendar_items` (jen service role) |
+| `20261221000000_mcp.sql` | MCP: `mcp_audit`, `mcp_apply_patch`, `mcp_mark_undone`; `my_deadlines(from, to, shared)` (kalendář na úvodní stránce, nástroj `list_deadlines`); `private.mb_date` (bezpečný převod data) |
 
 Aplikace: `npx supabase db push` (lokální propojený projekt) nebo SQL editor / MCP `apply_migration`. Seznam aplikovaných migrací: `npx supabase migration list`.
 

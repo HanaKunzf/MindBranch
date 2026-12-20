@@ -28,6 +28,13 @@ client_id = "env(GOOGLE_CLIENT_ID)"
 secret = "env(GOOGLE_CLIENT_SECRET)"
 skip_nonce_check = false
 
+# OAuth 2.1 server pro MCP connector (lokální vývoj). V produkci se zapíná v Supabase → Authentication → OAuth Server
+# se stejnými hodnotami – viz MCP.md. Stránka souhlasu: <Site URL>/oauth-souhlas.html
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/oauth-souhlas.html"
+allow_dynamic_registration = true
+
 [functions.api]
 verify_jwt = true
 
@@ -40,4 +47,8 @@ verify_jwt = false
 
 # Odběr kalendáře (iCal) – kalendářové aplikace neposílají JWT, /token si ho ověřuje sám
 [functions.calendar]
+verify_jwt = false
+
+# MCP server (AI agent čte a upravuje mapy) – OAuth discovery jde bez tokenu, token si funkce ověřuje sama
+[functions.mcp]
 verify_jwt = false

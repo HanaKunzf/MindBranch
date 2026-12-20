@@ -6,7 +6,8 @@
     "test:rls": "node test/rls.test.mjs",
     "test:functions": "node --experimental-strip-types --no-warnings test/functions.test.ts",
     "test:e2e": "python3 test/e2e_prod.py",
-    "csp": "node tools/csp.mjs"
+    "csp": "node tools/csp.mjs",
+    "test:mcp": "node --experimental-strip-types --no-warnings test/mcp.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

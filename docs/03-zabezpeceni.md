@@ -186,6 +186,19 @@ Kdo má zároveň přístup k databázi **i** k tajnému klíči serverových fu
 
 ---
 
+## 6c. Připojené aplikace – AI agent přes MCP (OAuth 2.1)
+
+| Prvek | Řešení |
+|---|---|
+| Přihlášení agenta | OAuth 2.1 s PKCE přes Supabase Auth (OAuth server, beta). Agent se přihlásí účtem uživatele, uživatel musí výslovně povolit přístup na `oauth-souhlas.html` (jméno aplikace, návratová adresa, rozsah). Účet s 2FA musí mít relaci aal2. |
+| Oprávnění | Funkce `mcp` běží **pod JWT uživatele** (anon klíč), nikdy pod service role → platí RLS, `map_role()`, blokace a 2FA. Token bez `client_id` (relace aplikace) se odmítne. |
+| Zápis | Jen RPC `mcp_apply_patch` (security definer): aktivní účet, role owner/editor (přes `apply_map_patch`), **zamčená mapa odmítnuta**, audit ve stejné transakci. |
+| Audit | `mcp_audit`: uživatel, `client_id` z tokenu, mapa, nástroj, stav témat před/po; uživatel jen čte své záznamy; 90 dní. Smazání je vratné (`undo_change`). |
+| Co agent nesmí | zamčené mapy, soubory příloh, mazání celých map, sdílení, veřejné odkazy, nastavení účtu, API klíče. |
+| Odvolání | Můj účet → Připojené aplikace → Odebrat přístup (`revokeGrant`: zneplatní relace a refresh tokeny klienta). Správce: Supabase → Authentication → OAuth Apps. |
+| Limity | požadavek ≤ 1 MB, ≤ 200 nových / ≤ 500 mazaných témat na volání, výstup ≤ 60 000 znaků. |
+| Riziko | Nový přístupový kanál; OAuth server Supabase je v betě; dynamická registrace klientů znamená, že jméno aplikace si klient volí sám – proto souhlas ukazuje návratovou adresu. Detail a postup nasazení: `MCP.md`. |
+
 ## 6b. Zamčené mapy (šifrování v prohlížeči)
 
 | Prvek | Řešení |

@@ -86,7 +86,7 @@ Kliknutím na téma se na počítači vpravo otevře jeho karta (na telefonu př
 - **Přílohy:** libovolný soubor do 50 MB (Word, Excel, PDF, obrázky, audio, video) nebo odkaz na OneDrive či Google Disk. Soubory vidíš ty a lidé, se kterými mapu sdílíš. Klik na přílohu ji otevře v nové záložce prohlížeče: obrázky, PDF, text, audio a video prohlížeč rovnou zobrazí, ostatní soubory (Word, Excel…) stáhne.
 - **Termín a trvání:** *Začátek* a *Konec / termín* (obojí nepovinné), čas (nepovinný), délka, kdo zodpovídá. Po termínu se datum zbarví červeně. Úkol se začátkem i koncem se v Ganttu a na časové ose ukáže jako pruh, jen s koncem jako milník ◆.
 - **Do kalendáře:** *Google Kalendář* a *Outlook 365* otevřou předvyplněnou událost. *Stáhnout .ics* vytvoří soubor pro Apple Kalendář a další kalendáře.
-- **Termíny v kalendáři (odběr):** Můj účet → *Termíny v kalendáři* → **Vytvořit odkaz**. Na iPhonu a Macu stačí **Přidat do kalendáře**. Do Google Kalendáře (i pro Android) nebo Outlooku odkaz **zkopíruj** a přidej jako kalendář z adresy URL (Google: Další kalendáře → + → Z adresy URL; Outlook: Přidat kalendář → Přihlásit se k odběru z webu). V kalendáři pak vidíš termíny ze všech svých map, vlastních i sdílených, kromě hotových úkolů. Změna termínu v mapě se do kalendáře propíše sama (Google obnovuje pomaleji, obvykle po několika hodinách). Odkaz je tajný a ukáže se jen při vytvoření. Kdyby se dostal k někomu dalšímu, dej **Vytvořit nový odkaz** (starý přestane fungovat), nebo **Zrušit odkaz**.
+- **Termíny v kalendáři (odběr):** Můj účet → *Termíny v kalendáři* → **Vytvořit odkaz**. Na iPhonu a Macu stačí **Přidat do kalendáře**. Do Google Kalendáře (i pro Android) nebo Outlooku odkaz **zkopíruj** a přidej jako kalendář z adresy URL (Google: Další kalendáře → + → Z adresy URL; Outlook: Přidat kalendář → Přihlásit se k odběru z webu). V kalendáři pak vidíš termíny ze všech svých map, vlastních i sdílených, kromě hotových úkolů. Když zrušíš zaškrtnutí *Zahrnout i mapy, které mi někdo sdílí*, uvidíš jen termíny ze svých map (odkaz zůstává stejný). Změna termínu v mapě se do kalendáře propíše sama (Google obnovuje pomaleji, obvykle po několika hodinách). Odkaz je tajný a ukáže se jen při vytvoření. Kdyby se dostal k někomu dalšímu, dej **Vytvořit nový odkaz** (starý přestane fungovat), nebo **Zrušit odkaz**.
 - **Upozornění** si nastavíš v kalendáři (použije se jeho výchozí). Aplikace sama e-maily ani notifikace neposílá.
 
 ## 6. Zobrazení
@@ -151,6 +151,7 @@ Nastavení AI → **Moje spotřeba za 30 dní**: počet požadavků, tokeny, min
 
 - **Záložky otevřených map:** jakmile otevřeš druhou mapu, objeví se pod pásem karet pruh se záložkami map, se kterými pracuješ. Klik přepne mapu (rozpracovaná se předtím uloží), ✕ záložku zavře (prostředním tlačítkem myši taky). Na telefonu je místo pruhu tlačítko s počtem map vedle názvu mapy. Záložky si pamatuje prohlížeč, maximálně 12.
 - **Adresa mapy:** každá otevřená mapa má v adrese `?mapa=…`. Dáš si ji do oblíbených, nebo ji pošleš kolegovi, se kterým mapu sdílíš (bez sdílení ji neotevře). `Ctrl` + klik na dlaždici (nebo kolečkem myši) otevře mapu v nové záložce prohlížeče. Stejnou mapu ale neupravuj ve dvou záložkách najednou – aplikace na to upozorní, jinak by si změny přepisovaly.
+- **Úvodní stránka → Kalendář:** okno s termíny ze všech tvých map po dnech (na telefonu jako seznam dní). Šipkami listuješ měsíci, **Dnes** skočí na aktuální měsíc. Zaškrtávátka **I sdílené mapy** a **I hotové** si aplikace pamatuje. Termín po splatnosti je červeně, hotový přeškrtnutý. Klik na termín otevře mapu a vybere téma (sbalené větve se rozbalí). Zamčené mapy v kalendáři nejsou – jejich obsah je zašifrovaný.
 - **Úvodní stránka → dlaždice:** klik mapu otevře. Přes **⋯** změníš název, popis a ikonu (18 na výběr), přesuneš mapu do složky, zduplikuješ ji, exportuješ nebo smažeš (s potvrzením).
 - **Složky:** nad dlaždicemi je řádek složek – *Všechny mapy*, tvoje složky a *Bez složky*. Novou složku založíš polem **Nová složka** (nebo rovnou v nabídce ⋯ → Přesunout do složky). Mapu do složky dáš přes **⋯ → Přesunout do složky**. U otevřené složky jde **Přejmenovat** a **Smazat složku** – smažeš jen složku, mapy zůstanou v *Bez složky*. Nová mapa založená uvnitř složky se do ní rovnou zařadí. Hledání prohledává vždy všechny složky. Složky jsou jen tvoje (uložené v tvém účtu) – můžeš do nich řadit i mapy, které ti někdo sdílí, a on to nevidí. Jedna mapa je vždy nejvýš v jedné složce.
 - **⋯ → Duplikovat mapu:** vytvoří tvou vlastní kopii „… (kopie)“ i se všemi přílohami (zkopírují se, takže smazání jedné mapy druhé nevadí). Jde to i u mapy, kterou ti někdo sdílí. Zamčenou mapu duplikovat nejde – nejdřív zruš zámek.
@@ -248,6 +249,16 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 - Když odpověď neví, řekne to. Pak napiš správkyni (kontakt je v Ochraně osobních údajů).
 - Text dotazu jde poskytovateli AI (Anthropic) bez tvého jména a e-mailu. Znění dotazů se 90 dní uchovává bez vazby na účet, aby šlo nápovědu zlepšovat.
 
+## 9c. AI asistent v Claude (MCP)
+
+Claude (a další AI asistenti, kteří umí MCP) se může připojit k tvému účtu a pracovat s mapami za tebe – třeba „přidej do mapy Stěhování úkoly z tohohle e-mailu“ nebo „co mě tento týden čeká?“.
+
+- **Připojení:** Můj účet → *Připojené aplikace* → **Kopírovat** adresu. V Claude: Nastavení → Konektory → *Přidat vlastní konektor* → vlož adresu. Claude tě přesměruje na MindBranch: přihlas se a na stránce se souhlasem zkontroluj **jméno aplikace a adresu, kam se vrátíš**, a klikni na **Povolit přístup**.
+- **Co asistent umí:** číst mapy (osnova, karty, termíny, hledání), přidávat, upravovat, přesouvat a mazat témata a zakládat nové mapy. Neumí číst zamčené mapy, stahovat soubory příloh, mazat celé mapy ani měnit sdílení a nastavení účtu.
+- **Změny vidíš hned** v otevřené mapě. Každá má číslo změny a asistent ji umí **vrátit** – stačí ho požádat („vrať poslední změnu“).
+- **Odebrání přístupu:** Můj účet → *Připojené aplikace* → **Odebrat přístup**. Asistent se k mapám okamžitě přestane dostat.
+- U účtu s **dvoufázovým ověřením** může databáze přístup asistenta odmítnout – asistent to oznámí. Viz časté otázky.
+
 ## 10. Časté otázky
 
 **Vidí správkyně moje mapy?** V aplikaci ne – pravidla v databázi nemají pro správce výjimku a správkyně v aplikaci vidí jen e-mail, roli a datum přihlášení. Jako provozovatelka má ale technický přístup k databázi (stejně jako provozovatelé Miro, Notionu nebo Google Docs). Obsah map bez tvé žádosti nečte. Chceš-li jistotu, že mapu nepřečte nikdo, **zamkni ji heslem** (kapitola 8c).
@@ -255,6 +266,8 @@ Kulatá ikona s bublinou **vpravo dole** (nebo v **Nápovědě** tlačítko **Ze
 **Kdo vidí moji mapu?** Jen ty, lidé, se kterými ji sdílíš, a kdokoli s veřejným odkazem, pokud jsi ho vytvořila. Sdílení i odkaz můžeš kdykoli zrušit.
 
 **Kam jdou data, která posílám AI?** K tvému poskytovateli AI přes tvůj klíč, podle jeho podmínek.
+
+**Připojila jsem Claude, ale hlásí dvoufázové ověření.** Databáze vydá mapy jen relaci, která prošla dvoufázovým ověřením. Odeber přístup v Můj účet → Připojené aplikace a připoj Claude znovu; při přihlášení zadej kód z ověřovací aplikace. Pokud to nepomůže, napiš správkyni.
 
 **Proč nevidím AI funkce ani spodní pole pro pokyny?** Nemáš uložený klíč. Klikni na ikonku ✦ **vlevo dole** (nebo účet → **Nastavení AI**) a ulož klíč. Pole pro pokyny se pak dole objeví a ikonka zmizí.
 
