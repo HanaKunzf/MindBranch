@@ -35,7 +35,7 @@ function world() {
       return { updated_at: new Date().toISOString(), audit_id: id };
     },
     async createMap(row) { maps[row.id] = { id: row.id, title: row.title, owner_id: uid, updated_at: 'x', data: row.data }; roles[uid][row.id] = 'owner'; },
-    async deadlines() { return [{ map_id: MA, map_title: 'Stěhování', node_id: 'a', text: 'Balení', due: '2027-01-10', progress: 0, priority: 1 }, { map_id: MA, map_title: 'Stěhování', node_id: 'x', text: 'Hotové', due: '2027-01-11', progress: 100 }]; },
+    async deadlines() { if (!mfa) return []; return [{ map_id: MA, map_title: 'Stěhování', node_id: 'a', text: 'Balení', due: '2027-01-10', progress: 0, priority: 1 }, { map_id: MA, map_title: 'Stěhování', node_id: 'x', text: 'Hotové', due: '2027-01-11', progress: 100 }]; },
     async listAudit(map, limit) { return audit.filter((x: any) => x.user === uid && (!map || x.map_id === map)).slice(-limit).reverse(); },
     async getAudit(id) { return (audit.find((x: any) => x.id === id && x.user === uid) as AuditRow) || null; },
     async markUndone(id) { const x = audit.find((y) => y.id === id); if (x) x.undone_at = 'now'; },
@@ -175,6 +175,9 @@ await t('práva: editor sdílené mapy smí, čtenář ne, zamčená ne, cizí c
 await t('2FA bez aal2: srozumitelná chyba místo prázdného seznamu', async () => {
   const { d, setMfa } = world(); setMfa(false);
   const r = await call(d, 'list_maps', {}); assert.ok(r.isError); assert.match(r.content[0].text, /dvoufázové/);
+  assert.match(r.content[0].text, /Připojené aplikace/);
+  const dl = await call(d, 'list_deadlines', {}); assert.ok(dl.isError, 'termíny nesmí tiše vrátit prázdný seznam'); assert.match(dl.content[0].text, /dvoufázové/);
+  assert.ok((await call(d, 'search', { query: 'krabic' })).isError);
 });
 await t('create_map vytvoří mapu se stromem', async () => {
   const { d, maps } = world();

@@ -147,6 +147,7 @@ Bucket `attachments`: soukromý, limit 52 428 800 B (50 MB).
 | `20261205100000_mfa_locked_maps.sql` | `mfa_ok()`, 2FA v `is_active()` a `map_role()`, pojistky zamčených map (triggery, `public_map`) |
 | `20261205090000_sample_map.sql` | ukázková mapa pro nové i existující účty (**generovaná** `node tools/sample-sql.mjs` ze `SAMPLE_TREE` v `index.html`) |
 | `20261220213001_calendar_feeds.sql` | odběr kalendáře (iCal): `calendar_feeds`, `calendar_items` (jen service role) |
+| `20261221010000_mcp_trusted_clients.sql` | `mcp_trusted_clients`, `mfa_ok()` uzná token povoleného OAuth klienta, `set_mcp_trusted_client`, `my_mcp_trusted_clients`, `private.mb_app_session_ok` |
 | `20261221000000_mcp.sql` | MCP: `mcp_audit`, `mcp_apply_patch`, `mcp_mark_undone`; `my_deadlines(from, to, shared)` (kalendář na úvodní stránce, nástroj `list_deadlines`); `private.mb_date` (bezpečný převod data) |
 
 Aplikace: `npx supabase db push` (lokální propojený projekt) nebo SQL editor / MCP `apply_migration`. Seznam aplikovaných migrací: `npx supabase migration list`.

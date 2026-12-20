@@ -176,7 +176,7 @@ async function loadMap(ctx: Ctx, id: string): Promise<{ row: MapRow; root: strin
   if (!root || !nodes[root]) fail('Mapa je prázdná nebo poškozená.');
   return { row: row!, root, nodes };
 }
-const MFA_MSG = 'Účet má zapnuté dvoufázové ověření a přihlášení této aplikace ho nesplnilo, databáze proto mapy nevydá. Odpoj aplikaci a připoj ji znovu, při přihlášení zadej kód z ověřovací aplikace.';
+const MFA_MSG = 'Účet má zapnuté dvoufázové ověření, a tak databáze vydá mapy jen aplikaci, kterou výslovně povolíš. V MindBranch otevři Můj účet → Připojené aplikace a u této aplikace zapni „Povolit i s dvoufázovým ověřením“ (jde jen po přihlášení s kódem). Pak to zkus znovu.';
 
 function nodeOf(nodes: Record<string, any>, id: unknown, what = 'node_id'): any {
   const k = String(id ?? ''); const n = nodes[k]; if (!n) fail(`${what} „${k}“ v mapě neexistuje. ID zjistíš přes get_map nebo search.`); return n;
@@ -297,6 +297,7 @@ const search: Handler = async (a, ctx) => {
   const limit = Math.max(1, Math.min(100, Number(a.limit) || 30));
   let rows: MapRow[];
   if (a.map_id) { const r = await ctx.db.getMap(mapId(a)); rows = r ? [r] : []; } else rows = await ctx.db.listMaps(true);
+  if (!rows.length && !(await ctx.db.mfaOk())) fail(MFA_MSG);
   const hits: any[] = []; let locked = 0;
   for (const r of rows) {
     if (r.data?.enc) { locked++; continue; }
@@ -314,6 +315,7 @@ const search: Handler = async (a, ctx) => {
 const listDeadlines: Handler = async (a, ctx) => {
   for (const k of ['from', 'to']) if (a[k] && (!DATE.test(String(a[k])) || !realDate(String(a[k])))) fail(`${k} musí být RRRR-MM-DD.`);
   const rows = await ctx.db.deadlines(a.from || null, a.to || null, a.include_shared !== false);
+  if (!rows.length && !(await ctx.db.mfaOk())) fail(MFA_MSG);
   const items = rows.filter((r) => a.include_done || (r.progress ?? 0) < 100).slice(0, 500);
   const text = items.length ? items.map((r) => `- ${csDate(r.due)}${r.time ? ' ' + r.time : ''}: ${r.text} [${r.node_id}] · mapa „${r.map_title}“ [${r.map_id}]${r.who ? ' · @' + r.who : ''}${r.priority ? ' · P' + r.priority : ''}${r.progress ? ' · ' + (r.progress >= 100 ? 'hotovo' : r.progress + ' %') : ''}`).join('\n') : 'V tomhle období nejsou žádné termíny.';
   return { text, data: { items } };

@@ -1,5 +1,11 @@
 # Historie verzí
 
+## v1.18.1 – rozpracováno
+- **AI asistent i u účtu s dvoufázovým ověřením:** v Můj účet → Připojené aplikace zapneš u asistenta **Povolit i s dvoufázovým ověřením**. Asistent se přihlašuje bez kódu z ověřovací aplikace, proto mu databáze bez povolení mapy nevydá. Zapnout to jde jen po přihlášení s kódem.
+- Asistent při chybějícím povolení řekne, co udělat (dřív u termínů a hledání vrátil prázdný výsledek).
+- DB: migrace `20261221010000_mcp_trusted_clients.sql` – `mcp_trusted_clients`, `mfa_ok()` uzná token povoleného OAuth klienta, RPC jen pro relaci aplikace s aal2.
+- Testy: RLS +1 (povolený / nepovolený / cizí klient, token se nesmí povolit sám), MCP 2FA hlášky, E2E +3.
+
 ## v1.18.0 – 21. 12. 2026
 - **Kalendář na úvodní stránce:** tlačítko **Kalendář** otevře okno s termíny ze všech tvých map po dnech (na telefonu jako seznam). Volitelně i ze sdílených map a i hotové úkoly. Klik na termín otevře mapu a vybere téma.
 - **Připojení AI asistenta (MCP):** Claude a další AI asistenti, kteří umí MCP, se můžou připojit k tvému účtu a mapy číst i upravovat – přidávat a upravovat témata, termíny a štítky, přesouvat a mazat větve, zakládat mapy. Každá jejich změna se hned ukáže v otevřené mapě a jde vrátit. Přístup povolíš na stránce se souhlasem a odebereš v Můj účet → Připojené aplikace. Zamčené mapy agent nečte ani nemění.

@@ -194,6 +194,7 @@ Kdo má zároveň přístup k databázi **i** k tajnému klíči serverových fu
 | Oprávnění | Funkce `mcp` běží **pod JWT uživatele** (anon klíč), nikdy pod service role → platí RLS, `map_role()`, blokace a 2FA. Token bez `client_id` (relace aplikace) se odmítne. |
 | Zápis | Jen RPC `mcp_apply_patch` (security definer): aktivní účet, role owner/editor (přes `apply_map_patch`), **zamčená mapa odmítnuta**, audit ve stejné transakci. |
 | Audit | `mcp_audit`: uživatel, `client_id` z tokenu, mapa, nástroj, stav témat před/po; uživatel jen čte své záznamy; 90 dní. Smazání je vratné (`undo_change`). |
+| 2FA | Token aplikace má `aal1`. U účtu s 2FA ho `mfa_ok()` uzná jen pro klienta, kterého uživatel povolil v Můj účet → Připojené aplikace (`mcp_trusted_clients`); povolit jde jen v relaci aplikace s `aal2`, ne tokenem aplikace. |
 | Co agent nesmí | zamčené mapy, soubory příloh, mazání celých map, sdílení, veřejné odkazy, nastavení účtu, API klíče. |
 | Odvolání | Můj účet → Připojené aplikace → Odebrat přístup (`revokeGrant`: zneplatní relace a refresh tokeny klienta). Správce: Supabase → Authentication → OAuth Apps. |
 | Limity | požadavek ≤ 1 MB, ≤ 200 nových / ≤ 500 mazaných témat na volání, výstup ≤ 60 000 znaků. |
