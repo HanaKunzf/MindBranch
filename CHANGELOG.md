@@ -1,5 +1,8 @@
 # Historie verzí
 
+## v1.18.2 – rozpracováno
+- Oprava: AI asistent při vracení změny hlásil konflikt, i když mapu nikdo neměnil (porovnání záviselo na pořadí údajů, které databáze přeuspořádá).
+
 ## v1.18.1 – 21. 12. 2026
 - **AI asistent i u účtu s dvoufázovým ověřením:** v Můj účet → Připojené aplikace zapneš u asistenta **Povolit i s dvoufázovým ověřením**. Asistent se přihlašuje bez kódu z ověřovací aplikace, proto mu databáze bez povolení mapy nevydá. Zapnout to jde jen po přihlášení s kódem.
 - Asistent při chybějícím povolení řekne, co udělat (dřív u termínů a hledání vrátil prázdný výsledek).

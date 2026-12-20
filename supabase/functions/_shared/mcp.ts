@@ -157,6 +157,8 @@ const ICONS = ['phone', 'wait', 'mail', 'alert', 'question'];
 const KEYS = ['side', 'color', 'collapsed', 'priority', 'progress', 'desc', 'files', 'open', 'start', 'due', 'time', 'dur', 'remind', 'who', 'gcal', 'tags', 'icons', 'mapLink', 'fromMap', 'startView', 'fmt'];
 const realDate = (s: string) => { const t = new Date(s + 'T00:00:00Z'); return !isNaN(+t) && t.toISOString().slice(0, 10) === s; };
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+// Porovnání nezávislé na pořadí klíčů – Postgres (jsonb) klíče objektů přeuspořádá.
+const canon = (x: unknown): string => JSON.stringify(x, (_k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
 const str = (v: unknown, max: number, what: string): string => { if (typeof v !== 'string') fail(`${what} musí být text.`); return (v as string).replace(/\u0000/g, '').slice(0, max); };
 const csDate = (s?: string) => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${+d}. ${+m}. ${y}`; };
 
@@ -371,7 +373,7 @@ const addNodes: Handler = async (a, ctx) => {
 const updateNode: Handler = async (a, ctx) => {
   const id = mapId(a); const { nodes } = await loadMap(ctx, id); const n0 = nodeOf(nodes, a.node_id);
   const n = clone(n0); cleanFields(a, n, true);
-  if (JSON.stringify(strip(n)) === JSON.stringify(strip(n0))) return { text: 'Beze změny – téma už takhle vypadá.' };
+  if (canon(strip(n)) === canon(strip(n0))) return { text: 'Beze změny – téma už takhle vypadá.' };
   const change = await commit(ctx, id, 'update_node', `Upraveno „${n.text}“`, { [n.id]: clone(n0) }, { [n.id]: n });
   return { text: `Upraveno „${n.text}“ [${n.id}] (change_id ${change})${marks(n)}`, data: { change_id: change, node: strip(n) } };
 };
@@ -404,7 +406,7 @@ const undoChange: Handler = async (a, ctx) => {
   const ch = await ctx.db.getAudit(cid); if (!ch) fail('Změna neexistuje nebo není tvoje.');
   if (ch!.undone_at) fail('Tahle změna už byla vrácená.');
   const { root, nodes } = await loadMap(ctx, ch!.map_id);
-  const conflicts = Object.keys(ch!.after).filter((k) => JSON.stringify(nodes[k] ? strip(nodes[k]) : null) !== JSON.stringify(ch!.after[k] ?? null));
+  const conflicts = Object.keys(ch!.after).filter((k) => canon(nodes[k] ? strip(nodes[k]) : null) !== canon(ch!.after[k] ? strip(ch!.after[k]) : null));
   if (conflicts.length && !a.force) fail(`Od té doby se v mapě změnila témata ${conflicts.slice(0, 10).map((k) => `„${nodes[k]?.text || k}“`).join(', ')}. Vrácení by tyto novější úpravy přepsalo – pokud to opravdu chceš, zavolej znovu s force: true.`);
   const before: Record<string, any> = {}, after: Record<string, any> = {};
   for (const [k, v] of Object.entries(ch!.before)) { before[k] = nodes[k] ? clone(nodes[k]) : null; after[k] = v ? clone(v) : null; }
