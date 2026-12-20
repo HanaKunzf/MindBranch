@@ -1,6 +1,20 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.18.1",
+  "date": "21. 12. 2026",
+  "items": [
+   {
+    "t": "AI asistent i u účtu s dvoufázovým ověřením",
+    "h": "<b>AI asistent i u účtu s dvoufázovým ověřením:</b> v Můj účet → Připojené aplikace zapneš u asistenta <b>Povolit i s dvoufázovým ověřením</b>. Asistent se přihlašuje bez kódu z ověřovací aplikace, proto mu databáze bez povolení mapy nevydá. Zapnout to jde jen po přihlášení s kódem."
+   },
+   {
+    "t": "",
+    "h": "Asistent při chybějícím povolení řekne, co udělat (dřív u termínů a hledání vrátil prázdný výsledek)."
+   }
+  ]
+ },
+ {
   "v": "1.18.0",
   "date": "21. 12. 2026",
   "items": [
