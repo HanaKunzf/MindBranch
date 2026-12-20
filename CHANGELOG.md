@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.16.3 – 20. 12. 2026
+- **AI jen tam, kde ji máš:** spodní pole pro pokyny AI se zobrazí jen účtům s uloženým AI klíčem. Bez klíče je místo něj vlevo dole malá ikonka ✦ **Nastavit AI**, která otevře nastavení; po uložení klíče zmizí a objeví se pole pro pokyny.
+- Prohlídka aplikace a nápověda popisují, kde AI nastavit.
+
 ## v1.16.2 – 14. 12. 2026
 - **Oprava: mapy „mizely“ z úvodní stránky.** Chrome do pole hledání sám doplňoval uložený e-mail, takže hledání nic nenašlo. Hledání má teď automatické doplňování vypnuté a klik na **Moje mapy** nebo **Všechny mapy** hledání vždy vymaže. Podnět Romana.
 - **Oprava: Chrome nabízel uložit heslo s názvem větve jako jménem.** Heslo k mapě a API klíče jsou teď maskovaná pole, která prohlížeč nepovažuje za přihlášení – nenabízí jejich uložení ani do nich nedoplňuje heslo k účtu.

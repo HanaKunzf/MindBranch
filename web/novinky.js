@@ -1,6 +1,20 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.16.3",
+  "date": "20. 12. 2026",
+  "items": [
+   {
+    "t": "AI jen tam, kde ji máš",
+    "h": "<b>AI jen tam, kde ji máš:</b> spodní pole pro pokyny AI se zobrazí jen účtům s uloženým AI klíčem. Bez klíče je místo něj vlevo dole malá ikonka ✦ <b>Nastavit AI</b>, která otevře nastavení; po uložení klíče zmizí a objeví se pole pro pokyny."
+   },
+   {
+    "t": "",
+    "h": "Prohlídka aplikace a nápověda popisují, kde AI nastavit."
+   }
+  ]
+ },
+ {
   "v": "1.16.2",
   "date": "14. 12. 2026",
   "items": [

@@ -118,6 +118,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 #props label.btn{display:inline-flex;align-items:center;cursor:pointer;font-size:15px;color:var(--ink)}
 .askfab{position:fixed;z-index:8;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .15s,box-shadow .15s}
 .askfab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 10px 26px rgba(0,0,0,.28)}.askfab:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.askfab[aria-expanded=true]{transform:scale(.92)}
+.aifab{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--accent);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s}.aifab:hover{transform:translateY(-2px)}.aifab:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.aifab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}body.at-home .aifab,.view .aifab{display:none!important}@media (max-width:900px){.aifab{bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--dockh,0px) + 14px)}}
 .dlab{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mut,#667);margin:4px 0 4px}.dlab .ib{width:30px;height:30px;font-size:15px}body.ro .dedit{display:none}
 .dview{min-height:44px;max-height:320px;overflow:auto;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;cursor:text;margin-bottom:10px}.dview a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}.dview[hidden]{display:none}body.ro .dview{cursor:default}
 .plinks{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:-4px 0 10px;font-size:13px}.plinks span{color:var(--mut,#667)}.plinks a{color:var(--accent);text-decoration:none;overflow-wrap:anywhere}.plinks a:hover{text-decoration:underline}
@@ -480,6 +481,7 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
     <button id="send" type="submit">Pošli</button>
   </form>
 </div>
+<button type="button" id="aiSetFab" class="aifab" hidden aria-label="Nastavit AI" title="Nastavit AI – vlastní API klíč"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></button>
 
 <input id="ed" hidden autocomplete="off" data-lpignore="true" data-1p-ignore aria-label="Text tématu">
 <div class="pop" id="colPop" hidden><div id="colors"></div></div>
@@ -1451,7 +1453,7 @@ function syncUI(){if(!M)return;renderTabs();const has=!!sel&&!!M.nodes[sel];
     if(tab==='AI'&&(aiBusy||(!sample&&spec[0]!=='media')))dis=true;if(spec[0]==='media'&&!ME)dis=true;if(spec[0]==='paste'&&(!CLIP||!has))dis=true;if((spec[0]==='svgo'||spec[0]==='svdel')&&!startRect())dis=true;if((spec[0]==='svset'||spec[0]==='svdel')&&(RO()||(M.role&&M.role!=='owner')))dis=true;if(spec[4])b.classList.toggle('on',isOn(spec[4]));if(spec[5]&&VIEW!=='map')dis=true;b.disabled=dis});
   $('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;if(document.activeElement!==$('#title'))$('#title').value=M.title;
   $('#prompt').placeholder=!sample?'Nejdřív si nastav vlastní AI klíč':isEmpty()?'Napiš téma a AI vytvoří celou mapu…':has?'Pokyn k vybranému tématu…':'Pokyn pro AI, např. přidej větev Rozpočet…';
-  $('#prompt').disabled=!sample||!!aiBusy;$('#send').disabled=!!aiBusy;$('#send').textContent=sample?'Pošli':'Nastavit AI';syncProps()}
+  $('#aiForm').hidden=!sample;$('#aiSetFab').hidden=!!sample||!ME;$('#prompt').disabled=!sample||!!aiBusy;$('#send').disabled=!!aiBusy;$('#send').textContent=sample?'Pošli':'Nastavit AI';syncProps()}
 const isEmpty=()=>M.nodes[M.root].children.length===0;
 
 /* ---------- AI ---------- */
@@ -2113,7 +2115,7 @@ const TOUR=[
  {pre:()=>showView('timeline'),el:()=>$('#vw'),t:'Časová osa',d:'Přehled fází po hlavních větvích – ideální na poradu.'},
  {pre:()=>showView('cal'),el:()=>$('#vw'),t:'Kalendář',d:'Úkoly podle dní. Přetažením změníš datum, termín pošleš do Google nebo Outlook kalendáře.'},
  {pre:()=>showView('matrix'),el:()=>$('#vw'),t:'Nástěnky a Matice',d:'Priority, Stav úkolů a Eisenhowerova matice (důležité × naléhavé). Další zobrazení najdeš na kartě Vzhled – Osnova, Priority, Stav úkolů.'},
- {pre:()=>{showView('map');tourTab('Domů')},el:()=>$('#aiForm'),t:'AI s vlastním klíčem',d:'Napiš téma nebo pokyn a AI vytvoří či upraví mapu. Na kartě AI jsou nápady, kroky, rizika a mapa z nahrávky porady. Nejdřív si v účtu ulož svůj API klíč.'},
+ {pre:()=>{showView('map');tourTab('Domů')},el:()=>sample?$('#aiForm'):$('#aiSetFab'),t:'AI s vlastním klíčem',d:'Napiš téma nebo pokyn a AI vytvoří či upraví mapu. Na kartě AI jsou nápady, kroky, rizika a mapa z nahrávky porady. Nejdřív si ulož svůj API klíč – ikonkou ✦ vlevo dole nebo v účtu → Nastavení AI. Pak se dole objeví pole pro pokyny.'},
  {el:()=>$('#bShare'),t:'Sdílení',d:'Sdílej mapu s dalšími uživateli MindBranch (úpravy nebo jen čtení) – změny se ukazují živě. Pro ostatní vytvoříš veřejný odkaz jen pro náhled.'},
  {el:()=>$('#bAcct'),t:'Účet a bezpečnost',d:'Můj účet: heslo, e-mail, dvoufázové ověření a vzhled (světlý / tmavý). Najdeš tu i Nastavení AI a zálohu celého účtu.'},
  {el:()=>$('#bHome'),t:'Všechny mapy',d:'Logo tě vrátí na úvodní stránku: nová mapa, import, záloha. A je to – tuhle ukázku klidně uprav nebo smaž. Průvodce spustíš znovu v Nápovědě (?).'}];
@@ -2170,7 +2172,7 @@ if(CFG.appName){document.title=CFG.appName;$('#appName').textContent=CFG.appName
 $('#bAcct').onclick=e=>{const m=$('#acctMenu');m.hidden=!m.hidden;m.style.top=($('#bAcct').getBoundingClientRect().bottom+6)+'px';e.stopPropagation()};
 document.addEventListener('click',e=>{if(!e.target.closest('#acctMenu'))$('#acctMenu').hidden=true});
 $('#amOut').onclick=async()=>{if(saveT){clearTimeout(saveT);await flush()}await BE.signOut();ME=null;M=newMap();try{localStorage.removeItem('mm.last')}catch(_){}location.reload()};
-$('#amSet').onclick=()=>{$('#acctMenu').hidden=true;openSettings()};
+$('#aiSetFab').onclick=()=>openSettings();$('#amSet').onclick=()=>{$('#acctMenu').hidden=true;openSettings()};
 $('#amAcc').onclick=()=>{$('#acctMenu').hidden=true;$('#acEmail').textContent=ME.email||'';const m=(BE.signInMethods?BE.signInMethods():[]);$('#acProv').textContent=m.includes('google')?' · přihlášení i přes Google':'';
   for(const id of ['#acPw1','#acPw2','#acEm','#acAltEm'])$(id).value='';st('#acPwSt','');st('#acEmSt','');st('#acAltSt','');$('#accSheet').hidden=false;applyTheme(curTheme());render2fa();renderAltEmails()};
 async function renderAltEmails(){const ul=$('#acAlt');ul.textContent='';let l=[];try{l=BE.myEmails?await BE.myEmails():[]}catch(e){st('#acAltSt','Seznam se nepodařilo načíst: '+(e?.message||''),'err');return}
