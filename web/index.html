@@ -223,6 +223,7 @@ body.at-home .brand{display:block}
 #tagf[hidden]{display:none}#tagf svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2}#tagf span{color:var(--muted)}#tagf .ib{height:30px;min-width:30px;font-size:18px}
 #tagMenu{max-height:calc(100vh - 140px);overflow-y:auto}#tagMenu button{display:flex;align-items:center;gap:8px}#tagMenu button:disabled{opacity:.4}#tagMenu .tmh{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 10px 2px}#tagMenu .pg{width:18px;height:18px}#tagMenu .mk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;line-height:1}#tagMenu button[aria-checked=true]{background:var(--hov)}#tagMenu small{color:var(--muted);margin-left:auto}
 .tag .tl{border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer}
+.aelist .mcptr{flex-basis:100%;min-height:36px;font-size:13px}
 .aelist{list-style:none;margin:0 0 8px;padding:0}.aelist li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line,#e3e6ea)}.aelist li b{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}.aelist .ok{color:var(--ok,#1c7c43);font-size:13px}.aelist .wait{color:var(--mut,#778);font-size:13px}
 .tbadge{align-self:flex-start;font-size:12px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:2px 8px;border-radius:999px}
 #pres{display:flex;gap:2px;margin-right:4px}#pres[hidden]{display:none}#pres .av{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;border:2px solid var(--card);margin-left:-6px}
@@ -783,7 +784,7 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
     <li>Heslo si aplikace pamatuje jen do zavření nebo obnovení stránky. Název a popis mapy zůstávají viditelné. Heslo změníš v témže okně.</li></ul></div></details>
   <details><summary>Účet a přihlášení</summary><div><ul>
     <li>Přihlášení e-mailem a heslem, odkazem z e-mailu nebo přes Google.</li>
-    <li><b>Připojené aplikace</b> (Můj účet): AI asistent jako Claude se přes MCP připojí k tvému účtu a mapy čte i upravuje. Adresu zkopíruješ v Můj účet, v Claude ji přidáš jako vlastní konektor a na stránce se souhlasem povolíš přístup. Změny vidíš hned a asistent je umí vrátit; přístup kdykoli odebereš. Zamčené mapy agent nečte.</li>
+    <li><b>Připojené aplikace</b> (Můj účet): AI asistent jako Claude se přes MCP připojí k tvému účtu a mapy čte i upravuje. Adresu zkopíruješ v Můj účet, v Claude ji přidáš jako vlastní konektor a na stránce se souhlasem povolíš přístup. Změny vidíš hned a asistent je umí vrátit; přístup kdykoli odebereš. Zamčené mapy agent nečte. U účtu s dvoufázovým ověřením zapni u asistenta <b>Povolit i s dvoufázovým ověřením</b>.</li>
     <li><b>Účet → Můj účet</b>: změna nebo nastavení hesla (i když se přihlašuješ přes Google) a změna e-mailu (potvrzuje se odkazem na starou i novou adresu).</li>
     <li><b>Dvoufázové ověření</b> (Můj účet): k heslu nebo Googlu přidáš šestimístný kód z aplikace v telefonu (Google Authenticator, Microsoft Authenticator, 1Password…). Ztratíš-li telefon, požádej správkyni o jeho zrušení.</li>
     <li><b>Vzhled</b> (Můj účet nebo menu účtu): světlý, tmavý nebo podle systému.</li>
@@ -1923,6 +1924,8 @@ function makeSupabaseBE(cfg){
     async deadlines(from,to,shared){return E(await sb.rpc('my_deadlines',{p_from:from,p_to:to,p_shared:!!shared}))||[]},
     async oauthGrants(){const r=await sb.auth.oauth.listGrants();if(r.error)throw r.error;return r.data||[]},
     async revokeGrant(clientId){const r=await sb.auth.oauth.revokeGrant({clientId});if(r.error)throw r.error},
+    async mcpTrusted(){return E(await sb.rpc('my_mcp_trusted_clients'))||[]},
+    async setMcpTrusted(clientId,on){return E(await sb.rpc('set_mcp_trusted_client',{p_client:clientId,p_on:!!on}))},
     async calToken(method){const {data:{session:s}}=await sb.auth.getSession();if(!s)throw{code:401,message:'Přihlášení vypršelo.'};
       let res;try{res=await fetch(fnUrl('calendar/token'),{method,headers:{authorization:'Bearer '+s.access_token,apikey:cfg.supabaseAnonKey}})}catch(_){throw{code:0,message:'Server není dostupný. Zkontroluj připojení.'}}
       let j=null;try{j=await res.json()}catch(_){}if(!res.ok)throw{code:res.status,message:j?.error||`Chyba serveru (${res.status}).`};return j},
@@ -2263,13 +2266,19 @@ for(const id of ['#hcShared','#hcDone'])$(id).addEventListener('change',e=>{try{
 // Připojené aplikace (OAuth granty pro MCP). Sekce se ukáže, jen když je na serveru zapnutý OAuth.
 async function renderApps(){const box=$('#acAppsBox'),ul=$('#acApps');ul.textContent='';st('#acAppsSt','');if(!BE.oauthGrants){box.hidden=true;return}
   let l;try{l=await BE.oauthGrants()}catch(_){box.hidden=true;return}box.hidden=false;$('#acMcpUrl').value=BE.mcpUrl();
+  // Účet s 2FA: token aplikace má jen aal1, databáze ho pustí jen u aplikace povolené tady (v relaci ověřené kódem)
+  let mfa=false,trusted=[];try{const ms=BE.mfaState?await BE.mfaState():null;mfa=!!(ms&&ms.totp&&ms.totp.length)}catch(_){}
+  if(mfa&&BE.mcpTrusted){try{trusted=await BE.mcpTrusted()}catch(_){}}
   if(!l.length){const li=document.createElement('li');li.className='hint';li.textContent='Zatím nemáš připojenou žádnou aplikaci.';ul.append(li)}
   for(const g of l){const c=g.client||{},li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span'),d=document.createElement('button');
     b.textContent=c.name||'Aplikace';s.className='wait';s.textContent=g.granted_at?'povoleno '+new Date(g.granted_at).toLocaleDateString('cs-CZ'):'';
     d.type='button';d.className='btn';d.style.padding='4px 10px';d.textContent='Odebrat přístup';d.setAttribute('aria-label','Odebrat přístup aplikaci '+(c.name||''));
+    let tw=null;if(mfa&&BE.setMcpTrusted&&c.id){tw=document.createElement('label');tw.className='chk mcptr';const cb=document.createElement('input');cb.type='checkbox';cb.checked=trusted.includes(c.id);
+      tw.append(cb,' Povolit i s dvoufázovým ověřením');tw.title='Bez povolení databáze aplikaci mapy nevydá – aplikace se přihlašuje bez kódu z ověřovací aplikace.';
+      cb.onchange=async()=>{const v=cb.checked;cb.disabled=true;try{await BE.setMcpTrusted(c.id,v);st('#acAppsSt',v?`${c.name||'Aplikace'} teď smí k mapám i s dvoufázovým ověřením.`:`Povolení pro ${c.name||'aplikaci'} zrušeno.`,'ok')}catch(e){cb.checked=!v;st('#acAppsSt',e?.message||'Uložení selhalo.','err')}finally{cb.disabled=false}}}
     d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Opravdu odebrat?';d.classList.add('danger');return}
-      d.disabled=true;try{await BE.revokeGrant(c.id);st('#acAppsSt','Přístup odebrán. Aplikace se k mapám už nedostane.','ok');renderApps()}catch(e){d.disabled=false;st('#acAppsSt',e?.message||'Odebrání selhalo.','err')}};
-    li.append(b,s,d);ul.append(li)}}
+      d.disabled=true;try{if(tw&&BE.setMcpTrusted)try{await BE.setMcpTrusted(c.id,false)}catch(_){}await BE.revokeGrant(c.id);st('#acAppsSt','Přístup odebrán. Aplikace se k mapám už nedostane.','ok');renderApps()}catch(e){d.disabled=false;st('#acAppsSt',e?.message||'Odebrání selhalo.','err')}};
+    li.append(b,s,d);if(tw)li.append(tw);ul.append(li)}}
 $('#acMcpCopy').onclick=async()=>{const i=$('#acMcpUrl');try{await navigator.clipboard.writeText(i.value)}catch(_){i.select();document.execCommand&&document.execCommand('copy')}st('#acAppsSt','Adresa zkopírována.','ok')};
 // Termíny v kalendáři (iCal): odkaz se ukáže jen při vytvoření, server drží jen jeho otisk
 function calShow(s,link){const on=!!s?.active,d=$('#acCalDel');d.dataset.c='';d.textContent='Zrušit odkaz';d.classList.remove('danger');
