@@ -305,6 +305,14 @@ body.ro .ribbon .rb[data-need="1"]{opacity:.45}
 .cc .it .dot{width:8px;height:8px;margin-top:4px}.cc .it small{font-size:11px}
 .cc .pm,.cc .pg{width:15px;height:15px;font-size:10px}
 .cl{display:grid;gap:8px;max-width:700px;margin:0 auto}
+.hcp{width:min(1180px,100%)}.hch{display:flex;align-items:center;justify-content:space-between;gap:8px}.hch h2{margin:0}
+.hcbar{justify-content:space-between;margin:8px 0 10px}
+.hcp .cc{min-height:92px;max-height:180px;overflow:auto}
+.hci{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--mc,var(--accent));background:var(--chip);border-radius:6px;padding:3px 6px;margin:0 0 3px;font:inherit;font-size:12px;line-height:1.3;cursor:pointer;color:inherit}
+.hci:hover,.hci:focus-visible{background:color-mix(in srgb,var(--accent) 14%,var(--chip))}
+.hci small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hci.done{opacity:.6}.hci.done span{text-decoration:line-through}.hci.late span{color:var(--danger,#c0392b)}
+.cld .hci{font-size:14px;padding:6px 8px}
 .cld{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card)}
 .cld .cdn{font-size:13px;text-transform:capitalize}
 .und{max-width:1240px;margin:16px auto 0}.und summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
@@ -510,6 +518,13 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
   <div class="row" id="acCalOff" hidden><button class="btn pri" type="button" id="acCalCreate">Vytvořit odkaz</button></div>
   <div class="row" id="acCalOn" hidden><button class="btn" type="button" id="acCalRenew">Vytvořit nový odkaz</button><button class="btn" type="button" id="acCalDel">Zrušit odkaz</button></div>
   <p class="st" id="acCalSt" role="status"></p>
+  <div id="acAppsBox" hidden>
+  <h3>Připojené aplikace (AI agenti)</h3>
+  <p class="hint">AI asistent (např. Claude) může přes MCP číst a upravovat tvoje mapy. V Claude přidej vlastní konektor s adresou níže a přihlas se tímto účtem. Každá změna, kterou udělá, se zaznamená a jde vrátit.</p>
+  <div class="row"><input id="acMcpUrl" readonly style="flex:1;min-width:200px" aria-label="Adresa MCP serveru"><button class="btn" type="button" id="acMcpCopy">Kopírovat</button></div>
+  <ul class="aelist" id="acApps"></ul>
+  <p class="st" id="acAppsSt" role="status"></p>
+  </div>
   <h3>Vzhled</h3>
   <div class="seg" role="radiogroup" aria-label="Vzhled aplikace"><label><input type="radio" name="acTheme" value="system"> Podle systému</label><label><input type="radio" name="acTheme" value="light"> Světlý</label><label><input type="radio" name="acTheme" value="dark"> Tmavý</label></div>
   <h3>Dvoufázové ověření</h3>
@@ -593,6 +608,14 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
   <p class="hint" id="ibLocked" hidden>Zamčená mapa e-maily přijímat nemůže – obsah je zašifrovaný tvým heslem.</p>
   <p class="st" id="ibSt" role="status"></p>
   <div class="row" style="margin-top:12px"><button class="btn" type="button" data-close>Zavřít</button></div>
+</div></div>
+
+<div class="sheet" id="hcSheet" hidden><div class="panel hcp" role="dialog" aria-modal="true" aria-labelledby="hcTitle">
+  <div class="hch"><h2 id="hcTitle">Termíny ze všech map</h2><button class="ib" type="button" data-close aria-label="Zavřít">✕</button></div>
+  <div class="row hcbar"><div class="cn"><button type="button" class="ib" data-hc="-1" aria-label="Předchozí měsíc">‹</button><b id="hcMonth"></b><button type="button" class="ib" data-hc="1" aria-label="Další měsíc">›</button><button type="button" class="btn" data-hc="0">Dnes</button></div>
+    <label class="chk"><input type="checkbox" id="hcShared"> I sdílené mapy</label><label class="chk"><input type="checkbox" id="hcDone"> I hotové</label></div>
+  <div id="hcBody" aria-live="polite"></div>
+  <p class="hint" id="hcNote"></p>
 </div></div>
 
 <div class="sheet" id="metaSheet" hidden><div class="panel">
@@ -740,6 +763,7 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
   <details><summary>Úvodní stránka, import, export a záloha</summary><div><ul>
     <li><b>Záložky map:</b> po otevření druhé mapy se pod pásem karet ukáže pruh otevřených map – klik přepne, ✕ zavře (na telefonu tlačítko vedle názvu mapy). Každá mapa má vlastní adresu <code>?mapa=…</code> do oblíbených; <kbd>Ctrl</kbd> + klik na dlaždici ji otevře v nové záložce prohlížeče. Jednu mapu ale upravuj jen v jedné záložce.</li>
     <li><b>Úvodní stránka</b>: mapy jako dlaždice s ikonou, popisem a datem úpravy, hledání a řazení. Přes ⋯ u dlaždice mapu otevřeš, upravíš název, popis a ikonu, nasdílíš, přesuneš do složky, zduplikuješ, exportuješ nebo smažeš.</li>
+    <li><b>Úvodní stránka → Kalendář</b>: termíny ze všech tvých map po dnech (volitelně i ze sdílených a i hotové). Klik na termín otevře mapu s tématem. Zamčené mapy v něm nejsou.</li>
     <li><b>Složky:</b> řádek nad dlaždicemi – Všechny mapy, tvoje složky a Bez složky. Novou složku založíš polem <b>Nová složka</b>, mapu do ní dáš přes <b>⋯ → Přesunout do složky</b>. Otevřenou složku přejmenuješ nebo smažeš (mapy zůstanou v Bez složky). Hledání prohledává všechny složky. Složky jsou jen tvoje – můžeš do nich řadit i mapy sdílené od jiných.</li>
     <li><b>Duplikovat mapu</b> (⋯ u dlaždice): vlastní kopie „… (kopie)“ i se zkopírovanými přílohami. Zamčenou mapu nejdřív odemkni zrušením zámku. Jednotlivé téma duplikuješ přes <b>Domů → Duplikovat</b>.</li>
     <li><b>Import → Vložit text</b>: vlož osnovu z Notionu, Wordu, e-mailu nebo chatu s AI. Každý řádek je téma, odsazení nebo odrážky (<code>-</code> <code>*</code> <code>1.</code>) určují podúroveň, první nadpis <code>#</code> je název mapy. Ukázku najdeš přímo v okně importu (<b>Ukázka, jak má text vypadat</b>). Když osnovu chystá ChatGPT nebo Claude, napiš mu: „Napiš to jako odrážkovou osnovu s odsazením, bez dalšího textu.“</li>
@@ -757,6 +781,7 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
     <li>Heslo si aplikace pamatuje jen do zavření nebo obnovení stránky. Název a popis mapy zůstávají viditelné. Heslo změníš v témže okně.</li></ul></div></details>
   <details><summary>Účet a přihlášení</summary><div><ul>
     <li>Přihlášení e-mailem a heslem, odkazem z e-mailu nebo přes Google.</li>
+    <li><b>Připojené aplikace</b> (Můj účet): AI asistent jako Claude se přes MCP připojí k tvému účtu a mapy čte i upravuje. Adresu zkopíruješ v Můj účet, v Claude ji přidáš jako vlastní konektor a na stránce se souhlasem povolíš přístup. Změny vidíš hned a asistent je umí vrátit; přístup kdykoli odebereš. Zamčené mapy agent nečte.</li>
     <li><b>Účet → Můj účet</b>: změna nebo nastavení hesla (i když se přihlašuješ přes Google) a změna e-mailu (potvrzuje se odkazem na starou i novou adresu).</li>
     <li><b>Dvoufázové ověření</b> (Můj účet): k heslu nebo Googlu přidáš šestimístný kód z aplikace v telefonu (Google Authenticator, Microsoft Authenticator, 1Password…). Ztratíš-li telefon, požádej správkyni o jeho zrušení.</li>
     <li><b>Vzhled</b> (Můj účet nebo menu účtu): světlý, tmavý nebo podle systému.</li>
@@ -1537,7 +1562,7 @@ function renderHome(){const h=$('#home');if(!HOME)return;h.style.top=$('header')
   list=list.slice().sort(homeSort==='title'?(a,b)=>String(a.title).localeCompare(String(b.title),'cs'):(a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
   const last=homeList.slice().sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at))[0];const ic=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;const n=homeList.length;
   h.innerHTML=`<div class="hw"><div class="hh"><h1>Moje mapy<small>${n?`${n} ${n===1?'mapa':n<5?'mapy':'map'} · naposledy upraveno ${esc(rel(last.updated_at))}`:'Zatím tu nic není. Začni první mapou.'}</small></h1>
-    <div class="hacts"><button class="btn pri" type="button" data-h="new">${ic('newm')}Nová mapa</button><button class="btn" type="button" data-h="ai">${ic('spark')}Z AI</button><button class="btn" type="button" data-h="media">${ic('media')}Z nahrávky</button><button class="btn" type="button" data-h="import">${ic('imp')}Import</button><button class="btn" type="button" data-h="backup">${ic('backup')}Zálohovat vše</button><button class="btn" type="button" data-h="restore">${ic('restore')}Obnovit</button></div></div>
+    <div class="hacts"><button class="btn pri" type="button" data-h="new">${ic('newm')}Nová mapa</button><button class="btn" type="button" data-h="ai">${ic('spark')}Z AI</button><button class="btn" type="button" data-h="media">${ic('media')}Z nahrávky</button><button class="btn" type="button" data-h="import">${ic('imp')}Import</button><button class="btn" type="button" data-h="cal">${ic('cal')}Kalendář</button><button class="btn" type="button" data-h="backup">${ic('backup')}Zálohovat vše</button><button class="btn" type="button" data-h="restore">${ic('restore')}Obnovit</button></div></div>
     ${onbHtml()}
     ${foldersHtml()}
     ${n>3?`<div class="htools"><input type="search" id="hQ" name="mb-hledat" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Hledat v názvech a popisech…" aria-label="Hledat mapy" value="${esc(homeQ)}"><select id="hSort" aria-label="Řazení"><option value="updated"${homeSort==='updated'?' selected':''}>Naposledy upravené</option><option value="title"${homeSort==='title'?' selected':''}>Podle názvu</option></select></div>`:''}
@@ -1588,7 +1613,7 @@ $('#home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.t
 $('#home').addEventListener('click',async e=>{const mb=e.target.closest('[data-menu]');if(mb){e.stopPropagation();tileTarget=mb.dataset.menu;const r=mb.getBoundingClientRect(),m=$('#tileMenu');m.hidden=false;
     const del=m.querySelector('[data-m=del]');del.textContent='Smazat mapu';delete del.dataset.sure;const tm=homeList.find(x=>x.id===tileTarget),own=!tm||(tm.role||'owner')==='owner';del.hidden=!own;m.querySelector('[data-m=edit]').hidden=!own;m.querySelector('[data-m=lock]').hidden=!own;m.querySelector('[data-m=share]').hidden=!!(tm&&tm.locked);m.querySelector('[data-m=leave]').hidden=own;m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';return}
   const ob=e.target.closest('[data-onb]');if(ob){const k=ob.dataset.onb;if(k==='hide')hideOnb();else if(k==='tour')startTour();else if(k==='acc')$('#amAcc').click();else if(k==='sample'){const m=homeList.find(x=>x.title===SAMPLE_TITLE);if(m)openFromHome(m.id);else say('Ukázkovou mapu jsi smazala/smazal. Prohlídka ale funguje v kterékoli mapě.')}else if(k==='ai')openSettings();else if(k==='new')newBlank();else if(k==='help')$('#helpSheet').hidden=false;return}
-  const a=e.target.closest('[data-h]');if(a){({new:()=>{const f=homeFolder&&homeFolder!=='-'?homeFolder:'';newBlank();if(f)setMapFolder(M.id,f)},ai:newAiMap,media:startMedia,import:openImp,backup:backupAccount,restore:()=>$('#restoreIn').click()})[a.dataset.h]();return}
+  const a=e.target.closest('[data-h]');if(a){({new:()=>{const f=homeFolder&&homeFolder!=='-'?homeFolder:'';newBlank();if(f)setMapFolder(M.id,f)},ai:newAiMap,media:startMedia,import:openImp,cal:openHomeCal,backup:backupAccount,restore:()=>$('#restoreIn').click()})[a.dataset.h]();return}
   const t=e.target.closest('[data-o]');if(t&&(e.ctrlKey||e.metaKey||e.shiftKey)){window.open('?mapa='+encodeURIComponent(t.dataset.o),'_blank','noopener');return}if(t)openFromHome(t.dataset.o)});
 $('#home').addEventListener('auxclick',e=>{const t=e.target.closest('[data-o]');if(e.button===1&&t){e.preventDefault();window.open('?mapa='+encodeURIComponent(t.dataset.o),'_blank','noopener')}});
 $('#home').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('tile')){e.preventDefault();e.target.click()}});
@@ -1892,6 +1917,10 @@ function makeSupabaseBE(cfg){
     async inboxGet(id){return E(await sb.rpc('map_inbox_get',{p_map:id}))||null},
     async myEmails(){return E(await sb.rpc('my_account_emails'))||[]},
     addEmail:(email)=>fn('public/add-email',{email}),
+    mcpUrl(){return `${cfg.supabaseUrl.replace(/\/+$/,'')}/functions/v1/mcp`},
+    async deadlines(from,to,shared){return E(await sb.rpc('my_deadlines',{p_from:from,p_to:to,p_shared:!!shared}))||[]},
+    async oauthGrants(){const r=await sb.auth.oauth.listGrants();if(r.error)throw r.error;return r.data||[]},
+    async revokeGrant(clientId){const r=await sb.auth.oauth.revokeGrant({clientId});if(r.error)throw r.error},
     async calToken(method){const {data:{session:s}}=await sb.auth.getSession();if(!s)throw{code:401,message:'Přihlášení vypršelo.'};
       let res;try{res=await fetch(fnUrl('calendar/token'),{method,headers:{authorization:'Bearer '+s.access_token,apikey:cfg.supabaseAnonKey}})}catch(_){throw{code:0,message:'Server není dostupný. Zkontroluj připojení.'}}
       let j=null;try{j=await res.json()}catch(_){}if(!res.ok)throw{code:res.status,message:j?.error||`Chyba serveru (${res.status}).`};return j},
@@ -1936,13 +1965,18 @@ const pack=m=>({id:m.id,title:m.title,description:m.description||'',icon:m.icon|
 const status=t=>$('#save').textContent=t;
 function scheduleSave(){if(!M||!ME)return;clearTimeout(saveT);status('Ukládám…');saveT=setTimeout(flush,900)}
 async function flush(){saveT=0;if(!ME||!M)return;if(saving){dirty=true;return}saving=true;
-  try{if(isShared()){if(!RO()){const d=diffFrom(SAVED);if(!d.empty)await BE.patchMap(M.id,d.up,d.del,d.meta);SAVED=d.cur}}else await BE.saveMap(M.lock?{...pack(M),enc:await lkSealMap(M.id,M.root,strip(M.nodes))}:pack(M));status('Uloženo')}catch(e){status('Neuloženo!');say('Mapu se nepodařilo uložit: '+(e?.message||'chyba')+'. Zkusím to znovu.',true);setTimeout(scheduleSave,5000)}
+  try{if(patchMode()){if(!RO()){const d=diffFrom(SAVED);if(!d.empty)await BE.patchMap(M.id,d.up,d.del,d.meta);SAVED=d.cur}}else{const m0=M,snap=snapNodes();await BE.saveMap(M.lock?{...pack(M),enc:await lkSealMap(M.id,M.root,strip(M.nodes))}:pack(M));
+    if(M===m0){M.stored=true;M.full=false;SAVED=snap;SENT=snap;if(collab()&&!LIVE)startLive();else if(!collab()&&LIVE)stopLive()}}status('Uloženo')}catch(e){status('Neuloženo!');say('Mapu se nepodařilo uložit: '+(e?.message||'chyba')+'. Zkusím to znovu.',true);setTimeout(scheduleSave,5000)}
   saving=false;if(dirty){dirty=false;flush()}}
 addEventListener('beforeunload',e=>{if(saving||saveT){e.preventDefault();e.returnValue=''}});
 /* ---------- sdílení a živá spolupráce ---------- */
 let SAVED=null,SENT=null,LIVE=null,PEERS={},PEERSEL={},bcT=0,trT=0,liveDown=false;
 const isShared=()=>!!M&&((M.role&&M.role!=='owner')||M.shareCount>0);
 const RO=()=>!!M&&M.role==='viewer';
+// Každá nezamčená mapa se ukládá po tématech a poslouchá živé změny (sdílení, druhá záložka, AI agent přes MCP).
+// Celá mapa se ukládá jen poprvé (nová mapa), u zamčené mapy a hned po zamčení / odemčení (M.full).
+const collab=()=>!!M&&!M.lock;
+const patchMode=()=>collab()&&!!M.stored&&!M.full&&!!BE.patchMap;
 const roBlock=()=>{if(RO()){say(document.body.classList.contains('view')?'Toto je náhled jen ke čtení.':'Mapu máš sdílenou jen ke čtení.');return true}return false};
 function snapNodes(){const o={},st=strip(M.nodes);for(const id in st)o[id]=JSON.stringify(st[id]);return{nodes:o,title:M.title,layout:M.layout||'map'}}
 function diffFrom(base){const cur=snapNodes(),up={},del=[],meta={};base=base||{nodes:{}};for(const id in cur.nodes)if(cur.nodes[id]!==base.nodes[id])up[id]=JSON.parse(cur.nodes[id]);
@@ -1961,7 +1995,7 @@ const meState=()=>({uid:ME.id,email:ME.email||'',sel:sel||null});
 function trackSel(){if(!LIVE)return;clearTimeout(trT);trT=setTimeout(()=>LIVE&&LIVE.track(meState()),250)}
 function renderPeers(){const el=$('#pres');if(!el)return;PEERSEL={};const list=Object.values(PEERS);el.innerHTML=list.map(x=>{const c=peerCol(x.uid||x.email||'?');if(x.sel)PEERSEL[x.sel]=c;const ini=(x.email||'?').slice(0,1).toUpperCase();return`<span class="av" style="background:${c}" title="${esc(x.email||'')}">${esc(ini)}</span>`}).join('');el.hidden=!list.length}
 function stopLive(){if(LIVE){LIVE.close();LIVE=null}PEERS={};renderPeers()}
-function startLive(){stopLive();if(!ME||!BE||!BE.live||!M||!isShared())return;const id=M.id;
+function startLive(){stopLive();if(!ME||!BE||!BE.live||!M||!collab()||!M.stored)return;const id=M.id;
   LIVE=BE.live(id,{patch:p=>{if(M&&M.id===id)applyRemote(p)},
     presence:st=>{if(!M||M.id!==id)return;PEERS={};for(const [k,arr] of Object.entries(st||{})){if(k===ME.id)continue;const x=arr&&arr[arr.length-1];if(x)PEERS[k]=x}renderPeers();renderStructure()},
     status:st=>{if(st==='SUBSCRIBED'){LIVE&&LIVE.track(meState());if(liveDown)resync();liveDown=false}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')liveDown=true}})}
@@ -1991,14 +2025,14 @@ async function doShare(email,role){st('#shSt','Sdílím…');try{if(M&&M.id===sh
   st('#shSt',`Nasdíleno: ${email}.`,'ok');$('#shEmail').value='';await afterShareChange();renderShares()}catch(e){st('#shSt',e?.message||'Sdílení se nepovedlo.','err')}}
 async function doUnshare(uid){try{await BE.unshare(shMap.id,uid);st('#shSt','Sdílení zrušeno.','ok');await afterShareChange();renderShares()}catch(e){st('#shSt',e?.message||'Nepovedlo se.','err')}}
 async function afterShareChange(){let n=0;try{n=Math.max(0,(await BE.listShares(shMap.id)).length-1)}catch(_){}const t=homeList.find(x=>x.id===shMap.id);if(t)t.share_count=n;
-  if(M&&M.id===shMap.id){const was=isShared();M.shareCount=n;if(!was&&isShared()){SAVED=snapNodes();SENT=snapNodes();startLive()}else if(was&&!isShared())stopLive();syncShareUI()}if(HOME)renderHome()}
+  if(M&&M.id===shMap.id){const was=isShared();M.shareCount=n;if(!was&&isShared()&&!LIVE){SAVED=snapNodes();SENT=snapNodes();startLive()}else if(was&&!collab())stopLive();syncShareUI()}if(HOME)renderHome()}
 $('#shForm').addEventListener('submit',e=>{e.preventDefault();const em=$('#shEmail').value.trim();if(em)doShare(em,$('#shRole').value)});
 $('#shLeave').onclick=async()=>{try{await BE.unshare(shMap.id,ME.id);$('#shareSheet').hidden=true;homeList=homeList.filter(m=>m.id!==shMap.id);if(M&&M.id===shMap.id){stopLive();M=newMap()}showHome();say('Mapu jsi opustila.')}catch(e){st('#shSt',e?.message||'Nepovedlo se.','err')}};
 $('#bShare').onclick=()=>{if(M&&ME){if(!homeList.find(x=>x.id===M.id))homeList.push({id:M.id,title:M.title,role:M.role||'owner',share_count:M.shareCount||0});openShare(M.id)}};
 async function listMaps(){try{return await BE.listMaps()}catch(e){say('Mapy se nepodařilo načíst: '+(e?.message||''),true);return[]}}
-function saveNow(){if(!ME||!M||!saveT)return;clearTimeout(saveT);saveT=0;if(isShared()){if(RO())return;const d=diffFrom(SAVED),id=M.id;SAVED=d.cur;if(!d.empty)BE.patchMap(id,d.up,d.del,d.meta).catch(e=>say('Změny se nepodařilo uložit: '+(e?.message||''),true));return}const snapM=pack(M),fail=e=>say(`Mapu „${snapM.title}“ se nepodařilo uložit: ${e?.message||''}`,true);
+function saveNow(){if(!ME||!M||!saveT)return;clearTimeout(saveT);saveT=0;if(patchMode()){if(RO())return;const d=diffFrom(SAVED),id=M.id;SAVED=d.cur;if(!d.empty)BE.patchMap(id,d.up,d.del,d.meta).catch(e=>say('Změny se nepodařilo uložit: '+(e?.message||''),true));return}const snapM=pack(M),fail=e=>say(`Mapu „${snapM.title}“ se nepodařilo uložit: ${e?.message||''}`,true);
   if(M.lock){if(!LOCKS.has(M.id))return;lkSealMap(M.id,snapM.root,snapM.nodes).then(enc=>BE.saveMap({...snapM,enc})).catch(fail);return}BE.saveMap(snapM).catch(fail)}
-function openMap(m,isNew){saveNow();stopLive();TAGF=null;syncTagF();M={role:'owner',shareCount:0,...m,layout:m.layout||'map',nodes:JSON.parse(JSON.stringify(m.nodes))};for(const n of Object.values(M.nodes))fixTags(n);SAVED=snapNodes();SENT=snapNodes();syncShareUI();if(isShared())startLive();sel=null;undo=[];redo=[];cur={};propsOpen=false;refresh(true);openView();renderRibbon();if(isNew){M.updated=Date.now();clearTimeout(saveT);flush()}try{localStorage.setItem('mm.last',M.id)}catch(_){}mapOpened()}
+function openMap(m,isNew){saveNow();stopLive();TAGF=null;syncTagF();M={role:'owner',shareCount:0,...m,layout:m.layout||'map',nodes:JSON.parse(JSON.stringify(m.nodes))};for(const n of Object.values(M.nodes))fixTags(n);SAVED=snapNodes();SENT=snapNodes();M.stored=!isNew;syncShareUI();if(collab())startLive();sel=null;undo=[];redo=[];cur={};propsOpen=false;refresh(true);openView();renderRibbon();if(isNew){M.updated=Date.now();clearTimeout(saveT);flush()}try{localStorage.setItem('mm.last',M.id)}catch(_){}mapOpened()}
 async function openMapById(id){if(saveT){clearTimeout(saveT);await flush()}let m=await BE.loadMap(id);if(!m){tabDrop(id);if(!HOME&&(!M||M.id!==id))showHome();return say('Mapa nebyla nalezena.',true)}
   if(m.enc){const L=LOCKS.get(id);if(L){const o=JSON.parse(new TextDecoder().decode(await lkDec(L.dek,ub64(m.enc.iv),ub64(m.enc.ct))));m={...m,root:o.root,nodes:o.nodes||{},lock:true}}else{m=await askUnlock(m);if(!m){if(!HOME&&isEmpty())showHome();return}}}
   openMap(m);setTimeout(maybeOfferTour,900);setTimeout(()=>pullInbox(true),600)}
@@ -2052,6 +2086,8 @@ function clearPw(...ids){for(const i of ids.length?ids.map(x=>$(x)):document.que
 async function startApp(){clearPw();$('#aCode').value='';if(location.search==='?prihlaseni')history.replaceState(null,'',location.pathname);
   if(BE.mfaState){let ms=null;try{ms=await BE.mfaState()}catch(_){}if(ms&&ms.next==='aal2'&&ms.current!=='aal2'&&ms.totp.length){MFAF=ms.totp[0];showAuth('mfa');setTimeout(()=>$('#aCode').focus(),30);return}}
 PROFILE=await BE.getProfile();if(PROFILE.disabled){await BE.signOut();showAuth('login');aMsg('Účet je zablokovaný.',true);return}
+  // Návrat na souhlas s připojením aplikace (OAuth), pokud přihlášení začalo tam
+  {let nx=null;try{nx=sessionStorage.getItem('mb.oauthNext');sessionStorage.removeItem('mb.oauthNext')}catch(_){}if(nx&&/^\/oauth-souhlas\.html\?authorization_id=[\w-]{8,200}$/.test(nx)){location.replace(nx);return}}
   if(PROFILE.prefs?.theme&&PROFILE.prefs.theme!==curTheme())applyTheme(PROFILE.prefs.theme);else applyTheme(curTheme());ME={id:PROFILE.id,email:PROFILE.email};$('#auth').hidden=true;$('#bAsk').hidden=false;$('#amWho').textContent=PROFILE.email||'';$('#amAdm').hidden=PROFILE.role!=='admin';
   loadTabs();await loadAiSettings();const l=await listMaps();let last=null;try{last=localStorage.getItem('mm.last')}catch(_){}
   // Ukázkovou mapu zakládá server (trigger při vzniku profilu). Záloha pro případ, že ji server nevytvořil a uživatel zatím nic nemá.
@@ -2186,7 +2222,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#acctMenu'))$('#acct
 $('#amOut').onclick=async()=>{if(saveT){clearTimeout(saveT);await flush()}await BE.signOut();ME=null;M=newMap();try{localStorage.removeItem('mm.last')}catch(_){}location.reload()};
 $('#aiSetFab').onclick=()=>openSettings();$('#amSet').onclick=()=>{$('#acctMenu').hidden=true;openSettings()};
 $('#amAcc').onclick=()=>{$('#acctMenu').hidden=true;$('#acEmail').textContent=ME.email||'';const m=(BE.signInMethods?BE.signInMethods():[]);$('#acProv').textContent=m.includes('google')?' · přihlášení i přes Google':'';
-  for(const id of ['#acPw1','#acPw2','#acEm','#acAltEm'])$(id).value='';st('#acPwSt','');st('#acEmSt','');st('#acAltSt','');$('#accSheet').hidden=false;applyTheme(curTheme());render2fa();renderAltEmails();renderCal()};
+  for(const id of ['#acPw1','#acPw2','#acEm','#acAltEm'])$(id).value='';st('#acPwSt','');st('#acEmSt','');st('#acAltSt','');$('#accSheet').hidden=false;applyTheme(curTheme());render2fa();renderAltEmails();renderCal();renderApps()};
 async function renderAltEmails(){const ul=$('#acAlt');ul.textContent='';let l=[];try{l=BE.myEmails?await BE.myEmails():[]}catch(e){st('#acAltSt','Seznam se nepodařilo načíst: '+(e?.message||''),'err');return}
   if(!l.length){const li=document.createElement('li');li.className='hint';li.textContent='Zatím žádné další e-maily.';ul.append(li)}
   for(const x of l){const li=document.createElement('li');const b=document.createElement('b');b.textContent=x.email;const s=document.createElement('span');s.className=x.verified_at?'ok':'wait';s.textContent=x.verified_at?'✓ ověřeno':'čeká na potvrzení';
@@ -2194,6 +2230,43 @@ async function renderAltEmails(){const ul=$('#acAlt');ul.textContent='';let l=[]
     d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Opravdu odebrat?';d.classList.add('danger');return}try{await BE.removeEmail(x.id);st('#acAltSt','Adresa odebrána.','ok');renderAltEmails()}catch(e){st('#acAltSt',e?.message||'Odebrání selhalo.','err')}};
     li.append(b,s,d);ul.append(li)}
   $('#acAltForm').querySelector('button').disabled=l.length>=5}
+// ---------- Úvodní stránka → Kalendář: termíny ze všech map (RPC my_deadlines) ----------
+let hcMonth=null,hcData=null,hcKey='';
+function hcPref(k,def){try{const v=localStorage.getItem('mb.hc.'+k);return v===null?def:v==='1'}catch(_){return def}}
+function openHomeCal(){if(!BE.deadlines){say('Kalendář v této verzi není k dispozici.');return}const d=new Date();hcMonth=new Date(d.getFullYear(),d.getMonth(),1);
+  $('#hcShared').checked=hcPref('shared',true);$('#hcDone').checked=hcPref('done',false);hcKey='';$('#hcSheet').hidden=false;renderHomeCal()}
+async function renderHomeCal(){const y=hcMonth.getFullYear(),m=hcMonth.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),cells=Math.ceil((off+days)/7)*7;
+  const from=ymd(new Date(y,m,1-off)),to=ymd(new Date(y,m,cells-off)),shared=$('#hcShared').checked,key=from+to+shared;
+  $('#hcMonth').textContent=cap(new Intl.DateTimeFormat('cs-CZ',{month:'long',year:'numeric'}).format(hcMonth));
+  if(key!==hcKey){hcKey=key;$('#hcBody').innerHTML='<p class="hint">Načítám…</p>';try{hcData=await BE.deadlines(from,to,shared)}catch(e){hcData=null;$('#hcBody').innerHTML=`<p class="st err">Termíny se nepodařilo načíst: ${esc(e?.message||'')}</p>`;return}if(key!==hcKey)return}
+  const done=$('#hcDone').checked,today=todayStr(),by={};let n=0;
+  for(const r of hcData||[]){if(!done&&(r.progress||0)>=100)continue;(by[r.due]=by[r.due]||[]).push(r);n++}
+  for(const k in by)by[k].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+  const it=r=>{const col=(MICONS[r.map_icon]||MICONS.map)[1],cls=(r.progress||0)>=100?' done':r.due<today?' late':'';
+    return `<button type="button" class="hci${cls}" style="--mc:${col}" data-hm="${esc(r.map_id)}" data-hn="${esc(r.node_id)}" title="${esc(r.text)} – ${esc(r.map_title)}"><span>${r.time?esc(r.time)+' ':''}${r.priority?'P'+r.priority+' ':''}${esc(r.text||'(bez názvu)')}</span><small>${esc(r.map_title)}${r.who?' · '+esc(r.who):''}</small></button>`};
+  let h='';
+  if(innerWidth<640){h='<div class="cl">';let any=false;for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=ymd(dt),its=by[k]||[];if(!its.length&&k!==today)continue;any=true;
+      h+=`<div class="cld${k===today?' today':''}"><span class="cdn">${new Intl.DateTimeFormat('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'}).format(dt)}</span>${its.map(it).join('')||'<span class="hint">Nic naplánováno</span>'}</div>`}
+    if(!any)h+='<p class="hint">Tento měsíc nejsou žádné termíny.</p>';h+='</div>'}
+  else{h='<div class="cg">'+['Po','Út','St','Čt','Pá','So','Ne'].map(x=>`<div class="cw">${x}</div>`).join('');
+    for(let i=0;i<cells;i++){const dt=new Date(y,m,1-off+i),k=ymd(dt);h+=`<div class="cc${dt.getMonth()!==m?' out':''}${k===today?' today':''}"><span class="cdn">${dt.getDate()}</span>${(by[k]||[]).map(it).join('')}</div>`}h+='</div>'}
+  $('#hcBody').innerHTML=h;const locked=(homeList||[]).filter(x=>x.locked).length;
+  $('#hcNote').textContent=(n?`Termínů: ${n}. Klikni na termín a otevře se mapa s tématem.`:'')+(locked?` Zamčené mapy (${locked}) v kalendáři nejsou – jejich obsah je zašifrovaný.`:'')}
+$('#hcSheet').addEventListener('click',async e=>{const c=e.target.closest('[data-hc]');if(c){const d=+c.dataset.hc;hcMonth=d?new Date(hcMonth.getFullYear(),hcMonth.getMonth()+d,1):new Date(new Date().getFullYear(),new Date().getMonth(),1);renderHomeCal();return}
+  const b=e.target.closest('[data-hm]');if(!b)return;const mid=b.dataset.hm,nid=b.dataset.hn;$('#hcSheet').hidden=true;await openFromHome(mid);
+  if(M&&M.id===mid&&M.nodes[nid]){if(VIEW!=='map')showView('map');let p=M.nodes[nid].parent,g=0;while(p&&M.nodes[p]&&g++<60){if(M.nodes[p].collapsed)M.nodes[p].collapsed=false;p=M.nodes[p].parent}refresh();select(nid)}});
+for(const id of ['#hcShared','#hcDone'])$(id).addEventListener('change',e=>{try{localStorage.setItem('mb.hc.'+(id==='#hcShared'?'shared':'done'),e.target.checked?'1':'0')}catch(_){}renderHomeCal()});
+// Připojené aplikace (OAuth granty pro MCP). Sekce se ukáže, jen když je na serveru zapnutý OAuth.
+async function renderApps(){const box=$('#acAppsBox'),ul=$('#acApps');ul.textContent='';st('#acAppsSt','');if(!BE.oauthGrants){box.hidden=true;return}
+  let l;try{l=await BE.oauthGrants()}catch(_){box.hidden=true;return}box.hidden=false;$('#acMcpUrl').value=BE.mcpUrl();
+  if(!l.length){const li=document.createElement('li');li.className='hint';li.textContent='Zatím nemáš připojenou žádnou aplikaci.';ul.append(li)}
+  for(const g of l){const c=g.client||{},li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span'),d=document.createElement('button');
+    b.textContent=c.name||'Aplikace';s.className='wait';s.textContent=g.granted_at?'povoleno '+new Date(g.granted_at).toLocaleDateString('cs-CZ'):'';
+    d.type='button';d.className='btn';d.style.padding='4px 10px';d.textContent='Odebrat přístup';d.setAttribute('aria-label','Odebrat přístup aplikaci '+(c.name||''));
+    d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Opravdu odebrat?';d.classList.add('danger');return}
+      d.disabled=true;try{await BE.revokeGrant(c.id);st('#acAppsSt','Přístup odebrán. Aplikace se k mapám už nedostane.','ok');renderApps()}catch(e){d.disabled=false;st('#acAppsSt',e?.message||'Odebrání selhalo.','err')}};
+    li.append(b,s,d);ul.append(li)}}
+$('#acMcpCopy').onclick=async()=>{const i=$('#acMcpUrl');try{await navigator.clipboard.writeText(i.value)}catch(_){i.select();document.execCommand&&document.execCommand('copy')}st('#acAppsSt','Adresa zkopírována.','ok')};
 // Termíny v kalendáři (iCal): odkaz se ukáže jen při vytvoření, server drží jen jeho otisk
 function calShow(s,link){const on=!!s?.active,d=$('#acCalDel');d.dataset.c='';d.textContent='Zrušit odkaz';d.classList.remove('danger');
   $('#acCalOff').hidden=on;$('#acCalOn').hidden=!on;$('#acCalNew').hidden=!link;
@@ -2278,13 +2351,13 @@ $('#lkDo').onclick=async()=>{const pw=$('#lkPw').value,err=pwOk(pw,$('#lkPw2').v
   try{if(BE.getLink){const l=await BE.getLink(M.id);if(l)return st('#lkSt','Mapa má veřejný odkaz. Nejdřív ho zruš v okně Sdílet.','err')}}catch(_){}
   $('#lkDo').disabled=true;st('#lkSt','Zamykám… (může chvíli trvat)');let old=[];
   try{await saveNowAwait();const dek=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);const meta=await lkWrap(pw,dek);
-    clearPw('#lkPw','#lkPw2');LOCKS.set(M.id,{dek,meta});old=await lkConvertFiles(true,dek);M.lock=true;undo=[];redo=[];await saveNowAwait();
+    clearPw('#lkPw','#lkPw2');LOCKS.set(M.id,{dek,meta});old=await lkConvertFiles(true,dek);M.lock=true;M.full=true;stopLive();undo=[];redo=[];await saveNowAwait();
     for(const p of old)BE.removeFile(p).catch(()=>{});$('#lockSheet').hidden=true;syncShareUI();syncUI();say('Mapa je zamčená. Bez hesla ji nikdo neotevře – heslo si dobře ulož.')}
-  catch(e){M.lock=false;LOCKS.delete(M.id);st('#lkSt','Zamknutí se nepodařilo: '+(e?.message||''),'err')}finally{$('#lkDo').disabled=false}};
+  catch(e){M.lock=false;M.full=true;LOCKS.delete(M.id);st('#lkSt','Zamknutí se nepodařilo: '+(e?.message||''),'err')}finally{$('#lkDo').disabled=false}};
 $('#lkChange').onclick=async()=>{const pw=$('#lkNew').value,err=pwOk(pw,$('#lkNew2').value);if(err)return st('#lkSt',err,'err');
   try{const L=LOCKS.get(M.id);L.meta=await lkWrap(pw,L.dek);await saveNowAwait();st('#lkSt','Heslo je změněné.','ok');$('#lkNew').value=$('#lkNew2').value=''}catch(e){st('#lkSt','Heslo se nepodařilo změnit: '+(e?.message||''),'err')}};
 $('#lkRemove').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Opravdu zrušit zámek? Klikni znovu';return}delete b.dataset.sure;b.textContent='Zrušit zámek';
-  b.disabled=true;st('#lkSt','Ruším zámek…');try{const L=LOCKS.get(M.id);await saveNowAwait();const old=await lkConvertFiles(false,L.dek);M.lock=false;LOCKS.delete(M.id);undo=[];redo=[];await saveNowAwait();
+  b.disabled=true;st('#lkSt','Ruším zámek…');try{const L=LOCKS.get(M.id);await saveNowAwait();const old=await lkConvertFiles(false,L.dek);M.lock=false;M.full=true;LOCKS.delete(M.id);undo=[];redo=[];await saveNowAwait();
     for(const p of old)BE.removeFile(p).catch(()=>{});$('#lockSheet').hidden=true;syncShareUI();syncUI();say('Zámek je zrušený. Mapu jde zase sdílet a používat s AI.')}
   catch(err){st('#lkSt','Zámek se nepodařilo zrušit: '+(err?.message||''),'err')}finally{b.disabled=false}};
 // odemknutí při otevírání

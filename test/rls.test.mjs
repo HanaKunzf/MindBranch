@@ -343,5 +343,60 @@ await t('další e-maily: ověřená adresa smí posílat do mapy, neověřená 
   assert.equal((await svc(`select public.inbox_accept('${tk}', 'b2@firma.cz', 'Od editora', '', '<e4>') s`)).rows[0].s, 'ok');
 });
 
+// ---------- odběr kalendáře + MCP (audit, zápis po tématech, termíny ze všech map) ----------
+await db.exec(readFileSync(new URL('../supabase/migrations/20261220213001_calendar_feeds.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../supabase/migrations/20261221000000_mcp.sql', import.meta.url), 'utf8'));
+async function asC(uid, claims, fn) {
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${uid}', false); select set_config('request.jwt.claims', '${JSON.stringify({ sub: uid, ...claims })}', false);`);
+  await db.exec('set role authenticated');
+  try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claims', '', false);`); }
+}
+let mcpA, mcpB, mcpL;
+await t('MCP: příprava map (vlastní, sdílená, zamčená)', async () => {
+  mcpA = (await as(A, () => db.query(`insert into public.maps (title, data) values ('Termíny A', '{"root":"r","nodes":{"r":{"id":"r","text":"A","parent":null,"children":["t1","t2","t3"]},"t1":{"id":"t1","text":"Úkol 1","parent":"r","children":[],"due":"2027-01-10"},"t2":{"id":"t2","text":"Špatné datum","parent":"r","children":[],"due":"2027-02-31"},"t3":{"id":"t3","text":"Hotovo","parent":"r","children":[],"due":"2027-01-12","progress":100}}}') returning id`))).rows[0].id;
+  mcpB = (await as(B, () => db.query(`insert into public.maps (title, data) values ('Termíny B', '{"root":"s","nodes":{"s":{"id":"s","text":"B","parent":null,"children":["u"]},"u":{"id":"u","text":"Úkol B","parent":"s","children":[],"due":"2027-01-11"}}}') returning id`))).rows[0].id;
+  mcpL = (await as(A, () => db.query(`insert into public.maps (title, data) values ('Zamčená', '{"enc":{"v":1,"ct":"x"}}') returning id`))).rows[0].id;
+  await db.query(`insert into public.map_shares (map_id, user_id, role) values ('${mcpB}', '${A}', 'viewer')`);
+});
+await t('my_deadlines: vlastní + sdílené, neplatné datum a zamčená mapa nevadí', async () => {
+  const r = await as(A, () => db.query(`select node_id, map_id, role, progress from public.my_deadlines('2027-01-01', '2027-12-31') where map_id in ('${mcpA}', '${mcpB}') order by due`));
+  assert.deepEqual(r.rows.map((x) => x.node_id), ['t1', 'u', 't3']);
+  assert.equal(r.rows.find((x) => x.node_id === 'u').role, 'viewer');
+  const own = await as(A, () => db.query(`select node_id from public.my_deadlines('2027-01-01', '2027-12-31', false) where map_id = '${mcpA}'`));
+  assert.deepEqual(own.rows.map((x) => x.node_id).sort(), ['t1', 't3']);
+  const b = await as(B, () => db.query(`select node_id, m.owner_id from public.my_deadlines('2027-01-01', '2027-12-31') d join public.maps m on m.id = d.map_id`));
+  assert.ok(b.rows.some((x) => x.node_id === 'u') && b.rows.every((x) => x.owner_id === B), 'B nevidí termíny A');
+  await denied(as(null, () => db.query(`select * from public.my_deadlines()`)));
+});
+await t('mcp_apply_patch: zapíše téma i audit s client_id z tokenu', async () => {
+  const r = await asC(A, { client_id: 'claude-cli' }, () => db.query(`select * from public.mcp_apply_patch('${mcpA}', '{"n1":{"id":"n1","text":"Od agenta","parent":"r","children":[]},"r":{"id":"r","text":"A","parent":null,"children":["t1","t2","t3","n1"]}}', '{}', 'add_nodes', 'Přidáno 1', '{"n1":null}', '{"n1":{"id":"n1"}}')`));
+  assert.ok(r.rows[0].audit_id);
+  const m = await db.query(`select data->'nodes'->'n1'->>'text' t from public.maps where id='${mcpA}'`); assert.equal(m.rows[0].t, 'Od agenta');
+  const a = await as(A, () => db.query(`select client_id, tool from public.mcp_audit`)); assert.equal(a.rows[0].client_id, 'claude-cli');
+  assert.equal((await as(B, () => db.query(`select * from public.mcp_audit`))).rows.length, 0, 'B nevidí audit A');
+});
+await t('mcp_apply_patch: čtenář, cizí a zamčená mapa zamítnuta, audit nejde zapsat přímo', async () => {
+  let e1 = ''; try { await asC(A, { client_id: 'c' }, () => db.query(`select * from public.mcp_apply_patch('${mcpB}', '{}', '{}', 'x', '', '{}', '{}')`)); } catch (e) { e1 = e.message; } assert.match(e1, /upravovat/);
+  let e2 = ''; try { await asC(B, { client_id: 'c' }, () => db.query(`select * from public.mcp_apply_patch('${mcpA}', '{}', '{"t1"}', 'x', '', '{}', '{}')`)); } catch (e) { e2 = e.message; } assert.match(e2, /upravovat/);
+  assert.ok((await db.query(`select data->'nodes' ? 't1' x from public.maps where id='${mcpA}'`)).rows[0].x, 't1 zůstalo');
+  let e3 = ''; try { await asC(A, { client_id: 'c' }, () => db.query(`select * from public.mcp_apply_patch('${mcpL}', '{"x":{"id":"x"}}', '{}', 'x', '', '{}', '{}')`)); } catch (e) { e3 = e.message; } assert.match(e3, /zamčená/);
+  await denied(as(A, () => db.query(`insert into public.mcp_audit (map_id, tool) values ('${mcpA}', 'x')`)));
+  await denied(as(A, () => db.query(`update public.mcp_audit set summary = 'x'`)));
+});
+await t('mcp_mark_undone jen u vlastní změny', async () => {
+  const id = (await db.query(`select id from public.mcp_audit limit 1`)).rows[0].id;
+  await as(B, () => db.query(`select public.mcp_mark_undone(${id})`));
+  assert.equal((await db.query(`select undone_at from public.mcp_audit where id=${id}`)).rows[0].undone_at, null);
+  await as(A, () => db.query(`select public.mcp_mark_undone(${id})`));
+  assert.ok((await db.query(`select undone_at from public.mcp_audit where id=${id}`)).rows[0].undone_at);
+});
+await t('2FA: účet s faktorem a tokenem aal1 nezapíše ani nevidí termíny', async () => {
+  await db.query(`insert into auth.mfa_factors (user_id, status) values ('${A}', 'verified')`);
+  assert.equal((await asC(A, { aal: 'aal1' }, () => db.query(`select * from public.my_deadlines('2027-01-01', '2027-12-31')`))).rows.length, 0);
+  let e = ''; try { await asC(A, { aal: 'aal1', client_id: 'c' }, () => db.query(`select * from public.mcp_apply_patch('${mcpA}', '{}', '{}', 'x', '', '{}', '{}')`)); } catch (x) { e = x.message; } assert.match(e, /dvoufázov/);
+  assert.equal((await asC(A, { aal: 'aal2' }, () => db.query(`select * from public.my_deadlines('2027-01-01', '2027-12-31') where map_id in ('${mcpA}', '${mcpB}')`))).rows.length, 3);
+  await db.query(`delete from auth.mfa_factors where user_id = '${A}'`);
+});
+
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

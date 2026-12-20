@@ -58,6 +58,9 @@ window.__MM_BACKEND = {
   async unshare(id, uid) { log('unshare', {id, uid}); S.shares[id] = (S.shares[id] || []).filter(x => x.user_id !== uid); save(); },
   live(id, h) { const L = {id, h, sent: [], tracked: []}; window.__live = L; setTimeout(() => h.status('SUBSCRIBED'), 10); return {send: p => L.sent.push(p), track: st => L.tracked.push(st), close: () => { L.closed = true; }}; },
   async deleteMap(id) { log('deleteMap', id); delete S.maps[id]; save(); },
+  async deadlines(from, to, shared) { log('deadlines', {from, to, shared}); const out = []; for (const m of Object.values(S.maps)) { if (m.enc || !m.nodes) continue; if (!shared && m.role && m.role !== 'owner') continue;
+    for (const n of Object.values(m.nodes)) if (n.due && n.due >= from && n.due <= to) out.push({map_id: m.id, map_title: m.title, map_icon: m.icon || 'map', role: m.role || 'owner', node_id: n.id, text: n.text, due: n.due, time: n.time || null, progress: n.progress || 0, priority: n.priority || null, who: n.who || null}); }
+    return out.sort((a, b) => a.due.localeCompare(b.due)); },
   async upload(f, mapId) { log('upload', {name: f.name, size: f.size, mapId}); const path = 'u1/' + mapId + '/x' + Math.random().toString(36).slice(2, 6) + '-' + f.name; S.files[path] = f.size; if (f.size < 200000) { const u = new Uint8Array(await f.arrayBuffer()); let b = ''; for (const c of u) b += String.fromCharCode(c); (S.blobs = S.blobs || {})[path] = btoa(b); } save(); return {path}; },
   async removeFile(p) { log('removeFile', p); delete S.files[p]; save(); },
   async downloadFile(p) { log('downloadFile', p); const d = (S.blobs || {})[p]; return d ? new Blob([Uint8Array.from(atob(d), c => c.charCodeAt(0))]) : new Blob(['OBSAH:' + p], {type: 'application/octet-stream'}); },
@@ -176,7 +179,7 @@ with sync_playwright() as p:
     check('klik na dlaždici otevře mapu', pg.locator('#home').is_hidden() and pg.locator('.n').count() > 10)
     check('správce vidí menu Uživatelé', pg.evaluate("!document.getElementById('amAdm').hidden"))
     # autosave
-    n0 = len(calls(pg, 'saveMap'))
+    n0 = len(calls(pg, 'saveMap')); p0 = len(calls(pg, 'patchMap'))
     pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
     cid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
     box = pg.locator(f'.n[data-id="{cid}"] rect.b').bounding_box(); pg.mouse.click(box['x'] + 20, box['y'] + 10); pg.wait_for_timeout(300)
@@ -237,7 +240,8 @@ with sync_playwright() as p:
     check('štítky: Backspace v prázdném poli smaže poslední', 'tags' not in node(pg, '1 · Základy'))
     box = pg.locator(f'.n[data-id="{cid}"] rect.b').bounding_box(); pg.mouse.click(box['x'] + 20, box['y'] + 10); pg.wait_for_timeout(300)
     pg.keyboard.press('Tab'); pg.keyboard.press('Control+a'); pg.keyboard.type('Nový cíl'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1400)
-    check('automatické ukládání po změně', len(calls(pg, 'saveMap')) > n0 and pg.inner_text('#save') == 'Uloženo')
+    # od v1.18 se uložená nezamčená mapa ukládá po tématech (patch), aby se nepřepsaly změny z jiné záložky nebo od AI agenta (MCP)
+    check('automatické ukládání po změně (po tématech)', len(calls(pg, 'patchMap')) > p0 and len(calls(pg, 'saveMap')) == n0 and pg.inner_text('#save') == 'Uloženo')
     # ---- Gantt a časová osa ----
     rb(pg, 'Gantt', 'Vzhled'); pg.wait_for_timeout(300)
     check('Gantt: zobrazí témata s termínem a milníky', pg.locator('#vw .gt').is_visible() and pg.locator('#vw .gms').count() >= 2 and pg.locator('#vw .tlt').count() > 0)
@@ -1035,6 +1039,7 @@ with sync_playwright() as p:
     f = pg.evaluate(f"__mm.M.nodes['{nid}'].files[0]")
     blob_txt = pg.evaluate(f"(async()=>{{const p=__mm.M.nodes['{nid}'].files[0].path;return atob(window.__S.blobs[p])}})()")
     check('zámek zrušen: mapa i příloha zase otevřené', '"enc"' not in stored and 'Připravit podklady' in stored and not f.get('enc') and blob_txt == 'PRISNE TAJNY OBSAH')
+    check('zámek zrušen: uloží se celá mapa a pak se zase poslouchají živé změny', pg.evaluate(f"!!window.__live && window.__live.id==='{mid}' && !window.__live.closed") and not calls(pg, 'saveMap')[-1].get('enc'))
     pg.click('#bShare'); pg.wait_for_timeout(300)
     check('zámek zrušen: sdílení zase funguje', pg.locator('#shareSheet').is_visible())
     pg.screenshot(path=f'{OUT}/p10_unlocked.png')
@@ -1218,7 +1223,82 @@ with sync_playwright() as p:
     check('mobil: nastavení se vejde', pg.evaluate("document.querySelector('#setSheet .panel').getBoundingClientRect().right<=390"))
     pg.screenshot(path=f'{OUT}/p7_mobile_settings.png')
     check('žádné JS chyby (mobil)', not errs, errs)
-    ctx.close(); b.close()
+    ctx.close()
+    # ---------- v1.18: kalendář na úvodní stránce, živé změny ve vlastní mapě (MCP), ukládání po tématech ----------
+    ctx, pg, errs = page_with(b, logged=True)
+    pg.wait_for_timeout(1200)
+    pg.evaluate("""(()=>{const d=new Date(),ymd=x=>x.toISOString().slice(0,10),t=ymd(new Date(d.getFullYear(),d.getMonth(),15,12)),t2=ymd(new Date(d.getFullYear(),d.getMonth(),16,12));
+      __S.maps['map-kal01']={id:'map-kal01',title:'Kalendářová mapa',layout:'map',root:'r',t:Date.now(),nodes:{r:{id:'r',text:'Kal',parent:null,children:['v']},v:{id:'v',text:'Větev',parent:'r',children:['k1','k2'],side:'r',collapsed:true},
+        k1:{id:'k1',text:'Odevzdat audit',parent:'v',children:[],due:t,time:'09:30',priority:1},k2:{id:'k2',text:'Hotový úkol',parent:'v',children:[],due:t2,progress:100}}};
+      __S.maps['map-sdil01']={id:'map-sdil01',title:'Cizí mapa',role:'editor',layout:'map',root:'s',t:Date.now()-1000,nodes:{s:{id:'s',text:'Cizí',parent:null,children:['c1']},c1:{id:'c1',text:'Termín kolegy',parent:'s',children:[],due:t}}};
+      localStorage.setItem('__mock',JSON.stringify(__S))})()""")
+    pg.goto(URL); pg.wait_for_timeout(1400)
+    if pg.locator('#home').is_hidden(): pg.click('#bHome'); pg.wait_for_timeout(400)
+    pg.evaluate("localStorage.removeItem('mb.hc.shared');localStorage.removeItem('mb.hc.done')")
+    pg.click('#home [data-h="cal"]'); pg.wait_for_timeout(500)
+    txt = pg.inner_text('#hcBody')
+    check('kalendář na úvodní stránce: okno s termíny ze všech map', pg.locator('#hcSheet').is_visible() and 'Odevzdat audit' in txt and 'Termín kolegy' in txt and 'Kalendářová mapa' in txt)
+    check('kalendář: hotové se skrývají, přepínač je ukáže', 'Hotový úkol' not in txt and (pg.check('#hcDone') or True) and (pg.wait_for_timeout(300) or True) and 'Hotový úkol' in pg.inner_text('#hcBody'))
+    pg.uncheck('#hcShared'); pg.wait_for_timeout(400)
+    check('kalendář: jen vlastní mapy', 'Termín kolegy' not in pg.inner_text('#hcBody') and calls(pg, 'deadlines')[-1]['shared'] is False)
+    pg.click('#hcSheet [data-hc="1"]'); pg.wait_for_timeout(300); pg.click('#hcSheet [data-hc="0"]'); pg.wait_for_timeout(300)
+    check('kalendář: listování měsíci a Dnes', 'Odevzdat audit' in pg.inner_text('#hcBody') and len(calls(pg, 'deadlines')) >= 3)
+    pg.screenshot(path=f'{OUT}/p9_home_cal.png')
+    pg.locator('#hcBody .hci', has_text='Odevzdat audit').click(); pg.wait_for_timeout(1200)
+    check('kalendář: klik otevře mapu, rozbalí větev a vybere téma', pg.evaluate("__mm.M.id") == 'map-kal01' and pg.evaluate("__mm.sel") == 'k1' and pg.evaluate("!__mm.M.nodes.v.collapsed") and pg.locator('#hcSheet').is_hidden())
+    check('vlastní nesdílená mapa poslouchá živé změny (AI agent, druhá záložka)', pg.evaluate("!!window.__live && window.__live.id==='map-kal01'"))
+    pg.evaluate("window.__live.h.patch({map:'map-kal01',up:{'mcp1':{id:'mcp1',text:'Od agenta',parent:'r',children:[]}},del:[],meta:{}})"); pg.wait_for_timeout(400)
+    check('živá změna od agenta se objeví v otevřené mapě', 'Od agenta' in pg.evaluate("document.getElementById('nodes').textContent"))
+    n_save = len(calls(pg, 'saveMap'))
+    rb(pg, 'Podtéma', 'Domů'); pg.keyboard.type('Ruční téma'); pg.keyboard.press('Enter'); pg.wait_for_timeout(1500)
+    up = calls(pg, 'patchMap')
+    check('vlastní mapa se ukládá po tématech – změna agenta se nepřepíše', len(calls(pg, 'saveMap')) == n_save and up and 'mcp1' not in up[-1]['up'] and pg.evaluate("!!__S.maps['map-kal01'].nodes.k1"))
+    pg.click('#bAcct'); pg.click('#amAcc'); pg.wait_for_timeout(400)
+    check('Můj účet: připojené aplikace skryté, dokud není OAuth zapnutý', pg.locator('#acAppsBox').is_hidden())
+    pg.click('#accSheet [data-close]')
+    check('žádné JS chyby (kalendář, živé změny)', not errs, errs)
+    ctx.close()
+    ctx, pg, errs = page_with(b, logged=True, viewport={'width': 390, 'height': 844}, mobile=True)
+    pg.wait_for_timeout(1200)
+    if pg.locator('#home').is_hidden(): pg.click('#bHome'); pg.wait_for_timeout(400)
+    pg.click('#home [data-h="cal"]'); pg.wait_for_timeout(500)
+    check('mobil: kalendář na úvodní stránce jako seznam dní, vejde se', pg.locator('#hcBody .cl').count() == 1 and pg.evaluate("document.querySelector('#hcSheet .panel').getBoundingClientRect().right<=390"))
+    pg.screenshot(path=f'{OUT}/p9_home_cal_mobile.png')
+    check('žádné JS chyby (kalendář mobil)', not errs, errs)
+    ctx.close()
+    # ---------- souhlas s připojením aplikace (OAuth) ----------
+    def consent(logged=True, aal='aal1', nxt='aal1', already=False):
+        ctx = b.new_context(viewport={'width': 1000, 'height': 800}); calls_c = []
+        ctx.route('**/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body='window.MINDMAPA_CONFIG={supabaseUrl:"https://x.supabase.co",supabaseAnonKey:"sb_publishable_test1234567890"};'))
+        fake = '''window.supabase={createClient:()=>({auth:{
+          getSession:async()=>({data:{session:%s}}),
+          mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'%s',nextLevel:'%s'}})},
+          oauth:{getAuthorizationDetails:async(id)=>(window.__c=(window.__c||[]).concat(['details:'+id]),%s),
+            approveAuthorization:async(id)=>(window.__c.push('approve:'+id),{data:{redirect_url:'https://claude.example/cb?code=abc&state=s'}}),
+            denyAuthorization:async(id)=>(window.__c.push('deny:'+id),{data:{redirect_url:'https://claude.example/cb?error=access_denied'}})}}})};''' % (
+            '{user:{email:"hana@example.cz"}}' if logged else 'null', aal, nxt,
+            "{data:{redirect_url:'https://claude.example/cb?code=again'}}" if already else "{data:{authorization_id:id,redirect_uri:'https://claude.example/cb',client:{id:'c1',name:'Claude',uri:'https://claude.ai'},user:{id:'u1',email:'hana@example.cz'},scope:'openid email'}}")
+        ctx.route('**/cdn.jsdelivr.net/**', lambda r: r.fulfill(status=200, content_type='application/javascript', body=fake))
+        ctx.route('https://claude.example/**', lambda r: r.fulfill(status=200, content_type='text/html', body='<h1>callback</h1>'))
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(f'file://{ROOT}/web/oauth-souhlas.html?authorization_id=auth-12345678'); pg.wait_for_timeout(600)
+        return ctx, pg, errs
+    ctx, pg, errs = consent()
+    t = pg.inner_text('#box')
+    check('souhlas: jméno aplikace, účet, návratová adresa a rozsah', 'Claude' in t and 'hana@example.cz' in t and 'claude.example' in t and 'zamčené mapy' in t)
+    pg.screenshot(path=f'{OUT}/p10_consent.png')
+    pg.click('#ok'); pg.wait_for_timeout(600)
+    check('souhlas: Povolit → návrat do aplikace s kódem', 'code=abc' in pg.url)
+    check('žádné JS chyby (souhlas)', not errs, errs); ctx.close()
+    ctx, pg, errs = consent(); pg.click('#no'); pg.wait_for_timeout(600)
+    check('souhlas: Nepovolit → návrat s access_denied', 'error=access_denied' in pg.url); ctx.close()
+    ctx, pg, errs = consent(logged=False)
+    check('souhlas: nepřihlášená → výzva k přihlášení a zapamatovaný návrat', 'Přihlásit se' in pg.inner_text('#box') and (pg.evaluate("sessionStorage.getItem('mb.oauthNext')") or '').endswith('/oauth-souhlas.html?authorization_id=auth-12345678')); ctx.close()
+    ctx, pg, errs = consent(aal='aal1', nxt='aal2')
+    check('souhlas: účet s 2FA bez ověřeného kódu → nejdřív přihlášení', 'Přihlásit se' in pg.inner_text('#box') and pg.locator('#ok').count() == 0); ctx.close()
+    ctx, pg, errs = consent(already=True)
+    check('souhlas: už povolená aplikace → rovnou návrat', 'code=again' in pg.url); ctx.close()
+    b.close()
 
 f = [r for r in results if not r[1]]
 print(f'\nE2E produkce: {len(results)-len(f)}/{len(results)} passed'); sys.exit(1 if f else 0)
