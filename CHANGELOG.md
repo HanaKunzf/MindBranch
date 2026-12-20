@@ -1,6 +1,6 @@
 # Historie verzí
 
-## v1.18.1 – rozpracováno
+## v1.18.1 – 21. 12. 2026
 - **AI asistent i u účtu s dvoufázovým ověřením:** v Můj účet → Připojené aplikace zapneš u asistenta **Povolit i s dvoufázovým ověřením**. Asistent se přihlašuje bez kódu z ověřovací aplikace, proto mu databáze bez povolení mapy nevydá. Zapnout to jde jen po přihlášení s kódem.
 - Asistent při chybějícím povolení řekne, co udělat (dřív u termínů a hledání vrátil prázdný výsledek).
 - DB: migrace `20261221010000_mcp_trusted_clients.sql` – `mcp_trusted_clients`, `mfa_ok()` uzná token povoleného OAuth klienta, RPC jen pro relaci aplikace s aal2.
