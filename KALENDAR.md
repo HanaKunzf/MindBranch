@@ -17,7 +17,7 @@ Používá existující `_shared/cors.ts` a `_shared/mfa.ts`.
 
 ## Co obsahuje kalendář
 
-- Témata s termínem (`due`), která nejsou hotová (progress < 100).
+- Témata s termínem (`due`), která nejsou hotová (progress < 100), z vlastních map a – pokud má uživatel zapnuté `include_shared` (výchozí) – i z map, které mu někdo sdílí.
 - Okno: 60 dní zpět až 400 dní dopředu, nejvýš 1000 událostí.
 - Bez času = celodenní událost. S časem = začátek v Europe/Prague, délka z `dur` (minuty), jinak 1 hodina.
 - Název události = „Text tématu · název mapy“ (úkol první, aby zůstal vidět i ve zkráceném zobrazení).
@@ -48,6 +48,12 @@ Feed: `GET /functions/v1/calendar/feed/<token>.ics` (bez přihlášení). Neplat
 - **Tlačítko (bez odkazu):** Vytvořit odkaz
 - **Po vytvoření:** pole s odkazem, tlačítka *Kopírovat* a *Přidat do kalendáře* (otevře `webcal://`, na iPhonu a Macu se kalendář přidá rovnou)
 - **Když odkaz existuje:** „Odkaz je aktivní. Naposledy ho kalendář načetl {last_used_at}.“ Tlačítka *Vytvořit nový odkaz* (potvrzení: „Starý odkaz přestane fungovat. Kalendáře, kde je přidaný, bude potřeba přidat znovu.“) a *Zrušit odkaz*.
+
+## Volba „Zahrnout i sdílené mapy“
+
+- Sloupec `calendar_feeds.include_shared` (výchozí `true`), migrace `20261220230000_calendar_include_shared.sql`. Čte ho přímo `calendar_items`, funkce `calendar` se nemění.
+- Aplikace volbu čte a mění přes RPC `my_calendar_include_shared()` a `set_calendar_include_shared(boolean)` (jen přihlášený aktivní účet, při 2FA na úrovni aal2; `null` = odkaz neexistuje).
+- Nový odkaz volbu zachová (upsert), zrušení odkazu ji smaže.
 
 ## Návod pro uživatele
 
