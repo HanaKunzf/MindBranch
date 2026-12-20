@@ -502,6 +502,14 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
   <ul class="aelist" id="acAlt"></ul>
   <form class="form" id="acAltForm"><label class="f">Přidat e-mail<input id="acAltEm" type="email" autocomplete="off" required placeholder="treba@prace.cz"></label><div class="row"><button class="btn pri" type="submit">Poslat ověření</button></div></form>
   <p class="st" id="acAltSt" role="status"></p>
+  <h3>Termíny v kalendáři</h3>
+  <p class="hint">Termíny z tvých map se ti zobrazí v kalendáři v telefonu nebo počítači. Odkaz je tajný, nikomu ho neposílej.</p>
+  <p id="acCalState"></p>
+  <div id="acCalNew" hidden><div class="row"><input id="acCalUrl" readonly style="flex:1;min-width:200px" aria-label="Odkaz na kalendář"><button class="btn pri" type="button" id="acCalCopy">Kopírovat</button><a class="btn" id="acCalAdd" href="#">Přidat do kalendáře</a></div>
+    <p class="hint">Odkaz se ukáže jen teď, ulož si ho do kalendáře hned. <i>Přidat do kalendáře</i> funguje rovnou na iPhonu a Macu. Google Kalendář nebo Outlook: zkopíruj odkaz a přidej ho jako kalendář z adresy URL.</p></div>
+  <div class="row" id="acCalOff" hidden><button class="btn pri" type="button" id="acCalCreate">Vytvořit odkaz</button></div>
+  <div class="row" id="acCalOn" hidden><button class="btn" type="button" id="acCalRenew">Vytvořit nový odkaz</button><button class="btn" type="button" id="acCalDel">Zrušit odkaz</button></div>
+  <p class="st" id="acCalSt" role="status"></p>
   <h3>Vzhled</h3>
   <div class="seg" role="radiogroup" aria-label="Vzhled aplikace"><label><input type="radio" name="acTheme" value="system"> Podle systému</label><label><input type="radio" name="acTheme" value="light"> Světlý</label><label><input type="radio" name="acTheme" value="dark"> Tmavý</label></div>
   <h3>Dvoufázové ověření</h3>
@@ -1883,6 +1891,9 @@ function makeSupabaseBE(cfg){
     async inboxGet(id){return E(await sb.rpc('map_inbox_get',{p_map:id}))||null},
     async myEmails(){return E(await sb.rpc('my_account_emails'))||[]},
     addEmail:(email)=>fn('public/add-email',{email}),
+    async calToken(method){const {data:{session:s}}=await sb.auth.getSession();if(!s)throw{code:401,message:'Přihlášení vypršelo.'};
+      let res;try{res=await fetch(fnUrl('calendar/token'),{method,headers:{authorization:'Bearer '+s.access_token,apikey:cfg.supabaseAnonKey}})}catch(_){throw{code:0,message:'Server není dostupný. Zkontroluj připojení.'}}
+      let j=null;try{j=await res.json()}catch(_){}if(!res.ok)throw{code:res.status,message:j?.error||`Chyba serveru (${res.status}).`};return j},
     async removeEmail(id){E(await sb.rpc('remove_account_email',{p_id:id}))},
     async verifyEmail(token){let r;try{r=await fetch(fnUrl('public/verify-email'),{method:'POST',headers:{apikey:cfg.supabaseAnonKey,'content-type':'application/json'},body:JSON.stringify({token})})}catch(_){throw{code:0,message:'Server není dostupný.'}}const j=await r.json().catch(()=>null);if(!r.ok)throw{code:r.status,message:j?.error||'Chyba serveru.'};return j?.status||'invalid'},
     async inboxToken(id,rotate){return E(await sb.rpc('map_inbox_token',{p_map:id,p_rotate:!!rotate}))},
@@ -2174,7 +2185,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#acctMenu'))$('#acct
 $('#amOut').onclick=async()=>{if(saveT){clearTimeout(saveT);await flush()}await BE.signOut();ME=null;M=newMap();try{localStorage.removeItem('mm.last')}catch(_){}location.reload()};
 $('#aiSetFab').onclick=()=>openSettings();$('#amSet').onclick=()=>{$('#acctMenu').hidden=true;openSettings()};
 $('#amAcc').onclick=()=>{$('#acctMenu').hidden=true;$('#acEmail').textContent=ME.email||'';const m=(BE.signInMethods?BE.signInMethods():[]);$('#acProv').textContent=m.includes('google')?' · přihlášení i přes Google':'';
-  for(const id of ['#acPw1','#acPw2','#acEm','#acAltEm'])$(id).value='';st('#acPwSt','');st('#acEmSt','');st('#acAltSt','');$('#accSheet').hidden=false;applyTheme(curTheme());render2fa();renderAltEmails()};
+  for(const id of ['#acPw1','#acPw2','#acEm','#acAltEm'])$(id).value='';st('#acPwSt','');st('#acEmSt','');st('#acAltSt','');$('#accSheet').hidden=false;applyTheme(curTheme());render2fa();renderAltEmails();renderCal()};
 async function renderAltEmails(){const ul=$('#acAlt');ul.textContent='';let l=[];try{l=BE.myEmails?await BE.myEmails():[]}catch(e){st('#acAltSt','Seznam se nepodařilo načíst: '+(e?.message||''),'err');return}
   if(!l.length){const li=document.createElement('li');li.className='hint';li.textContent='Zatím žádné další e-maily.';ul.append(li)}
   for(const x of l){const li=document.createElement('li');const b=document.createElement('b');b.textContent=x.email;const s=document.createElement('span');s.className=x.verified_at?'ok':'wait';s.textContent=x.verified_at?'✓ ověřeno':'čeká na potvrzení';
@@ -2182,6 +2193,23 @@ async function renderAltEmails(){const ul=$('#acAlt');ul.textContent='';let l=[]
     d.onclick=async()=>{if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Opravdu odebrat?';d.classList.add('danger');return}try{await BE.removeEmail(x.id);st('#acAltSt','Adresa odebrána.','ok');renderAltEmails()}catch(e){st('#acAltSt',e?.message||'Odebrání selhalo.','err')}};
     li.append(b,s,d);ul.append(li)}
   $('#acAltForm').querySelector('button').disabled=l.length>=5}
+// Termíny v kalendáři (iCal): odkaz se ukáže jen při vytvoření, server drží jen jeho otisk
+function calShow(s,link){const on=!!s?.active,d=$('#acCalDel');d.dataset.c='';d.textContent='Zrušit odkaz';d.classList.remove('danger');
+  $('#acCalOff').hidden=on;$('#acCalOn').hidden=!on;$('#acCalNew').hidden=!link;
+  if(link){$('#acCalUrl').value=link.url;$('#acCalAdd').href=link.webcal}else{$('#acCalUrl').value='';$('#acCalAdd').href='#'}
+  const t=s?.last_used_at?new Date(s.last_used_at).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  $('#acCalState').textContent=!on?'Odkaz zatím nemáš.':link?'Odkaz je aktivní.':t?`Odkaz je aktivní. Naposledy ho kalendář načetl ${t}.`:'Odkaz je aktivní. Kalendář ho zatím nenačetl.'}
+async function renderCal(){st('#acCalSt','');calShow(null);$('#acCalOff').hidden=true;$('#acCalState').textContent='Načítám…';
+  if(!BE.calToken){$('#acCalState').textContent='V této verzi není k dispozici.';return}
+  try{calShow(await BE.calToken('GET'))}catch(e){$('#acCalState').textContent='';st('#acCalSt','Stav odkazu se nepodařilo načíst: '+(e?.message||''),'err')}}
+async function calCreate(btn){btn.disabled=true;st('#acCalSt','Vytvářím odkaz…');
+  try{const r=await BE.calToken('POST');calShow({active:true},r);st('#acCalSt','Odkaz je připravený.','ok')}catch(e){st('#acCalSt',e?.message||'Odkaz se nepodařilo vytvořit.','err')}finally{btn.disabled=false}}
+$('#acCalCreate').onclick=e=>calCreate(e.currentTarget);
+$('#acCalRenew').onclick=e=>{if(confirm('Starý odkaz přestane fungovat. Kalendáře, kde je přidaný, bude potřeba přidat znovu.'))calCreate(e.currentTarget)};
+$('#acCalDel').onclick=async e=>{const d=e.currentTarget;if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Opravdu zrušit?';d.classList.add('danger');return}
+  d.disabled=true;try{await BE.calToken('DELETE');calShow({active:false});st('#acCalSt','Odkaz je zrušený. Kalendáře, kde byl přidaný, se už neaktualizují.','ok')}catch(err){st('#acCalSt',err?.message||'Zrušení selhalo.','err')}finally{d.disabled=false}};
+$('#acCalCopy').onclick=async()=>{const i=$('#acCalUrl');try{await navigator.clipboard.writeText(i.value)}catch(_){i.select();document.execCommand&&document.execCommand('copy')}st('#acCalSt','Odkaz zkopírován.','ok')};
+$('#acCalAdd').onclick=e=>{if(!$('#acCalUrl').value)e.preventDefault()};
 $('#acAltForm').onsubmit=async e=>{e.preventDefault();const v=$('#acAltEm').value.trim().toLowerCase();if(!v)return;
   if(v===(ME.email||'').toLowerCase()){st('#acAltSt','Tohle je hlavní e-mail tvého účtu.','err');return}
   st('#acAltSt','Odesílám…');try{const r=await BE.addEmail(v);$('#acAltEm').value='';st('#acAltSt',r?.already?'Adresa už je ověřená.':'Ověřovací odkaz odešel na '+v+'. Platí 24 hodin.','ok');renderAltEmails()}catch(err){st('#acAltSt',err?.message||'Odeslání selhalo.','err')}};
