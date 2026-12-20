@@ -1,5 +1,15 @@
 # Historie verzí
 
+## v1.18.0 – rozpracováno
+- **Kalendář na úvodní stránce:** tlačítko **Kalendář** otevře okno s termíny ze všech tvých map po dnech (na telefonu jako seznam). Volitelně i ze sdílených map a i hotové úkoly. Klik na termín otevře mapu a vybere téma.
+- **Připojení AI asistenta (MCP):** Claude a další AI asistenti, kteří umí MCP, se můžou připojit k tvému účtu a mapy číst i upravovat – přidávat a upravovat témata, termíny a štítky, přesouvat a mazat větve, zakládat mapy. Každá jejich změna se hned ukáže v otevřené mapě a jde vrátit. Přístup povolíš na stránce se souhlasem a odebereš v Můj účet → Připojené aplikace. Zamčené mapy agent nečte ani nemění.
+- **Dvě záložky se stejnou mapou si už nepřepisují změny:** každá mapa (kromě zamčených) se teď ukládá po tématech a změny z jiné záložky se v ní hned objeví.
+- **Kalendář jen z vlastních map:** v Můj účet → Termíny v kalendáři zrušíš zaškrtnutí *Zahrnout i mapy, které mi někdo sdílí* a kalendář bude ukazovat jen termíny z tvých map. Odkaz zůstává stejný, není potřeba ho přidávat znovu.
+- DB: sloupec `calendar_feeds.include_shared` (výchozí true), `calendar_items` ho respektuje, RPC `my_calendar_include_shared` a `set_calendar_include_shared`. Funkce `calendar` beze změny.
+- Server: funkce `mcp` (Streamable HTTP, OAuth 2.1 přes Supabase Auth, pod tokenem uživatele, bez service role). Návod a postup nasazení v `MCP.md`.
+- DB: migrace `20261221000000_mcp.sql` – `mcp_audit` (audit změn agenta, 90 dní), `mcp_apply_patch`, `mcp_mark_undone`, `my_deadlines`, `private.mb_date`.
+- Testy: `test/mcp.test.ts` (19), RLS +6, E2E +20.
+
 ## v1.17.0 – 20. 12. 2026
 - **Termíny v kalendáři:** v Můj účet si vytvoříš tajný odkaz a přidáš ho do kalendáře v telefonu nebo počítači (Apple Kalendář, Google Kalendář, Outlook a další). Uvidíš v něm termíny ze svých map, vlastních i sdílených, a změny se do kalendáře propisují samy. Hotové úkoly se nezobrazují. Odkaz jde kdykoli vyměnit nebo zrušit.
 - Server: funkce `calendar` (feed `.ics` a správa odkazu), tabulka `calendar_feeds` s jen otiskem tokenu, `calendar_items` jen pro service role.

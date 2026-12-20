@@ -67,8 +67,9 @@ docs/                   dokumentace
 ### Uložení vlastní (nesdílené) mapy
 `commit(fn)` → snapshot do undo → `changed()` → `refresh()` + `scheduleSave()` (debounce 900 ms) → `flush()` → `BE.saveMap(pack(M))` = `upsert` celého řádku `maps` (RLS: vlastník). Stav vpravo nahoře: *Ukládám… / Uloženo / Neuloženo!* (opakuje se po 5 s).
 
-### Uložení a synchronizace sdílené mapy
-- Mapa je „sdílená“, když `M.role !== 'owner'` nebo `M.shareCount > 0` (`isShared()`).
+### Uložení a synchronizace mapy
+- Od v1.18 se **každá nezamčená, už uložená mapa** (`collab()` = `!M.lock`, `patchMode()` = `collab() && M.stored && !M.full`) ukládá po uzlech a poslouchá Realtime kanál – kvůli zápisům AI agenta přes MCP a druhé záložce. Celá mapa (`saveMap`) se ukládá jen poprvé (nová mapa, `M.stored = false`), u zamčené mapy a hned po zamčení / odemčení (`M.full`).
+- `isShared()` (`M.role !== 'owner'` nebo `M.shareCount > 0`) dál řídí UI sdílení.
 - Ukládá se **rozdíl po uzlech**: `diffFrom(SAVED)` → `BE.patchMap()` = RPC `apply_map_patch(map, upserts, deletes, meta)`. Server ověří roli (`owner`/`editor`) a sloučí uzly do JSONB. Dvě osoby tak nepřepíšou práci druhé, pokud needitují tentýž uzel.
 - Živě: změny se vysílají do soukromého Realtime kanálu `map:<id>` (debounce 150 ms, `scheduleBroadcast()`), ostatní je aplikují (`applyRemote()`), přítomnost (kdo je online, vybrané téma) běží přes Presence.
 - Po výpadku spojení nebo návratu na kartu prohlížeče `resync()` načte mapu ze serveru a dorovná rozdíly.

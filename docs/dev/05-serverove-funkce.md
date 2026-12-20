@@ -95,6 +95,15 @@ Vstup `{token, action: 'peek' | 'approve' | 'reject'}`. Token `^[A-Za-z0-9_-]{40
 ### `POST /public/verify-email` (bez přihlášení)
 `{token}` → `{status: 'ok' | 'expired' | 'invalid' | 'taken'}`. Volá RPC `verify_account_email` (jen `service_role`). Frontend zpracuje parametr `?overit-email=` hned po startu, i když uživatel není přihlášený.
 
+## 5.3c Funkce `mcp` – AI agent přes MCP (bez JWT brány)
+
+MCP server (Streamable HTTP, bezstavový JSON-RPC 2.0, verze protokolu 2024-11-05 až 2025-11-25). Logika `_shared/mcp.ts` (testy `test/mcp.test.ts`), napojení `_shared/mcpdeps.ts` – **anon klíč + JWT uživatele, žádná service role**.
+
+- `GET /mcp/.well-known/oauth-protected-resource` – metadata RFC 9728 (`resource`, `authorization_servers` = `<SUPABASE_URL>/auth/v1`).
+- `POST /mcp` – bez tokenu `401` + `WWW-Authenticate: Bearer … resource_metadata="…"`; token se ověří `auth.getUser()`, musí mít `client_id` (OAuth). `GET`/`DELETE` → `405` (bez SSE a relací).
+- Nástroje: `list_maps`, `get_map`, `get_node`, `search`, `list_deadlines`, `list_changes`, `add_nodes`, `update_node`, `move_node`, `delete_node`, `undo_change`, `create_map`. Zápis přes RPC `mcp_apply_patch`, po zápisu broadcast `patch` do kanálu `map:<id>` (Realtime REST, JWT uživatele).
+- Proměnné: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (automaticky), volitelně `MCP_AUTH_ISSUER`, `MCP_RESOURCE_URL`, `MCP_ALLOW_SESSION=1` (ladění). Nasazení `--no-verify-jwt`. Detail: `MCP.md`.
+
 ## 5.3b Funkce `inbound` – e-mail do mapy (bez JWT brány)
 
 Webhook Resend `email.received` (Resend Inbound na doméně `in.mindbranch.cz`, MX v Netlify DNS). Logika v `_shared/inbound.ts`, testy v `test/functions.test.ts`.

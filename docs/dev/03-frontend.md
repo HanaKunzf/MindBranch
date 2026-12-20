@@ -192,6 +192,8 @@ Chyby se vyhazují jako `{code, message}` s českou hláškou; volající je zob
 
 ## 3.12 Živá spolupráce (protokol)
 
+Kanál se otevírá pro každou nezamčenou uloženou mapu (`collab()`), nejen pro sdílenou – stejný protokol používá i funkce `mcp` (broadcast `patch` po zápisu agenta) a druhá záložka se stejnou mapou.
+
 - Kanál: `map:<uuid>`, soukromý (`config.private = true`), RLS na `realtime.messages` pustí jen uživatele s rolí k mapě; vysílat (`broadcast`) smí jen `owner` a `editor`.
 - Zpráva `broadcast` / event `patch`: `{map, up: {id: uzel}, del: [id], meta: {title?, layout?}}`, odesílá se 150 ms po změně jako rozdíl proti `SENT`.
 - Presence: klíč = ID uživatele, stav `{uid, email, sel}`; `renderPeers()` kreslí avatary, `PEERSEL` rámečky vybraných témat.
