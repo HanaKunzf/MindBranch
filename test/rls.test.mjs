@@ -409,5 +409,30 @@ await t('2FA: účet s faktorem a tokenem aal1 nezapíše ani nevidí termíny',
   await db.query(`delete from auth.mfa_factors where user_id = '${A}'`);
 });
 
+// ---------- MCP + 2FA: povolený OAuth klient ----------
+await db.exec(readFileSync(new URL('../supabase/migrations/20261221010000_mcp_trusted_clients.sql', import.meta.url), 'utf8'));
+await t('2FA + MCP: bez povolení token aplikace mapy nedostane, s povolením ano, cizí klient ne', async () => {
+  await db.query(`insert into auth.mfa_factors (user_id, status) values ('${A}', 'verified')`);
+  const maps = (c) => asC(A, c, () => db.query(`select count(*)::int n from public.maps where id = '${mcpA}'`)).then((r) => r.rows[0].n);
+  assert.equal(await maps({ aal: 'aal1', client_id: 'claude-1' }), 0, 'nepovolený klient');
+  let e1 = ''; try { await asC(A, { aal: 'aal1' }, () => db.query(`select public.set_mcp_trusted_client('claude-1', true)`)); } catch (e) { e1 = e.message; }
+  assert.match(e1, /s kódem/, 'relace bez kódu (aal1) nesmí povolit');
+  let e2 = ''; try { await asC(A, { aal: 'aal2', client_id: 'claude-1' }, () => db.query(`select public.set_mcp_trusted_client('claude-1', true)`)); } catch (e) { e2 = e.message; }
+  assert.match(e2, /s kódem/, 'token aplikace nesmí povolit sám sebe');
+  await asC(A, { aal: 'aal2' }, () => db.query(`select public.set_mcp_trusted_client('claude-1', true)`));
+  assert.deepEqual((await asC(A, { aal: 'aal2' }, () => db.query(`select * from public.my_mcp_trusted_clients() c`))).rows.map((x) => x.c), ['claude-1']);
+  assert.equal(await maps({ aal: 'aal1', client_id: 'claude-1' }), 1, 'povolený klient projde');
+  assert.equal(await maps({ aal: 'aal1', client_id: 'utocnik-2' }), 0, 'jiný klient ne');
+  assert.equal(await maps({ aal: 'aal1' }), 0, 'relace aplikace bez kódu pořád ne');
+  assert.equal((await asC(A, { aal: 'aal1', client_id: 'claude-1' }, () => db.query(`select * from public.my_deadlines('2027-01-01','2027-12-31') where map_id = '${mcpA}'`))).rows.length > 0, true, 'termíny přes povoleného klienta');
+  assert.equal((await asC(A, { aal: 'aal1', client_id: 'claude-1' }, () => db.query(`select * from public.my_mcp_trusted_clients() c`))).rows.length, 0, 'token aplikace seznam nevidí');
+  assert.equal((await asC(B, { aal: 'aal1', client_id: 'claude-1' }, () => db.query(`select count(*)::int n from public.maps where id = '${mcpA}'`))).rows[0].n, 0, 'povolení platí jen pro účet A');
+  await denied(as(A, () => db.query(`select * from public.mcp_trusted_clients`)));
+  await asC(A, { aal: 'aal2' }, () => db.query(`select public.set_mcp_trusted_client('claude-1', false)`));
+  assert.equal(await maps({ aal: 'aal1', client_id: 'claude-1' }), 0, 'po zrušení povolení zase ne');
+  await db.query(`delete from auth.mfa_factors where user_id = '${A}'`);
+  assert.equal(await maps({ aal: 'aal1', client_id: 'claude-1' }), 1, 'účet bez 2FA povolení nepotřebuje');
+});
+
 console.log(`\nRLS: ${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

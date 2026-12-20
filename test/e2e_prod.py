@@ -58,6 +58,11 @@ window.__MM_BACKEND = {
   async unshare(id, uid) { log('unshare', {id, uid}); S.shares[id] = (S.shares[id] || []).filter(x => x.user_id !== uid); save(); },
   live(id, h) { const L = {id, h, sent: [], tracked: []}; window.__live = L; setTimeout(() => h.status('SUBSCRIBED'), 10); return {send: p => L.sent.push(p), track: st => L.tracked.push(st), close: () => { L.closed = true; }}; },
   async deleteMap(id) { log('deleteMap', id); delete S.maps[id]; save(); },
+  async oauthGrants() { if (!S.grants) throw new Error('OAuth vypnutý'); return S.grants; },
+  mcpUrl() { return 'https://x.supabase.co/functions/v1/mcp'; },
+  async revokeGrant(id) { log('revokeGrant', id); S.grants = (S.grants || []).filter(g => g.client.id !== id); save(); },
+  async mcpTrusted() { return S.trusted || []; },
+  async setMcpTrusted(id, on) { log('setMcpTrusted', {id, on}); S.trusted = (S.trusted || []).filter(x => x !== id).concat(on ? [id] : []); save(); return on; },
   async deadlines(from, to, shared) { log('deadlines', {from, to, shared}); const out = []; for (const m of Object.values(S.maps)) { if (m.enc || !m.nodes) continue; if (!shared && m.role && m.role !== 'owner') continue;
     for (const n of Object.values(m.nodes)) if (n.due && n.due >= from && n.due <= to) out.push({map_id: m.id, map_title: m.title, map_icon: m.icon || 'map', role: m.role || 'owner', node_id: n.id, text: n.text, due: n.due, time: n.time || null, progress: n.progress || 0, priority: n.priority || null, who: n.who || null}); }
     return out.sort((a, b) => a.due.localeCompare(b.due)); },
@@ -1255,6 +1260,14 @@ with sync_playwright() as p:
     check('vlastní mapa se ukládá po tématech – změna agenta se nepřepíše', len(calls(pg, 'saveMap')) == n_save and up and 'mcp1' not in up[-1]['up'] and pg.evaluate("!!__S.maps['map-kal01'].nodes.k1"))
     pg.click('#bAcct'); pg.click('#amAcc'); pg.wait_for_timeout(400)
     check('Můj účet: připojené aplikace skryté, dokud není OAuth zapnutý', pg.locator('#acAppsBox').is_hidden())
+    pg.click('#accSheet [data-close]')
+    pg.evaluate("__S.grants=[{client:{id:'cl-claude',name:'Claude'},scopes:[],granted_at:new Date().toISOString()}];__S.mfa={on:true,aal:'aal2'};localStorage.setItem('__mock',JSON.stringify(__S))")
+    pg.click('#bAcct'); pg.click('#amAcc'); pg.wait_for_timeout(500)
+    check('připojené aplikace: seznam, adresa MCP a přepínač pro 2FA', pg.locator('#acAppsBox').is_visible() and 'Claude' in pg.inner_text('#acApps') and pg.input_value('#acMcpUrl').endswith('/functions/v1/mcp') and pg.locator('#acApps .mcptr input').count() == 1)
+    pg.locator('#acApps .mcptr input').check(); pg.wait_for_timeout(300)
+    check('připojené aplikace: povolení i s 2FA se uloží', calls(pg, 'setMcpTrusted')[-1] == {'id': 'cl-claude', 'on': True} and pg.evaluate("__S.trusted.includes('cl-claude')"))
+    b2 = pg.locator('#acApps button', has_text='Odebrat přístup'); b2.click(); pg.wait_for_timeout(100); pg.locator('#acApps button', has_text='Opravdu odebrat?').click(); pg.wait_for_timeout(500)
+    check('připojené aplikace: odebrání zruší i povolení a přístup', calls(pg, 'setMcpTrusted')[-1] == {'id': 'cl-claude', 'on': False} and calls(pg, 'revokeGrant')[-1] == 'cl-claude' and 'Claude' not in pg.inner_text('#acApps'))
     pg.click('#accSheet [data-close]')
     check('žádné JS chyby (kalendář, živé změny)', not errs, errs)
     ctx.close()

@@ -257,7 +257,7 @@ Claude (a další AI asistenti, kteří umí MCP) se může připojit k tvému �
 - **Co asistent umí:** číst mapy (osnova, karty, termíny, hledání), přidávat, upravovat, přesouvat a mazat témata a zakládat nové mapy. Neumí číst zamčené mapy, stahovat soubory příloh, mazat celé mapy ani měnit sdílení a nastavení účtu.
 - **Změny vidíš hned** v otevřené mapě. Každá má číslo změny a asistent ji umí **vrátit** – stačí ho požádat („vrať poslední změnu“).
 - **Odebrání přístupu:** Můj účet → *Připojené aplikace* → **Odebrat přístup**. Asistent se k mapám okamžitě přestane dostat.
-- U účtu s **dvoufázovým ověřením** může databáze přístup asistenta odmítnout – asistent to oznámí. Viz časté otázky.
+- U účtu s **dvoufázovým ověřením** po připojení zapni v Můj účet → *Připojené aplikace* u asistenta **Povolit i s dvoufázovým ověřením**. Asistent se přihlašuje bez kódu z ověřovací aplikace, takže bez tohoto povolení mu databáze mapy nevydá. Přepínač jde zapnout jen v MindBranch po přihlášení s kódem.
 
 ## 10. Časté otázky
 
@@ -267,7 +267,7 @@ Claude (a další AI asistenti, kteří umí MCP) se může připojit k tvému �
 
 **Kam jdou data, která posílám AI?** K tvému poskytovateli AI přes tvůj klíč, podle jeho podmínek.
 
-**Připojila jsem Claude, ale hlásí dvoufázové ověření.** Databáze vydá mapy jen relaci, která prošla dvoufázovým ověřením. Odeber přístup v Můj účet → Připojené aplikace a připoj Claude znovu; při přihlášení zadej kód z ověřovací aplikace. Pokud to nepomůže, napiš správkyni.
+**Claude po připojení hlásí dvoufázové ověření.** V Můj účet → Připojené aplikace zapni u Claude **Povolit i s dvoufázovým ověřením** a zkus to znovu.
 
 **Proč nevidím AI funkce ani spodní pole pro pokyny?** Nemáš uložený klíč. Klikni na ikonku ✦ **vlevo dole** (nebo účet → **Nastavení AI**) a ulož klíč. Pole pro pokyny se pak dole objeví a ikonka zmizí.
 

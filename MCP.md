@@ -48,16 +48,16 @@ Agent **nemůže**: číst ani měnit zamčené mapy, stahovat soubory příloh,
 - **Souhlas** (`oauth-souhlas.html`): ukáže jméno aplikace, **adresu, kam se po povolení vrátí**, účet a přesný rozsah. Nic se nepovolí bez kliknutí. Účet s 2FA musí mít relaci aal2, jinak jde nejdřív na přihlášení.
 - **Limity:** požadavek ≤ 1 MB, dávka ≤ 20 volání, ≤ 200 nových témat a ≤ 500 mazaných v jednom volání, výstup ≤ 60 000 znaků, text tématu ≤ 500 znaků, karta ≤ 20 000.
 
-## ⚠️ Rozhodnutí pro Hani: účty s dvoufázovým ověřením
+## Účty s dvoufázovým ověřením (rozhodnuto: varianta C)
 
-Podle dokumentace Supabase nesou OAuth tokeny `aal: "aal1"`. Databáze (`mfa_ok()`) u účtu se zapnutým 2FA vyžaduje `aal2`, takže **účtu s 2FA databáze mapy přes MCP nevydá**. Funkce místo prázdného seznamu vrátí srozumitelnou chybu.
+OAuth tokeny od Supabase mají `aal: "aal1"` (ověřeno 21. 12. 2026 v produkci). Databáze (`mfa_ok()`) u účtu s 2FA chce `aal2`, takže by token aplikace neprošel.
 
-Ověřit po zapnutí: připojit Claude a zavolat `list_maps`.
+**Řešení:** v Můj účet → Připojené aplikace má každá aplikace přepínač **Povolit i s dvoufázovým ověřením**. Migrace `20261221010000_mcp_trusted_clients.sql`:
+- `mcp_trusted_clients (user_id, client_id)` – bez klientského přístupu, nejvýš 10 aplikací na účet,
+- `set_mcp_trusted_client` / `my_mcp_trusted_clients` – jen **relace aplikace** (bez `client_id`) s `aal2`. Token aplikace se sám povolit nemůže a seznam nevidí,
+- `mfa_ok()` uzná token, jehož `client_id` je na seznamu účtu.
 
-- Když token přijde jako `aal2` (Supabase aal převezme z relace při souhlasu), funguje vše a není co řešit.
-- Když jako `aal1`, jsou dvě cesty:
-  1. **Nechat tak** (nejbezpečnější). MCP pak jen pro účty bez 2FA.
-  2. Uznat OAuth token jako splněné 2FA, protože souhlas se dává v relaci aal2. Znamená to změnu `mfa_ok()`: přijmout `client_id is not null` a k tomu ověřit grant. **Snižuje to ochranu:** ukradený refresh token aplikace by obešel 2FA. Neudělala jsem to bez tvého rozhodnutí.
+Kdo zná jen heslo (aal1), seznam nezmění. Jeho vlastní schválená aplikace má jiné `client_id`, takže neprojde. Odebrání přístupu povolení zruší. Zbývá: token povolené aplikace platí bez kódu, stejně jako kterákoli přihlášená relace.
 
 ## Nasazení (až řekneš „nasaď“)
 
