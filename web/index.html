@@ -507,9 +507,11 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
   <p id="acCalState"></p>
   <div id="acCalNew" hidden><div class="row"><input id="acCalUrl" readonly style="flex:1;min-width:200px" aria-label="Odkaz na kalendář"><button class="btn pri" type="button" id="acCalCopy">Kopírovat</button><a class="btn" id="acCalAdd" href="#">Přidat do kalendáře</a></div>
     <p class="hint">Odkaz se ukáže jen teď, ulož si ho do kalendáře hned. <i>Přidat do kalendáře</i> funguje rovnou na iPhonu a Macu. Google Kalendář nebo Outlook: zkopíruj odkaz a přidej ho jako kalendář z adresy URL.</p></div>
+  <label class="chk" id="acCalOpt" hidden><input type="checkbox" id="acCalShared"> Zahrnout i mapy, které mi někdo sdílí</label>
   <div class="row" id="acCalOff" hidden><button class="btn pri" type="button" id="acCalCreate">Vytvořit odkaz</button></div>
   <div class="row" id="acCalOn" hidden><button class="btn" type="button" id="acCalRenew">Vytvořit nový odkaz</button><button class="btn" type="button" id="acCalDel">Zrušit odkaz</button></div>
   <p class="st" id="acCalSt" role="status"></p>
+  <p class="hint" id="acCalNote" hidden>Odkaz zůstává stejný. Změna se projeví při příštím načtení kalendáře, Google Kalendář obnovuje až po několika hodinách.</p>
   <h3>Vzhled</h3>
   <div class="seg" role="radiogroup" aria-label="Vzhled aplikace"><label><input type="radio" name="acTheme" value="system"> Podle systému</label><label><input type="radio" name="acTheme" value="light"> Světlý</label><label><input type="radio" name="acTheme" value="dark"> Tmavý</label></div>
   <h3>Dvoufázové ověření</h3>
@@ -710,7 +712,7 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
     <li><b>Přílohy:</b> soubor do 50 MB nebo odkaz (OneDrive, Google Disk). Soubory vidíš ty a lidé, se kterými mapu sdílíš.</li>
     <li><b>Klikací odkazy:</b> adresa začínající <code>http://</code>, <code>https://</code> nebo <code>www.</code> v názvu nebo textu tématu se rozpozná sama. V mapě a v seznamech se ukáže ikonka ↗ – klik otevře odkaz v nové záložce, u více odkazů nabídne výběr. V kartě i v rozbalené kartě v mapě jsou odkazy klikací přímo v textu; text upravíš kliknutím do textu mimo odkaz nebo na tužku ✎. Holá doména (<code>firma.cz</code>) se odkazem nestane – napiš <code>www.firma.cz</code>.</li>
     <li>Termín přidáš do kalendáře tlačítky <b>Google Kalendář</b>, <b>Outlook 365</b> nebo <b>Stáhnout .ics</b> (Apple Kalendář a další). Upozornění si případně nastavíš přímo v kalendáři.</li>
-    <li><b>Všechny termíny najednou:</b> Můj účet → <b>Termíny v kalendáři</b> → Vytvořit odkaz. Kalendář pak sám ukazuje termíny ze všech tvých map (kromě hotových úkolů) a změny se propisují samy. Odkaz je tajný, jde vyměnit i zrušit.</li></ul></div></details>
+    <li><b>Všechny termíny najednou:</b> Můj účet → <b>Termíny v kalendáři</b> → Vytvořit odkaz. Kalendář pak sám ukazuje termíny z tvých map, volitelně i ze sdílených (kromě hotových úkolů) a změny se propisují samy. Odkaz je tajný, jde vyměnit i zrušit.</li></ul></div></details>
   <details><summary>Značky a hromadné úpravy</summary><div><ul>
     <li>Značky (priorita 1–3, průběh 0 / 50 / 100 % a ikony Zavolat, Čeká se, Napsat, Důležité, Otázka) nastavíš v kartě tématu nebo na kartě <b>Značky</b> v horní liště. Podle ikony jde i filtrovat (Vzhled → Filtr).</li>
     <li>Více témat najednou: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + klik, na telefonu <b>Domů → Vybrat více</b>. Karta pak nastaví značky a přidá nebo odebere štítky u všech vybraných. Přetažením jednoho z nich na jiné téma přesuneš všechna vybraná.</li>
@@ -1895,6 +1897,8 @@ function makeSupabaseBE(cfg){
     async calToken(method){const {data:{session:s}}=await sb.auth.getSession();if(!s)throw{code:401,message:'Přihlášení vypršelo.'};
       let res;try{res=await fetch(fnUrl('calendar/token'),{method,headers:{authorization:'Bearer '+s.access_token,apikey:cfg.supabaseAnonKey}})}catch(_){throw{code:0,message:'Server není dostupný. Zkontroluj připojení.'}}
       let j=null;try{j=await res.json()}catch(_){}if(!res.ok)throw{code:res.status,message:j?.error||`Chyba serveru (${res.status}).`};return j},
+    async calShared(){return E(await sb.rpc('my_calendar_include_shared'))},
+    async setCalShared(v){return E(await sb.rpc('set_calendar_include_shared',{p_value:!!v}))},
     async removeEmail(id){E(await sb.rpc('remove_account_email',{p_id:id}))},
     async verifyEmail(token){let r;try{r=await fetch(fnUrl('public/verify-email'),{method:'POST',headers:{apikey:cfg.supabaseAnonKey,'content-type':'application/json'},body:JSON.stringify({token})})}catch(_){throw{code:0,message:'Server není dostupný.'}}const j=await r.json().catch(()=>null);if(!r.ok)throw{code:r.status,message:j?.error||'Chyba serveru.'};return j?.status||'invalid'},
     async inboxToken(id,rotate){return E(await sb.rpc('map_inbox_token',{p_map:id,p_rotate:!!rotate}))},
@@ -2196,11 +2200,12 @@ async function renderAltEmails(){const ul=$('#acAlt');ul.textContent='';let l=[]
   $('#acAltForm').querySelector('button').disabled=l.length>=5}
 // Termíny v kalendáři (iCal): odkaz se ukáže jen při vytvoření, server drží jen jeho otisk
 function calShow(s,link){const on=!!s?.active,d=$('#acCalDel');d.dataset.c='';d.textContent='Zrušit odkaz';d.classList.remove('danger');
-  $('#acCalOff').hidden=on;$('#acCalOn').hidden=!on;$('#acCalNew').hidden=!link;
+  $('#acCalOff').hidden=on;$('#acCalOn').hidden=!on;$('#acCalNew').hidden=!link;$('#acCalOpt').hidden=!on||!BE.calShared;
+  if(on&&BE.calShared)calOpt();
   if(link){$('#acCalUrl').value=link.url;$('#acCalAdd').href=link.webcal}else{$('#acCalUrl').value='';$('#acCalAdd').href='#'}
   const t=s?.last_used_at?new Date(s.last_used_at).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   $('#acCalState').textContent=!on?'Odkaz zatím nemáš.':link?'Odkaz je aktivní.':t?`Odkaz je aktivní. Naposledy ho kalendář načetl ${t}.`:'Odkaz je aktivní. Kalendář ho zatím nenačetl.'}
-async function renderCal(){st('#acCalSt','');calShow(null);$('#acCalOff').hidden=true;$('#acCalState').textContent='Načítám…';
+async function renderCal(){st('#acCalSt','');$('#acCalNote').hidden=true;calShow(null);$('#acCalOff').hidden=true;$('#acCalState').textContent='Načítám…';
   if(!BE.calToken){$('#acCalState').textContent='V této verzi není k dispozici.';return}
   try{calShow(await BE.calToken('GET'))}catch(e){$('#acCalState').textContent='';st('#acCalSt','Stav odkazu se nepodařilo načíst: '+(e?.message||''),'err')}}
 async function calCreate(btn){btn.disabled=true;st('#acCalSt','Vytvářím odkaz…');
@@ -2210,6 +2215,10 @@ $('#acCalRenew').onclick=e=>{if(confirm('Starý odkaz přestane fungovat. Kalend
 $('#acCalDel').onclick=async e=>{const d=e.currentTarget;if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Opravdu zrušit?';d.classList.add('danger');return}
   d.disabled=true;try{await BE.calToken('DELETE');calShow({active:false});st('#acCalSt','Odkaz je zrušený. Kalendáře, kde byl přidaný, se už neaktualizují.','ok')}catch(err){st('#acCalSt',err?.message||'Zrušení selhalo.','err')}finally{d.disabled=false}};
 $('#acCalCopy').onclick=async()=>{const i=$('#acCalUrl');try{await navigator.clipboard.writeText(i.value)}catch(_){i.select();document.execCommand&&document.execCommand('copy')}st('#acCalSt','Odkaz zkopírován.','ok')};
+async function calOpt(){const c=$('#acCalShared');c.disabled=true;try{const v=await BE.calShared();c.checked=v!==false;c.disabled=v===null}catch(_){$('#acCalOpt').hidden=true}}
+$('#acCalShared').onchange=async e=>{const c=e.currentTarget,v=c.checked;c.disabled=true;
+  try{const r=await BE.setCalShared(v);if(r===null)throw{message:'Nejdřív vytvoř odkaz.'};st('#acCalSt',v?'Kalendář bude ukazovat i sdílené mapy.':'Kalendář bude ukazovat jen tvoje mapy.','ok');$('#acCalNote').hidden=false}
+  catch(err){c.checked=!v;st('#acCalSt',err?.message||'Uložení selhalo.','err')}finally{c.disabled=false}};
 $('#acCalAdd').onclick=e=>{if(!$('#acCalUrl').value)e.preventDefault()};
 $('#acAltForm').onsubmit=async e=>{e.preventDefault();const v=$('#acAltEm').value.trim().toLowerCase();if(!v)return;
   if(v===(ME.email||'').toLowerCase()){st('#acAltSt','Tohle je hlavní e-mail tvého účtu.','err');return}

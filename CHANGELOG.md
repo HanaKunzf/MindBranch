@@ -1,5 +1,9 @@
 # Historie verzí
 
+## v1.17.1 – rozpracováno
+- **Kalendář jen z vlastních map:** v Můj účet → Termíny v kalendáři zrušíš zaškrtnutí *Zahrnout i mapy, které mi někdo sdílí* a kalendář bude ukazovat jen termíny z tvých map. Odkaz zůstává stejný, není potřeba ho přidávat znovu.
+- DB: sloupec `calendar_feeds.include_shared` (výchozí true), `calendar_items` ho respektuje, RPC `my_calendar_include_shared` a `set_calendar_include_shared`. Funkce `calendar` beze změny.
+
 ## v1.17.0 – 20. 12. 2026
 - **Termíny v kalendáři:** v Můj účet si vytvoříš tajný odkaz a přidáš ho do kalendáře v telefonu nebo počítači (Apple Kalendář, Google Kalendář, Outlook a další). Uvidíš v něm termíny ze svých map, vlastních i sdílených, a změny se do kalendáře propisují samy. Hotové úkoly se nezobrazují. Odkaz jde kdykoli vyměnit nebo zrušit.
 - Server: funkce `calendar` (feed `.ics` a správa odkazu), tabulka `calendar_feeds` s jen otiskem tokenu, `calendar_items` jen pro service role.
