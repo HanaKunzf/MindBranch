@@ -1,6 +1,6 @@
 # Historie verzí
 
-## v1.18.0 – rozpracováno
+## v1.18.0 – 21. 12. 2026
 - **Kalendář na úvodní stránce:** tlačítko **Kalendář** otevře okno s termíny ze všech tvých map po dnech (na telefonu jako seznam). Volitelně i ze sdílených map a i hotové úkoly. Klik na termín otevře mapu a vybere téma.
 - **Připojení AI asistenta (MCP):** Claude a další AI asistenti, kteří umí MCP, se můžou připojit k tvému účtu a mapy číst i upravovat – přidávat a upravovat témata, termíny a štítky, přesouvat a mazat větve, zakládat mapy. Každá jejich změna se hned ukáže v otevřené mapě a jde vrátit. Přístup povolíš na stránce se souhlasem a odebereš v Můj účet → Připojené aplikace. Zamčené mapy agent nečte ani nemění.
 - **Dvě záložky se stejnou mapou si už nepřepisují změny:** každá mapa (kromě zamčených) se teď ukládá po tématech a změny z jiné záložky se v ní hned objeví.

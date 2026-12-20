@@ -1,6 +1,28 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.18.0",
+  "date": "21. 12. 2026",
+  "items": [
+   {
+    "t": "Kalendář na úvodní stránce",
+    "h": "<b>Kalendář na úvodní stránce:</b> tlačítko <b>Kalendář</b> otevře okno s termíny ze všech tvých map po dnech (na telefonu jako seznam). Volitelně i ze sdílených map a i hotové úkoly. Klik na termín otevře mapu a vybere téma."
+   },
+   {
+    "t": "Připojení AI asistenta (MCP)",
+    "h": "<b>Připojení AI asistenta (MCP):</b> Claude a další AI asistenti, kteří umí MCP, se můžou připojit k tvému účtu a mapy číst i upravovat – přidávat a upravovat témata, termíny a štítky, přesouvat a mazat větve, zakládat mapy. Každá jejich změna se hned ukáže v otevřené mapě a jde vrátit. Přístup povolíš na stránce se souhlasem a odebereš v Můj účet → Připojené aplikace. Zamčené mapy agent nečte ani nemění."
+   },
+   {
+    "t": "Dvě záložky se stejnou mapou si už nepřepisují změny",
+    "h": "<b>Dvě záložky se stejnou mapou si už nepřepisují změny:</b> každá mapa (kromě zamčených) se teď ukládá po tématech a změny z jiné záložky se v ní hned objeví."
+   },
+   {
+    "t": "Kalendář jen z vlastních map",
+    "h": "<b>Kalendář jen z vlastních map:</b> v Můj účet → Termíny v kalendáři zrušíš zaškrtnutí <i>Zahrnout i mapy, které mi někdo sdílí</i> a kalendář bude ukazovat jen termíny z tvých map. Odkaz zůstává stejný, není potřeba ho přidávat znovu."
+   }
+  ]
+ },
+ {
   "v": "1.17.0",
   "date": "20. 12. 2026",
   "items": [
