@@ -6,6 +6,17 @@
 alter table public.calendar_feeds
   add column if not exists include_shared boolean not null default true;
 
+-- Bezpečný převod data: neplatné datum (např. 2027-02-31 z importu) vrátí null místo chyby.
+-- Oprava: původní calendar_items na takovém datu spadla a celý feed uživatele vracel chybu 500.
+create schema if not exists private;
+create or replace function private.mb_date(p text) returns date language plpgsql immutable set search_path = '' as $$
+begin
+  if p is null or p !~ '^\d{4}-\d{2}-\d{2}$' then return null; end if;
+  return p::date;
+exception when others then return null;
+end $$;
+revoke all on function private.mb_date(text) from public, anon, authenticated;
+
 create or replace function public.calendar_items(p_user uuid)
 returns table (
   map_id uuid,
@@ -26,7 +37,7 @@ as $$
   select m.id, m.title, n.key,
          left(coalesce(n.value->>'text', ''), 300),
          left(coalesce(n.value->>'desc', ''), 8000),
-         (n.value->>'due')::date,
+         private.mb_date(n.value->>'due'),
          case when n.value->>'time' ~ '^\d{2}:\d{2}$' then n.value->>'time' end,
          case when n.value->>'dur' ~ '^\d{1,5}$' then (n.value->>'dur')::int end,
          coalesce(case when n.value->>'progress' ~ '^\d{1,3}$' then (n.value->>'progress')::int end, 0)
@@ -35,8 +46,7 @@ as $$
   where (m.owner_id = p_user
          or (coalesce((select f.include_shared from public.calendar_feeds f where f.user_id = p_user), true)
              and exists (select 1 from public.map_shares s where s.map_id = m.id and s.user_id = p_user)))
-    and n.value->>'due' ~ '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$'
-    and (n.value->>'due')::date between current_date - 60 and current_date + 400
+    and private.mb_date(n.value->>'due') between current_date - 60 and current_date + 400
     and coalesce(case when n.value->>'progress' ~ '^\d{1,3}$' then (n.value->>'progress')::int end, 0) < 100
   order by 6, 7 nulls first
   limit 1000
