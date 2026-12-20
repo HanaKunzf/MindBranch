@@ -275,8 +275,9 @@ with sync_playwright() as p:
     rb(pg, 'Mapa', 'Vzhled'); pg.wait_for_timeout(300); tab(pg, 'Domů')
     check('zpět do mapy', pg.locator('#vw').is_hidden())
     # bez klíče
-    check('bez AI klíče není dole pole pro AI', pg.locator('#aiForm').is_hidden())
-    pg.click('#bAcct'); pg.click('#amSet'); pg.wait_for_timeout(300)
+    check('bez AI klíče není dole pole pro AI, vlevo dole je ikonka Nastavit AI', pg.locator('#aiForm').is_hidden() and pg.locator('#aiSetFab').is_visible())
+    pg.screenshot(path=f'{OUT}/p2_bez_ai.png')
+    pg.click('#aiSetFab'); pg.wait_for_timeout(300)
     check('klik otevře Nastavení AI', pg.locator('#setSheet').is_visible())
     check('nápověda ke klíči', 'console.anthropic.com' in pg.inner_text('#sHelp'))
     pg.fill('#sKey', 'sk-ant-test-1234567890wxyz'); pg.click('#sSave'); pg.wait_for_timeout(400)
@@ -296,7 +297,7 @@ with sync_playwright() as p:
     check('souhrn spotřeby s odhadem', '$3,03' in pg.inner_text('#uSum'), pg.inner_text('#uSum'))
     pg.screenshot(path=f'{OUT}/p2_settings.png', full_page=True)
     pg.click('#setSheet [data-close]')
-    check('po uložení klíče se objeví a funguje AI vstup', pg.locator('#aiForm').is_visible() and pg.inner_text('#send') == 'Pošli' and pg.locator('#prompt').is_enabled())
+    check('po uložení klíče se objeví a funguje AI vstup, ikonka zmizí', pg.locator('#aiForm').is_visible() and pg.locator('#aiSetFab').is_hidden() and pg.inner_text('#send') == 'Pošli' and pg.locator('#prompt').is_enabled())
 
     # ---- přílohy ----
     nid = pg.evaluate("Object.values(__mm.M.nodes).find(n=>n.text==='1 · Základy').id")
