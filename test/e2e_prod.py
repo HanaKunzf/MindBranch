@@ -173,6 +173,8 @@ with sync_playwright() as p:
     check('po přihlášení je pole hesla prázdné (Chrome pak nenabízí uložení při každé mapě)', pg.input_value('#aPw') == '')
     sec = pg.evaluate("[...document.querySelectorAll('input[type=password]')].map(i=>i.id).filter(id=>!/^(aPw|aPw1|aPw2|acPw1|acPw2)$/.test(id))")
     check('mimo přihlášení není v aplikaci žádné pole typu heslo (heslo k mapě, API klíče)', sec == [], str(sec))
+    raw = re.findall(r'<input[^>]*class="sec"[^>]*>', open(f'{ROOT}/web/index.html', encoding='utf8').read())
+    check('maskovaná pole nejsou type=password ani ve zdrojovém HTML (Chrome si původní typ pamatuje)', len(raw) == 7 and all('type="text"' in x and 'password' not in x for x in raw), str(raw))
     check('heslo k mapě a API klíč jsou maskované', pg.evaluate("['lkPw','ulPw','sKey','tKey'].every(id=>{const e=document.getElementById(id);return e.type==='text'&&getComputedStyle(e).webkitTextSecurity==='disc'&&e.autocomplete==='off'})"))
     check('editor větve má vypnuté automatické vyplňování', pg.get_attribute('#ed', 'autocomplete') == 'off')
     check('první mapa se uloží (s popisem a ikonou)', len(calls(pg, 'saveMap')) >= 1 and 'Začínáme s MindBranch' in pg.inner_text('.tile[data-o]'))

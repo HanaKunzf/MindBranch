@@ -553,14 +553,14 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
       <li>Zámek můžeš <b>kdykoli zrušit</b> – pak mapu zase sdílíš a používáš s AI.</li>
       <li>Název a popis mapy zůstávají viditelné, ať ji na úvodní stránce poznáš. Heslo si aplikace pamatuje jen do zavření nebo obnovení stránky.</li>
     </ul>
-    <form class="form" id="lkForm" onsubmit="return false"><label class="f">Heslo k mapě (min. 10 znaků)<input id="lkPw" class="sec" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore minlength="10"></label><label class="f">Heslo znovu<input id="lkPw2" class="sec" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore minlength="10"></label>
+    <form class="form" id="lkForm" onsubmit="return false"><label class="f">Heslo k mapě (min. 10 znaků)<input id="lkPw" class="sec" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore minlength="10"></label><label class="f">Heslo znovu<input id="lkPw2" class="sec" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore minlength="10"></label>
       <label class="chk"><input type="checkbox" id="lkAck"> Rozumím, že při zapomenutí hesla mapu nikdo neobnoví.</label>
       <div class="row"><button class="btn pri" type="button" id="lkDo">Zamknout mapu</button></div></form>
   </div>
   <div id="lkOff" hidden>
     <p>Mapa je <b>zamčená heslem</b>. Sdílení a AI jsou vypnuté. <b>Zapomeneš-li heslo, mapa je nenávratně ztracená.</b></p>
     <h3>Změnit heslo</h3>
-    <form class="form" onsubmit="return false"><label class="f">Nové heslo (min. 10 znaků)<input id="lkNew" class="sec" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore minlength="10"></label><label class="f">Nové heslo znovu<input id="lkNew2" class="sec" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore minlength="10"></label><div class="row"><button class="btn" type="button" id="lkChange">Změnit heslo</button></div></form>
+    <form class="form" onsubmit="return false"><label class="f">Nové heslo (min. 10 znaků)<input id="lkNew" class="sec" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore minlength="10"></label><label class="f">Nové heslo znovu<input id="lkNew2" class="sec" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore minlength="10"></label><div class="row"><button class="btn" type="button" id="lkChange">Změnit heslo</button></div></form>
     <h3>Zrušit zámek</h3>
     <p class="hint">Mapa i přílohy se uloží znovu nešifrovaně. Pak ji jde sdílet a používat s AI.</p>
     <div class="row"><button class="btn danger" type="button" id="lkRemove">Zrušit zámek</button></div>
@@ -572,7 +572,7 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
 <div class="sheet" id="unlockSheet" hidden><div class="panel">
   <h2>🔒 Zamčená mapa</h2>
   <p class="hint" id="ulMap"></p>
-  <form class="form" id="ulForm"><label class="f">Heslo k mapě<input id="ulPw" class="sec" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore required></label>
+  <form class="form" id="ulForm"><label class="f">Heslo k mapě<input id="ulPw" class="sec" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore required></label>
     <div class="row"><button class="btn pri" type="submit" id="ulGo">Odemknout</button><button class="btn" type="button" id="ulCancel">Zrušit</button></div></form>
   <p class="st" id="ulSt" role="status"></p>
   <p class="hint">Zapomenuté heslo nejde obnovit – mapu bez něj neotevře nikdo. Pokud ji už nepotřebuješ, můžeš ji smazat na úvodní stránce.</p>
@@ -655,7 +655,7 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
     <div class="grid2"><label class="f">Poskytovatel<select id="sProv"><option value="anthropic">Anthropic (Claude)</option><option value="openai">OpenAI (ChatGPT)</option><option value="gemini">Google Gemini</option><option value="mistral">Mistral</option><option value="compatible">OpenAI-kompatibilní (OpenRouter, Groq…)</option></select></label>
     <label class="f">Model<input id="sModel" autocomplete="off" spellcheck="false"></label></div>
     <label class="f" id="sBaseL">Adresa API (https)<input id="sBase" placeholder="https://openrouter.ai/api/v1" autocomplete="off" spellcheck="false"></label>
-    <label class="f">API klíč<input id="sKey" class="sec" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false"></label>
+    <label class="f">API klíč<input id="sKey" class="sec" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore></label>
     <div class="row"><button class="btn pri" id="sSave" type="button">Uložit</button><button class="btn" id="sTest" type="button">Otestovat připojení</button><button class="btn" id="sDel" type="button">Smazat klíč</button></div>
     <div class="st" id="sSt"></div>
     <p class="hint" id="sHelp"></p></div>
@@ -663,7 +663,7 @@ input.sec[type=text]{-webkit-text-security:disc;text-security:disc}
     <div class="grid2"><label class="f">Poskytovatel<select id="tProv"><option value="openai">OpenAI</option><option value="gemini">Google Gemini (i video)</option></select></label>
     <label class="f">Model<input id="tModel" autocomplete="off" spellcheck="false"></label></div>
     <label class="chk" id="tCopyL"><input type="checkbox" id="tCopy"> Použít stejný klíč jako pro mapy</label>
-    <label class="f" id="tKeyL">API klíč<input id="tKey" class="sec" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false"></label>
+    <label class="f" id="tKeyL">API klíč<input id="tKey" class="sec" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" data-lpignore="true" data-1p-ignore></label>
     <div class="row"><button class="btn pri" id="tSave" type="button">Uložit</button><button class="btn" id="tDel" type="button">Smazat klíč</button></div>
     <div class="st" id="tSt"></div>
     <p class="hint">Limit souboru: OpenAI 25 MB, Gemini 18 MB. Delší nahrávku převeď do MP3/M4A nebo rozděl.</p></div>
@@ -2087,8 +2087,10 @@ async function openWanted(l){let id=URLMAP;try{id=id||sessionStorage.getItem('mb
   if(ok)await openFromHome(id);else{setUrl(null);say('Mapu z odkazu se nepodařilo otevřít – neexistuje, nebo k ní nemáš přístup.',true)}}
 /* Po použití hesla vyprázdnit pole. Chrome jinak bere každou změnu adresy (?mapa=<id> při otevření mapy) jako odeslání
    přihlášení a pořád dokola nabízí uložit heslo. */
-/* Heslo k mapě a API klíče nejsou přihlašovací hesla: v prohlížečích, které umí maskovat text (Chrome, Edge, Safari, Firefox), z nich uděláme maskovaná textová pole. Chrome pak nenabízí „Uložit heslo“ (s názvem větve jako jménem) ani do nich nedoplňuje heslo k účtu. */
-if(CSS.supports('-webkit-text-security','disc'))document.querySelectorAll('input.sec').forEach(i=>{i.type='text';i.spellcheck=false;i.autocapitalize='off'});
+/* Heslo k mapě a API klíče nejsou přihlašovací hesla. Pole .sec musí být type=text už v HTML a maskuje je CSS (-webkit-text-security).
+   Nestačí přepnout type=password na text skriptem: Chrome si pamatuje, že pole heslem bylo, doplní do něj heslo k účtu a při otevření
+   mapy nabízí „Uložit heslo“ s názvem větve jako jménem. type=password jen v prohlížeči, který text maskovat neumí. */
+if(!CSS.supports('-webkit-text-security','disc'))document.querySelectorAll('input.sec').forEach(i=>{i.type='password'});
 function clearPw(...ids){for(const i of ids.length?ids.map(x=>$(x)):document.querySelectorAll('input[type=password],input.sec'))if(i)i.value=''}
 async function startApp(){clearPw();$('#aCode').value='';if(location.search==='?prihlaseni')history.replaceState(null,'',location.pathname);
   if(BE.mfaState){let ms=null;try{ms=await BE.mfaState()}catch(_){}if(ms&&ms.next==='aal2'&&ms.current!=='aal2'&&ms.totp.length){MFAF=ms.totp[0];showAuth('mfa');setTimeout(()=>$('#aCode').focus(),30);return}}
