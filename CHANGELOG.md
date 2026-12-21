@@ -1,6 +1,10 @@
 # Historie verzí
 
 ## v1.18.2 – rozpracováno
+- **Oprava: sdílení mapy** – v seznamu lidí s přístupem měl e-mail málo místa a výběr oprávnění byl zbytečně široký.
+- **Oprava: zobrazení si pamatuje každá mapa zvlášť** – přepnutí na Osnovu nebo Kalendář v jedné mapě už nepřepne ostatní otevřené mapy; po znovuotevření mapa naběhne v posledním zobrazení.
+- **Oprava: značky u rozbalené karty** – priorita, průběh a ikony jsou u názvu tématu, ne uprostřed karty.
+- Oprava: mapa s odkazem na neexistující podtéma se otevře (strom se při otevření opraví) místo chyby.
 - Oprava: AI asistent při vracení změny hlásil konflikt, i když mapu nikdo neměnil (porovnání záviselo na pořadí údajů, které databáze přeuspořádá).
 
 ## v1.18.1 – 21. 12. 2026

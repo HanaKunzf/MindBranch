@@ -229,7 +229,8 @@ body.at-home .brand{display:block}
 #pres{display:flex;gap:2px;margin-right:4px}#pres[hidden]{display:none}#pres .av{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;border:2px solid var(--card);margin-left:-6px}
 #bShare.on{color:var(--accent)}body.at-home #bShare,body.at-home #pres{display:none!important}
 .peer{fill:none;stroke-width:2.5;stroke-dasharray:5 4}
-.shl{list-style:none;margin:8px 0 0;padding:0}.shl li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.shl .em{flex:1;overflow-wrap:anywhere}
+.shl{list-style:none;margin:8px 0 0;padding:0}.shl li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.shl .em{flex:1;min-width:0;overflow-wrap:anywhere}
+.panel .shl select,.panel #shForm select{width:auto;flex:none;max-width:48%}
 body.ro .ribbon .rb[data-need="1"]{opacity:.45}
 .view #bHome,.view #bAcct,.view #bShare,.view #bUndo,.view #bRedo,.view #save,.view #pres,.view .dock .ai,.view #props .row,.view #upHint,.view #pMarks,.view .tagbox input,.view #calHint{display:none!important}
 .view #props input,.view #props textarea,.view #props select{pointer-events:none;background:transparent}
@@ -992,7 +993,7 @@ function renderStructure(){const vis=visible();let eh='',nh='';
     const F=n._F||{};let t='';if(F.hl)n._l.forEach((l,i)=>{if(l)t+=`<rect class="hl" x="${tx-3}" y="${ty0+s.lh*i+1}" width="${n._lw[i]+6}" height="${s.lh-2}" rx="3" fill="${HL[F.hl][0]}"/>`});
     t+=`<text font-size="${s.s}" font-weight="${n._fw||s.w}" fill="${F.hl?'#1d1d1f':tf}"${F.i?' font-style="italic"':''}${F.u?' text-decoration="underline"':''}>`;n._l.forEach((l,i)=>{t+=`<tspan x="${tx}" y="${ty0+s.lh*(i+.5)}" dominant-baseline="central">${esc(l)}</tspan>`});t+='</text>';
     if(n._m)t+=`<text font-size="12" fill="${mc}"${late(n)?' font-weight="700"':''}><tspan x="${tx}" y="${ty0+n._l.length*s.lh+8.5}" dominant-baseline="central">${esc(n._m)}</tspan></text>`;
-    const mk=n._mw?`<g transform="translate(0,${n._l.length>1||n._m?ty0+s.lh/2:0})">${marker(n,x0)}</g>`:'';
+    const mk=n._mw?`<g transform="translate(0,${n._card||n._l.length>1||n._m?ty0+s.lh/2:0})">${marker(n,x0)}</g>`:'';
     let xp='';if(n._x){const cx=n._card?w/2-s.px-10:x0+n._mw+n._tw+16,cy=n._card?-h/2+s.py+10:(n._l.length>1||n._m?ty0+s.lh/2:0);
       xp=`<g class="xp" data-x="${id}" transform="translate(${cx},${cy})"><circle r="16" fill="transparent"/><rect x="-11" y="-10" width="22" height="20" rx="5" fill="${onRoot?'rgba(255,255,255,.15)':'var(--card)'}" stroke="${onRoot?'#cfe0f7':c}" stroke-width="1.2"/><path d="${n._card?'M-4 2l4-4 4 4':'M-4 -2l4 4 4-4'}" stroke="${tf}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}
     let lk='';if(n._lk){const lx=n._card?w/2-s.px-10-(n._x?28:0):x0+n._mw+n._tw+(n._x?28:0)+16,ly=n._card?-h/2+s.py+10:(n._l.length>1||n._m?ty0+s.lh/2:0);
@@ -1734,7 +1735,9 @@ $('#bImp').onclick=()=>{const t=$('#imp').value.trim();if(!t)return;const prev=M
 /* ---------- views ---------- */
 let VIEW='map',calMonth=null,vFilter='',vd=null,justDragged=false;
 const VNAMES={outline:'Osnova',cal:'Kalendář',gantt:'Gantt',timeline:'Časová osa',prio:'Podle priority',board:'Stav úkolů',matrix:'Matice priorit'};
-function showView(v){VIEW=VNAMES[v]?v:'map';$('#vw').hidden=VIEW==='map';$('#vw').style.top=topH()+'px';if(VIEW!=='map')renderView();renderRibbon();try{localStorage.setItem('mm.view',VIEW)}catch(_){}}
+// Zobrazení (Mapa, Osnova, Kalendář…) si pamatuje každá mapa zvlášť (mb.vw.<mapa>), ne jedno pro všechny
+function showView(v){VIEW=VNAMES[v]?v:'map';$('#vw').hidden=VIEW==='map';$('#vw').style.top=topH()+'px';if(VIEW!=='map')renderView();renderRibbon();try{if(M&&M.id&&M.id!=='view'){if(VIEW==='map')localStorage.removeItem('mb.vw.'+M.id);else localStorage.setItem('mb.vw.'+M.id,VIEW)}}catch(_){}}
+function mapView(id){let v='map';try{v=localStorage.getItem('mb.vw.'+id)||'map'}catch(_){}return VNAMES[v]?v:'map'}
 function order(){const out=[];const w=id=>{for(const c of M.nodes[id].children){out.push(M.nodes[c]);w(c)}};w(M.root);return out}
 function branchOf(n){while(n.parent&&n.parent!==M.root)n=M.nodes[n.parent];return n}
 const ymd=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
@@ -2039,7 +2042,7 @@ $('#bShare').onclick=()=>{if(M&&ME){if(!homeList.find(x=>x.id===M.id))homeList.p
 async function listMaps(){try{return await BE.listMaps()}catch(e){say('Mapy se nepodařilo načíst: '+(e?.message||''),true);return[]}}
 function saveNow(){if(!ME||!M||!saveT)return;clearTimeout(saveT);saveT=0;if(patchMode()){if(RO())return;const d=diffFrom(SAVED),id=M.id;SAVED=d.cur;if(!d.empty)BE.patchMap(id,d.up,d.del,d.meta).catch(e=>say('Změny se nepodařilo uložit: '+(e?.message||''),true));return}const snapM=pack(M),fail=e=>say(`Mapu „${snapM.title}“ se nepodařilo uložit: ${e?.message||''}`,true);
   if(M.lock){if(!LOCKS.has(M.id))return;lkSealMap(M.id,snapM.root,snapM.nodes).then(enc=>BE.saveMap({...snapM,enc})).catch(fail);return}BE.saveMap(snapM).catch(fail)}
-function openMap(m,isNew){saveNow();stopLive();TAGF=null;syncTagF();M={role:'owner',shareCount:0,...m,layout:m.layout||'map',nodes:JSON.parse(JSON.stringify(m.nodes))};for(const n of Object.values(M.nodes))fixTags(n);SAVED=snapNodes();SENT=snapNodes();M.stored=!isNew;syncShareUI();if(collab())startLive();sel=null;undo=[];redo=[];cur={};propsOpen=false;refresh(true);openView();renderRibbon();if(isNew){M.updated=Date.now();clearTimeout(saveT);flush()}try{localStorage.setItem('mm.last',M.id)}catch(_){}mapOpened()}
+function openMap(m,isNew){saveNow();stopLive();TAGF=null;syncTagF();M={role:'owner',shareCount:0,...m,layout:m.layout||'map',nodes:JSON.parse(JSON.stringify(m.nodes))};for(const n of Object.values(M.nodes))fixTags(n);if(M.nodes[M.root])repairTree();SAVED=snapNodes();SENT=snapNodes();M.stored=!isNew;syncShareUI();if(collab())startLive();sel=null;undo=[];redo=[];cur={};propsOpen=false;refresh(true);openView();{const v=mapView(M.id);if(v!==VIEW)showView(v)}renderRibbon();if(isNew){M.updated=Date.now();clearTimeout(saveT);flush()}try{localStorage.setItem('mm.last',M.id)}catch(_){}mapOpened()}
 async function openMapById(id){if(saveT){clearTimeout(saveT);await flush()}let m=await BE.loadMap(id);if(!m){tabDrop(id);if(!HOME&&(!M||M.id!==id))showHome();return say('Mapa nebyla nalezena.',true)}
   if(m.enc){const L=LOCKS.get(id);if(L){const o=JSON.parse(new TextDecoder().decode(await lkDec(L.dek,ub64(m.enc.iv),ub64(m.enc.ct))));m={...m,root:o.root,nodes:o.nodes||{},lock:true}}else{m=await askUnlock(m);if(!m){if(!HOME&&isEmpty())showHome();return}}}
   openMap(m);setTimeout(maybeOfferTour,900);setTimeout(()=>pullInbox(true),600)}
@@ -2099,7 +2102,7 @@ PROFILE=await BE.getProfile();if(PROFILE.disabled){await BE.signOut();showAuth('
   loadTabs();await loadAiSettings();const l=await listMaps();let last=null;try{last=localStorage.getItem('mm.last')}catch(_){}
   // Ukázkovou mapu zakládá server (trigger při vzniku profilu). Záloha pro případ, že ji server nevytvořil a uživatel zatím nic nemá.
   if(!l.length&&!PROFILE?.prefs?.sampleSeeded){sampleMap();openMap(M,true);await flush();const prefs={...(PROFILE.prefs||{}),sampleSeeded:true};PROFILE.prefs=prefs;try{await BE.savePrefs(prefs)}catch(_){}}
-  try{const v=localStorage.getItem('mm.view');if(v&&v!=='map')showView(v)}catch(_){}status('Uloženo');await showHome();await openWanted(l);setTimeout(()=>maybeShowNews(l.length),1200);if(EMAILMSG){say(EMAILMSG);history.replaceState(null,'',location.pathname)}}
+  try{localStorage.removeItem('mm.view')}catch(_){}status('Uloženo');await showHome();await openWanted(l);setTimeout(()=>maybeShowNews(l.length),1200);if(EMAILMSG){say(EMAILMSG);history.replaceState(null,'',location.pathname)}}
 async function loadAiSettings(){try{AIS=await BE.aiSettings()}catch(_){AIS={}}sample=AIS.chat?(p,o)=>BE.ai(p,o):null;syncUI();if(HOME)renderHome()}
 /* ---------- novinky: banner po vydání a okno O aplikaci (data z novinky.js ← CHANGELOG.md) ---------- */
 const RELS=()=>Array.isArray(window.MB_RELEASES)?window.MB_RELEASES:[];
