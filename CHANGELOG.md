@@ -1,7 +1,9 @@
 # Historie verzí
 
-## v1.18.2 – rozpracováno
+## v1.18.2 – 21. 12. 2026
+- **Oprava: Chrome už nenabízí uložit heslo při práci s mapou.** Prohlížeč do skrytého pole pro API klíč sám doplňoval uložené heslo k účtu a po otevření mapy nabízel jeho uložení s názvem větve jako jménem. Podnět Romana.
 - Oprava: AI asistent při vracení změny hlásil konflikt, i když mapu nikdo neměnil (porovnání záviselo na pořadí údajů, které databáze přeuspořádá).
+- Testy: nová sada `npm run test:hesla` (7 scénářů ve skutečném Chromu), E2E 404/404.
 
 ## v1.18.1 – 21. 12. 2026
 - **AI asistent i u účtu s dvoufázovým ověřením:** v Můj účet → Připojené aplikace zapneš u asistenta **Povolit i s dvoufázovým ověřením**. Asistent se přihlašuje bez kódu z ověřovací aplikace, proto mu databáze bez povolení mapy nevydá. Zapnout to jde jen po přihlášení s kódem.

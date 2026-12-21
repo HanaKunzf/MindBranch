@@ -36,7 +36,7 @@ Nastavení Netlify (jednorázově): Project configuration → Build & deploy →
 ## 7.4 Kontrolní seznam vydání (pátek)
 
 1. Všechny PR sprintu mergnuté do `vyvoj`, náhled `vyvoj--mindbranch.netlify.app` proklikaný.
-2. Testy: `npm run test:rls`, `npm run test:functions`, `python3 test/e2e_prod.py` – vše zelené.
+2. Testy: `npm run test:rls`, `npm run test:functions`, `python3 test/e2e_prod.py`, `npm run test:hesla` – vše zelené.
 3. Změnila se příručka? → `node tools/helpdoc.mjs`.
 4. CHANGELOG: nová verze s datem (místo „rozpracováno“). Body pište srozumitelně pro uživatele – z nich vzniká banner Novinky. Technické řádky začínejte `DB:`, `Server:`, `Funkce:` – do banneru se nedostanou.
 4b. `node tools/novinky.mjs` → `web/novinky.js` (banner a okno O aplikaci). Bez tohoto kroku uživatelé novinky neuvidí.

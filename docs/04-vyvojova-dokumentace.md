@@ -29,6 +29,7 @@ pip install playwright && python -m playwright install chromium
 npm run test:rls                              # 46 testů pravidel databáze (PGlite, bez sítě)
 npm run test:functions                        # 35 testů serverových funkcí (Node 22+)
 npm run test:e2e                              # 153 testů UI v Chromiu se simulovaným backendem
+npm run test:hesla                            # 7 scénářů: kdy Chrome nesmí nabízet uložení hesla (skutečný Chrome)
 
 cp web/config.example.js web/config.js        # doplň URL a anon klíč Supabase
 npx serve web                                 # nebo: python3 -m http.server -d web 8080

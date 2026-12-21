@@ -1,6 +1,20 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.18.2",
+  "date": "21. 12. 2026",
+  "items": [
+   {
+    "t": "Oprava: Chrome už nenabízí uložit heslo při práci s mapou.",
+    "h": "<b>Oprava: Chrome už nenabízí uložit heslo při práci s mapou.</b> Prohlížeč do skrytého pole pro API klíč sám doplňoval uložené heslo k účtu a po otevření mapy nabízel jeho uložení s názvem větve jako jménem. Podnět Romana."
+   },
+   {
+    "t": "",
+    "h": "Oprava: AI asistent při vracení změny hlásil konflikt, i když mapu nikdo neměnil (porovnání záviselo na pořadí údajů, které databáze přeuspořádá)."
+   }
+  ]
+ },
+ {
   "v": "1.18.1",
   "date": "21. 12. 2026",
   "items": [
