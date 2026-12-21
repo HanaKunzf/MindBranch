@@ -37,6 +37,7 @@ npm install
 npm run test:rls         # pravidla databáze (PGlite)
 npm run test:functions   # serverové funkce (Node 22+)
 npm run test:e2e         # aplikace v prohlížeči (Playwright + Chromium)
+npm run test:hesla       # skutečný Chrome: kdy nesmí nabízet uložení hesla
 ```
 
 Stav ve vývoji (v1.14.0): RLS 67/67, funkce 55/55, E2E 271/271.

@@ -8,6 +8,8 @@ async function t(name: string, fn: () => Promise<void>) { try { await fn(); pass
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
 const MA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', MS = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', ML = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', MV = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 
+// jako jsonb v Postgresu: klíče objektů seřazené podle délky a pak abecedy
+const jsonb = (x: any): any => Array.isArray(x) ? x.map(jsonb) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map((k) => [k, jsonb(x[k])])) : x;
 function world() {
   const maps: Record<string, MapRow> = {
     [MA]: { id: MA, title: 'Stěhování', owner_id: A, updated_at: '2026-12-20T10:00:00Z', data: { root: 'r', nodes: {
@@ -30,8 +32,8 @@ function world() {
     async patch(map, up, del, tool, summary, before, after) {
       const r = roles[uid]?.[map]; if (!r || r === 'viewer') throw Object.assign(new Error('Mapu nemůžeš upravovat.'), { code: '42501' });
       if (maps[map].data.enc) throw new Error('Mapa je zamčená heslem, agent ji nemůže upravovat.');
-      const n = maps[map].data.nodes; for (const k of del) delete n[k]; Object.assign(n, structuredClone(up));
-      const id = ++seq; audit.push({ id, map_id: map, tool, summary, client_id: 'cli', before, after, undone_at: null, created_at: new Date().toISOString(), user: uid } as any);
+      const n = maps[map].data.nodes; for (const k of del) delete n[k]; Object.assign(n, jsonb(structuredClone(up)));
+      const id = ++seq; audit.push({ id, map_id: map, tool, summary, client_id: 'cli', before: jsonb(before), after: jsonb(after), undone_at: null, created_at: new Date().toISOString(), user: uid } as any);
       return { updated_at: new Date().toISOString(), audit_id: id };
     },
     async createMap(row) { maps[row.id] = { id: row.id, title: row.title, owner_id: uid, updated_at: 'x', data: row.data }; roles[uid][row.id] = 'owner'; },
