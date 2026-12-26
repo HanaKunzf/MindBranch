@@ -97,3 +97,5 @@ form.req input,form.req textarea{transition:border-color .2s,box-shadow .2s}form
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mapsvg .edges path{stroke-dashoffset:0}.mapsvg .nd{opacity:1}.gr b{transform:scaleX(1)}.gr b.ms{transform:rotate(45deg) scale(.8)}}
 
 .tt svg{width:20px;height:20px}.landing #funkce .grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.landing .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.strip .wrap{gap:10px 24px}
+footer .who,footer .legal{display:grid;gap:4px;align-content:start}footer .who b{color:var(--ink);font-size:16px}
+section.block{scroll-margin-top:40px}
