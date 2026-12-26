@@ -50,7 +50,8 @@ Pořadí sekcí ve skriptu (vyhledej `/* ---------- název`):
 | `view` | posun a zoom plátna `{x, y, k}` |
 | `undo`, `redo` | pole JSON snapshotů (max. 100) |
 | `VIEW` | aktivní zobrazení (`map`, `outline`, `cal`, `gantt`, `timeline`, `prio`, `board`, `matrix`) |
-| `TAGF` | aktivní filtr štítku |
+| `TAGF`, `TAGG` | aktivní podmínky filtru (pole) a tytéž podmínky seskupené po druzích |
+| `LATE` | neuložené změny map, které už nejsou otevřené (fronta úloh) |
 | `HOME`, `homeList` | úvodní stránka zobrazena / seznam map |
 | `ME`, `PROFILE`, `AIS` | přihlášený uživatel, profil (role, prefs), metadata nastavení AI |
 | `SAVED`, `SENT`, `LIVE`, `PEERS` | stav uložení a vysílání sdílené mapy, Realtime kanál, lidé online |
@@ -127,6 +128,10 @@ Plátno se ovládá tažením, kolečkem a pinch zoomem; `fit()` vycentruje celo
 
 `RIB` je objekt `{'Karta': [[název skupiny, [[ikona, popisek, akce, potřebuje výběr (1/0), klíč stavu]]]]}`. `renderRibbon()` z něj generuje tlačítka; `isOn(klíč)` určuje zvýraznění (`v:<view>` pro zobrazení, `map/right/org` pro rozvržení, `tagf`, `pick`). Novou akci přidáš řádkem v `RIB` a případně ikonou v `I`.
 
+**Filtr:** `setTagF(podmínka | pole | null)`, `togTagF(podmínka)`. `fKind()` určí druh (`¶p`, `¶s`, `§`, `#`), `hasTagF(id)` = v každém druhu aspoň jedna shoda. Kalendář, nástěnky a matice berou témata přes `fpass()`, osnova, Gantt a časová osa ostatní ztlumí (`tdim`).
+
+**Pořadí sourozenců:** `moveSib(-1 | 1)`; v rozvržení Mindmapa se u hlavních větví počítá každá strana zvlášť. **Velké první písmeno:** `capFirst(nový, starý)` v `endEdit` a u `#pName`.
+
 ## 3.8 Zobrazení
 
 Všechna zobrazení renderuje `renderView()` do `#vw` (překryv přes plátno). Hlavička `vHead()` obsahuje název, ovládací prvky a filtr větve (`vFilter`). Filtr štítku přidává třídy `tdim` / `thide`.
@@ -186,9 +191,11 @@ Chyby se vyhazují jako `{code, message}` s českou hláškou; volající je zob
 
 ## 3.11 Ukládání
 
-- Vlastní mapa: `scheduleSave()` (900 ms) → `flush()` → `BE.saveMap(pack(M))`. Souběžné volání se odloží (`dirty`). Při chybě „Neuloženo!“ a nový pokus za 5 s. `beforeunload` varuje, pokud se ještě ukládá.
-- Sdílená mapa: `diffFrom(SAVED)` → `BE.patchMap` → `SAVED = cur`. Čtenář neukládá.
-- `saveNow()` uloží synchronně při přepnutí mapy nebo odchodu na úvodní stránku.
+- `scheduleSave()` (900 ms) → `flush()` → `saveOnce()`. Uložená nezamčená mapa posílá jen rozdíl (`diffFrom(SAVED)` → `BE.patchMap`), nová a zamčená mapa jde celá (`BE.saveMap`). Čtenář neukládá.
+- `flush()` vrací slib `saveP`, který doběhne až po uložení všeho, co mezitím přibylo (`dirty`).
+- **Při chybě** svítí „Neuloženo!“ a `saveT` drží další pokus za 5 s, takže mapa se dál bere jako neuložená (`unsaved()`), `beforeunload` varuje a otevření jiné mapy nejdřív uloží.
+- **Odchod z mapy** (`saveNow()` v `openMap`): rozdíl převezme úloha `saveJob()` ve frontě `LATE`. `runLate()` ji zkouší v pořadí po mapách každých 5 s a hned po události `online`. Mapa s čekající úlohou se neotevře ve staré podobě ze serveru. Ztracené oprávnění (`42501`) se neopakuje.
+- Fronta je jen v paměti – zavření okna přes varování změny zahodí. Trvalé uložení v zařízení je další etapa (práce offline).
 
 ## 3.12 Živá spolupráce (protokol)
 
