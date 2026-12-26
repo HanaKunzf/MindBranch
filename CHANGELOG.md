@@ -1,5 +1,15 @@
 # Historie verzí
 
+## v1.19.0 – rozpracováno
+- **Oprava: změna se při výpadku připojení neztratí.** Když se uložení nepodařilo a hned potom se otevřela jiná mapa, poslední změna zmizela. Teď ji aplikace zkouší uložit dál i po přepnutí mapy a prohlížeč varuje před zavřením okna.
+- **Filtr s více podmínkami:** ve Vzhled → Filtr vybereš víc priorit, stavů, ikon i štítků najednou. Ve stejné skupině platí „nebo“, mezi skupinami „a zároveň“. Každou podmínku zrušíš zvlášť křížkem a počty na nástěnkách odpovídají filtru.
+- **Posun tématu výš a níž:** tlačítka Domů → Výš / Níž nebo `Alt+↑` / `Alt+↓`, i pro víc vybraných témat.
+- **Velké první písmeno** u nově napsaných a upravených názvů témat. Odkazy, e-maily a domény zůstanou beze změny.
+- **Oprava: sdílení mapy** – v seznamu lidí s přístupem měl e-mail málo místa a výběr oprávnění byl zbytečně široký.
+- **Oprava: zobrazení si pamatuje každá mapa zvlášť** – přepnutí na Osnovu nebo Kalendář v jedné mapě už nepřepne ostatní otevřené mapy; po znovuotevření mapa naběhne v posledním zobrazení.
+- **Oprava: značky u rozbalené karty** – priorita, průběh a ikony jsou u názvu tématu, ne uprostřed karty.
+- Oprava: mapa s odkazem na neexistující podtéma se otevře (strom se při otevření opraví) místo chyby.
+
 ## v1.18.2 – 21. 12. 2026
 - **Oprava: Chrome už nenabízí uložit heslo při práci s mapou.** Prohlížeč do skrytého pole pro API klíč sám doplňoval uložené heslo k účtu a po otevření mapy nabízel jeho uložení s názvem větve jako jménem. Podnět Romana.
 - Oprava: AI asistent při vracení změny hlásil konflikt, i když mapu nikdo neměnil (porovnání záviselo na pořadí údajů, které databáze přeuspořádá).
