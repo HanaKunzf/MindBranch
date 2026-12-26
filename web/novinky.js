@@ -1,6 +1,48 @@
 // Vygenerováno z CHANGELOG.md (node tools/novinky.mjs) – needitovat ručně.
 window.MB_RELEASES = [
  {
+  "v": "1.19.0",
+  "date": "27. 12. 2026",
+  "items": [
+   {
+    "t": "Oprava: změna se při výpadku připojení neztratí.",
+    "h": "<b>Oprava: změna se při výpadku připojení neztratí.</b> Když se uložení nepodařilo a hned potom se otevřela jiná mapa, poslední změna zmizela. Teď ji aplikace zkouší uložit dál i po přepnutí mapy a prohlížeč varuje před zavřením okna."
+   },
+   {
+    "t": "Filtr s více podmínkami",
+    "h": "<b>Filtr s více podmínkami:</b> ve Vzhled → Filtr vybereš víc priorit, stavů, ikon i štítků najednou. Ve stejné skupině platí „nebo“, mezi skupinami „a zároveň“. Každou podmínku zrušíš zvlášť křížkem a počty na nástěnkách odpovídají filtru."
+   },
+   {
+    "t": "Posun tématu výš a níž",
+    "h": "<b>Posun tématu výš a níž:</b> tlačítka Domů → Výš / Níž nebo <code>Alt+↑</code> / <code>Alt+↓</code>, i pro víc vybraných témat."
+   },
+   {
+    "t": "Velké první písmeno",
+    "h": "<b>Velké první písmeno</b> u nově napsaných a upravených názvů témat. Odkazy, e-maily a domény zůstanou beze změny."
+   },
+   {
+    "t": "Oprava: sdílení mapy",
+    "h": "<b>Oprava: sdílení mapy</b> – v seznamu lidí s přístupem měl e-mail málo místa a výběr oprávnění byl zbytečně široký."
+   },
+   {
+    "t": "Oprava: zobrazení si pamatuje každá mapa zvlášť",
+    "h": "<b>Oprava: zobrazení si pamatuje každá mapa zvlášť</b> – přepnutí na Osnovu nebo Kalendář v jedné mapě už nepřepne ostatní otevřené mapy; po znovuotevření mapa naběhne v posledním zobrazení."
+   },
+   {
+    "t": "Oprava: značky u rozbalené karty",
+    "h": "<b>Oprava: značky u rozbalené karty</b> – priorita, průběh a ikony jsou u názvu tématu, ne uprostřed karty."
+   },
+   {
+    "t": "",
+    "h": "Oprava: mapa s odkazem na neexistující podtéma se otevře (strom se při otevření opraví) místo chyby."
+   },
+   {
+    "t": "Web a zásady",
+    "h": "<b>Web a zásady:</b> na stránce O aplikaci je informace, že cenové plány pro předplatné připravujeme (teď je MindBranch zdarma), a v patičce kontakt a údaje provozovatelky. V Zásadách ochrany osobních údajů je nový kontaktní e-mail."
+   }
+  ]
+ },
+ {
   "v": "1.18.2",
   "date": "21. 12. 2026",
   "items": [
