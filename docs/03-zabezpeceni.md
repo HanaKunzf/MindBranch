@@ -271,6 +271,8 @@ Limity: 30 AI požadavků / 10 minut / uživatel (počítá se z tabulky `ai_usa
 
 ---
 
+**Maskovaná pole místo polí typu heslo:** heslo k mapě a API klíče se zadávají do polí s třídou `.sec`, která jsou `type=text` už v HTML a znaky skrývá styl `-webkit-text-security`. Pole `type=password` smí být jen v přihlašovacích formulářích a u změny hesla k účtu. Důvod: Chrome by jinak do polí doplnil heslo k účtu a nabízel uložit API klíč nebo heslo k mapě do správce hesel. Přepnutí typu skriptem nestačí, Chrome si původní typ pamatuje. Omezení: maskování chrání jen před pohledem na obrazovku, stejně jako u pole typu heslo; stránka hodnotu čte v obou případech. Hlídá to `npm run test:hesla` (H1–H8) a kontrola zdrojového HTML v E2E.
+
 ## 9. Ochrana osobních údajů (GDPR) – podklady pro správce
 
 Toto je technický podklad, ne právní rada. Pro ostrý provoz s cizími uživateli si podmínky ověř s odborníkem.

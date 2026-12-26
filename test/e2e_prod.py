@@ -204,11 +204,11 @@ with sync_playwright() as p:
     tab(pg, 'Vzhled'); pg.locator('.rb', has_text='Filtr').click(); pg.wait_for_timeout(300)
     check('filtr: nabídka štítků s počty v pásu karet', pg.locator('#tagMenu').is_visible() and pg.locator('#tagMenu [data-tag]').count() == 3 + 4 + 5 + pg.evaluate("new Set(Object.values(__mm.M.nodes).flatMap(n=>(n.tags||[]).map(t=>t.toLowerCase()))).size") and pg.evaluate("new Set(Object.values(__mm.M.nodes).flatMap(n=>n.tags||[])).size") >= 8)
     check('filtr: sekce Priorita, Stav úkolu, Důležitost a ikony, Štítky', pg.evaluate("[...document.querySelectorAll('#tagMenu .tmh')].map(x=>x.textContent).join(',')") == 'Priorita,Stav úkolu,Důležitost a ikony,Štítky')
-    pg.locator('#tagMenu [data-tag="audit"]').click(); pg.wait_for_timeout(300)
+    pg.locator('#tagMenu [data-tag="audit"]').click(); pg.wait_for_timeout(300); pg.keyboard.press('Escape')
     check('filtr: výběr z nabídky', '#audit' in pg.inner_text('#tagf'))
     pg.click('#tagfX'); pg.wait_for_timeout(200)
     np1 = pg.evaluate("Object.values(__mm.M.nodes).filter(n=>n.priority===1).length")
-    pg.locator('.rb', has_text='Filtr').click(); pg.wait_for_timeout(250); pg.locator('#tagMenu [data-tag="¶p1"]').click(); pg.wait_for_timeout(300)
+    pg.locator('.rb', has_text='Filtr').click(); pg.wait_for_timeout(250); pg.locator('#tagMenu [data-tag="¶p1"]').click(); pg.wait_for_timeout(300); pg.keyboard.press('Escape')
     check('filtr: priorita 1 zvýrazní témata v mapě', np1 >= 1 and 'Priorita 1' in pg.inner_text('#tagf') and pg.locator('.n.tmatch').count() == pg.evaluate("Object.values(__mm.M.nodes).filter(n=>n.priority===1&&document.querySelector('.n[data-id=\"'+n.id+'\"]')).length") and pg.locator('.n.dim').count() > 0, np1)
     pg.evaluate("setTagF('¶s100')"); pg.wait_for_timeout(250)
     check('filtr: stav Hotovo', 'Hotovo' in pg.inner_text('#tagf') and all(pg.evaluate("[...document.querySelectorAll('.n.tmatch')].map(e=>__mm.M.nodes[e.dataset.id].progress)")[i] == 100 for i in range(pg.locator('.n.tmatch').count())))
@@ -1298,6 +1298,108 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{OUT}/p9_home_cal_mobile.png')
     check('žádné JS chyby (kalendář mobil)', not errs, errs)
     ctx.close()
+    # ---------- v1.19: výpadek spojení, víc podmínek filtru, posun v pořadí, velké první písmeno ----------
+    def seed_page(viewport=None, mobile=False):
+        today = __import__('datetime').date.today().isoformat()
+        mk = lambda i, title, extra=None: {'id': i, 'title': title, 'layout': 'map', 'root': 'r', 't': 1, 'nodes': {'r': {'id': 'r', 'text': title, 'parent': None, 'children': ['a', 'b', 'c']},
+            'a': {'id': 'a', 'text': 'Alfa', 'parent': 'r', 'children': ['a1', 'a2', 'a3'], 'side': 'r', 'priority': 1, 'tags': ['EHS'], 'progress': 0}, 'b': {'id': 'b', 'text': 'Beta', 'parent': 'r', 'children': [], 'side': 'l', 'priority': 2, 'tags': ['EHS'], 'progress': 50, 'due': today}, 'c': {'id': 'c', 'text': 'Gama', 'parent': 'r', 'children': [], 'side': 'r', 'priority': 1, 'tags': ['web'], 'due': today},
+            **{k: {'id': k, 'text': k, 'parent': 'a', 'children': []} for k in ('a1', 'a2', 'a3')}}}
+        S = {'logged': True, 'role': 'member', 'maps': {'map-vyp0A': mk('map-vyp0A', 'Mapa A'), 'map-vyp0B': mk('map-vyp0B', 'Mapa B')}, 'prefs': {'onboardDone': True, 'tourDone': True, 'sampleSeeded': True, 'seenVer': '99'}, 'keys': {}, 'users': [], 'files': {}, 'shares': {}}
+        ctx = b.new_context(viewport=viewport or {'width': 1280, 'height': 800}, has_touch=mobile, is_mobile=mobile)
+        ctx.add_init_script("sessionStorage.setItem('mb.tourAsked','1');if(!localStorage.getItem('__mock'))localStorage.setItem('__mock'," + json.dumps(json.dumps(S)) + ");" + MOCK.replace('%LOGGED%', 'true').replace('%ROLE%', 'member')
+            + ";(()=>{const B=window.__MM_BACKEND;for(const k of ['patchMap','saveMap','loadMap']){const o=B[k];B[k]=async(...a)=>{if(window.__net&&window.__net[k]){window.__fails=(window.__fails||0)+1;throw window.__net[k]}return o(...a)}}})()")
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(URL); pg.wait_for_selector('.tile[data-o="map-vyp0A"]')
+        pg.wait_for_timeout(1400); pg.evaluate("document.querySelector('#nwBanner').style.display='none'")
+        return ctx, pg, errs
+    def go(pg, i):
+        if pg.locator('#home').is_hidden(): pg.click('#bHome'); pg.wait_for_selector(f'.tile[data-o="{i}"]')
+        pg.click(f'.tile[data-o="{i}"]'); pg.wait_for_function(f"__mm.M.id==='{i}'"); pg.wait_for_timeout(500)
+    def child(pg, text):
+        pg.evaluate("__mm.sel='b';document.activeElement.blur()"); pg.keyboard.press('Tab'); pg.wait_for_timeout(250); pg.keyboard.type(text); pg.keyboard.press('Enter')
+    srvtexts = lambda pg, i: pg.evaluate(f"Object.values(__S.maps['{i}'].nodes).map(n=>n.text)")
+    down = "window.__net={patchMap:{code:0,message:'výpadek'}}"
+    warns = lambda pg: pg.evaluate("(()=>{const e=new Event('beforeunload',{cancelable:true});dispatchEvent(e);return e.defaultPrevented})()")
+    failed = lambda pg: pg.wait_for_function("document.querySelector('#save').textContent==='Neuloženo!'")
+
+    ctx, pg, errs = seed_page(); go(pg, 'map-vyp0A')
+    pg.evaluate(down); child(pg, 'Změna 1'); failed(pg)
+    check('výpadek: po neúspěšném uložení prohlížeč varuje před zavřením', warns(pg))
+    pg.evaluate("window.__net=null"); go(pg, 'map-vyp0B'); pg.wait_for_timeout(1200)
+    check('výpadek: spojení se obnoví a otevřu jinou mapu – změna se uloží', 'Změna 1' in srvtexts(pg, 'map-vyp0A') and 'Změna 1' not in srvtexts(pg, 'map-vyp0B'), srvtexts(pg, 'map-vyp0A'))
+    check('výpadek: po uložení už nevaruje', not warns(pg))
+    go(pg, 'map-vyp0A'); pg.evaluate(down); child(pg, 'Změna 2'); failed(pg); go(pg, 'map-vyp0B')
+    check('výpadek: přepnutí při trvajícím výpadku – varuje a hlásí', warns(pg) and 'nezavírej' in pg.inner_text('#msg'), pg.inner_text('#msg'))
+    child(pg, 'Změna B'); pg.wait_for_timeout(1300)
+    pg.click('#bHome'); pg.wait_for_selector('.tile[data-o="map-vyp0A"]'); pg.click('.tile[data-o="map-vyp0A"]'); pg.wait_for_timeout(1500)
+    check('výpadek: mapa s čekající změnou se neotevře ve staré podobě', pg.evaluate("__mm.M.id") == 'map-vyp0B', pg.evaluate("__mm.M.id"))
+    pg.evaluate("window.__net=null;dispatchEvent(new Event('online'))"); pg.wait_for_timeout(1200)
+    check('výpadek: po obnovení se uloží změny v obou mapách', 'Změna 2' in srvtexts(pg, 'map-vyp0A') and 'Změna B' in srvtexts(pg, 'map-vyp0B') and not warns(pg), (srvtexts(pg, 'map-vyp0A'), srvtexts(pg, 'map-vyp0B')))
+    go(pg, 'map-vyp0A'); check('výpadek: mapa se otevře i se změnou', 'Změna 2' in pg.evaluate("Object.values(__mm.M.nodes).map(n=>n.text)"))
+    pg.evaluate("window.__net={patchMap:{code:'42501',message:'Mapu nemůžeš upravovat.'}}"); child(pg, 'Bez práva'); failed(pg); go(pg, 'map-vyp0B'); pg.wait_for_timeout(500)
+    check('výpadek: ztracené oprávnění se nezkouší donekonečna', not warns(pg) and 'nejde uložit' in pg.inner_text('#msg'), pg.inner_text('#msg'))
+    pg.evaluate("window.__net={loadMap:{code:0,message:'výpadek'}}"); pg.click('#bHome'); pg.wait_for_timeout(400); pg.click('.tile[data-o="map-vyp0A"]'); pg.wait_for_timeout(500)
+    check('výpadek: mapu nejde načíst – srozumitelná hláška', 'nepodařilo otevřít' in pg.inner_text('#msg'), pg.inner_text('#msg'))
+    check('žádné JS chyby (výpadek)', not errs, errs); ctx.close()
+
+    ctx, pg, errs = seed_page(); go(pg, 'map-vyp0A')
+    # pomalé ukládání: další úprava a přepnutí dřív, než první uložení doběhne a selže
+    pg.evaluate("(()=>{const B=__MM_BACKEND,o=B.patchMap;let n=0;B.patchMap=async(...a)=>{if(n++===0){await new Promise(r=>setTimeout(r,2500));throw{code:0,message:'výpadek'}}return o(...a)}})()")
+    child(pg, 'První'); pg.wait_for_timeout(1000); child(pg, 'Druhá'); pg.wait_for_timeout(100)
+    pg.click('#bHome'); pg.wait_for_selector('.tile[data-o="map-vyp0B"]'); pg.click('.tile[data-o="map-vyp0B"]'); pg.wait_for_function("__mm.M.id==='map-vyp0B'", timeout=12000); pg.wait_for_timeout(1500)
+    x = srvtexts(pg, 'map-vyp0A'); check('výpadek: pomalé uložení selže až po přepnutí – obě změny zůstanou', 'První' in x and 'Druhá' in x and len(srvtexts(pg, 'map-vyp0B')) == 7, (x, srvtexts(pg, 'map-vyp0B')))
+    check('žádné JS chyby (pomalé ukládání)', not errs, errs); ctx.close()
+
+    ctx, pg, errs = seed_page(); go(pg, 'map-vyp0A')
+    pick = lambda f: (pg.locator(f'#tagMenu [data-tag="{f}"]').click(), pg.wait_for_timeout(200))
+    match = lambda: pg.evaluate("[...document.querySelectorAll('.n.tmatch')].map(e=>e.dataset.id).sort().join()")
+    rb(pg, 'Filtr', 'Vzhled'); pick('¶p1'); pick('¶p2')
+    check('filtr: dvě priority = nebo, nabídka zůstane otevřená', match() == 'a,b,c' and pg.locator('#tagMenu').is_visible(), match())
+    check('filtr: počty počítají s ostatními podmínkami', pg.inner_text('#tagMenu [data-tag="ehs"] small') == '2' and pg.locator('#tagMenu [aria-checked=true]').count() == 2)
+    pick('ehs'); check('filtr: priorita a zároveň štítek', match() == 'a,b', match())
+    pg.screenshot(path=f'{OUT}/p12_filter_menu.png')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+    check('filtr: Esc zavře nabídku, filtr zůstane', pg.locator('#tagMenu').is_hidden() and pg.locator('#tagf .fchip').count() == 3 and 'nebo' in pg.inner_text('#tagfL') and '2 témata' in pg.inner_text('#tagf'))
+    pg.locator('.fchip[data-f="¶p2"]').click(); pg.wait_for_timeout(250)
+    check('filtr: křížek zruší jen jednu podmínku', match() == 'a' and pg.locator('#tagf .fchip').count() == 2, match())
+    pg.evaluate("setTagF(['¶p1'])")
+    for v, want in (('prio', 'a,c'), ('board', 'a,c'), ('cal', 'a,c'), ('matrix', 'a,c')):
+        pg.evaluate(f"showView('{v}');document.querySelectorAll('#vw details').forEach(d=>d.open=true)"); pg.wait_for_timeout(200)
+        got = pg.evaluate("[...new Set([...document.querySelectorAll('#vw [data-id]')].map(e=>e.dataset.id))].sort().join()")
+        check(f'filtr: zobrazení {v} ukáže jen vyhovující témata', got == want, got)
+    pg.evaluate("showView('prio')"); pg.wait_for_timeout(200)
+    check('filtr: počty ve sloupcích nástěnky odpovídají filtru', pg.evaluate("[...document.querySelectorAll('#vw .col h3 small')].map(x=>x.textContent).join()") == '2,0,0,0')
+    check('filtr: lišta nepřekrývá nadpis zobrazení', pg.evaluate("document.querySelector('#tagf').getBoundingClientRect().bottom<=document.querySelector('#vw h2').getBoundingClientRect().top"))
+    pg.screenshot(path=f'{OUT}/p12_filter_board.png')
+    for v in ('outline', 'gantt', 'timeline'):
+        pg.evaluate(f"showView('{v}')"); pg.wait_for_timeout(200); check(f'filtr: zobrazení {v} ostatní ztlumí', pg.locator('#vw .tdim').count() > 0)
+    pg.evaluate("showView('map')"); pg.click('#tagfX'); pg.wait_for_timeout(250)
+    check('filtr: křížek na konci zruší všechny', pg.locator('#tagf').is_hidden() and match() == '')
+    # posun v pořadí
+    kids = lambda i: pg.evaluate(f"__mm.M.nodes['{i}'].children.join()")
+    pg.evaluate("__mm.sel='a3';document.activeElement.blur()"); pg.keyboard.press('Alt+ArrowUp'); pg.wait_for_timeout(500)
+    check('posun: Alt+↑ posune téma výš a zůstane vybrané', kids('a') == 'a1,a3,a2' and pg.evaluate("__mm.sel") == 'a3' and pg.evaluate("__mm.T.a3.y<__mm.T.a2.y"), kids('a'))
+    rb(pg, 'Níž', 'Domů'); check('posun: tlačítko Níž', kids('a') == 'a1,a2,a3', kids('a'))
+    n = len(calls(pg, 'patchMap')); pg.keyboard.press('Alt+ArrowDown'); pg.wait_for_timeout(1200)
+    check('posun: poslední téma už níž nejde (jen hláška)', kids('a') == 'a1,a2,a3' and 'poslední' in pg.inner_text('#msg'))
+    pg.evaluate("__mm.sel='a'"); pg.keyboard.press('Alt+ArrowDown'); pg.wait_for_timeout(400)
+    check('posun: hlavní větev přeskočí jen sourozence na stejné straně', pg.evaluate("__mm.T.a.y>__mm.T.c.y&&__mm.M.nodes.a.side==='r'&&__mm.M.nodes.b.side==='l'") and kids('r') == 'b,c,a', kids('r'))
+    pg.keyboard.press('Control+z'); pg.wait_for_timeout(300); check('posun: jde vrátit zpět', kids('r') == 'a,b,c', kids('r'))
+    pg.evaluate("__mm.sel='a2';togglePick('a3')"); pg.evaluate("moveSib(-1)"); pg.wait_for_timeout(300)
+    check('posun: víc vybraných témat najednou', kids('a') == 'a2,a3,a1', kids('a')); pg.keyboard.press('Escape')
+    # velké první písmeno
+    def ren(t):
+        pg.evaluate("__mm.sel='c';document.activeElement.blur()"); pg.keyboard.press('F2'); pg.keyboard.press('Control+A'); pg.keyboard.type(t); pg.keyboard.press('Enter'); pg.wait_for_timeout(150); return pg.evaluate("__mm.M.nodes.c.text")
+    for t, want in (('školení BOZP', 'Školení BOZP'), ('mindbranch.cz', 'mindbranch.cz'), ('https://a.cz', 'https://a.cz'), ('jana@firma.cz', 'jana@firma.cz'), ('iPhone', 'iPhone'), ('úkol: volat', 'Úkol: volat'), ('3 kroky', '3 kroky')):
+        got = ren(t); check(f'velké písmeno: {t} → {want}', got == want, got)
+    ren('výjimka'); check('velké písmeno: ruční návrat na malé se respektuje', ren('výjimka') == 'výjimka')
+    pg.evaluate("__mm.sel='a1';toggleProps(true)"); pg.fill('#pName', 'z karty'); pg.press('#pName', 'Tab'); pg.wait_for_timeout(150)
+    check('velké písmeno: i při úpravě v kartě', pg.evaluate("__mm.M.nodes.a1.text") == 'Z karty')
+    check('velké písmeno: ostatní témata se nemění', pg.evaluate("__mm.M.nodes.a2.text") == 'a2')
+    check('žádné JS chyby (filtr, posun, písmeno)', not errs, errs); ctx.close()
+    ctx, pg, errs = seed_page({'width': 390, 'height': 844}, True); go(pg, 'map-vyp0A')
+    pg.evaluate("setTagF(['¶p1','¶p2','ehs','¶s0'])"); pg.wait_for_timeout(300)
+    check('mobil: lišta filtru se zalomí a vejde se', pg.evaluate("document.querySelector('#tagf').getBoundingClientRect().right<=390"))
+    pg.screenshot(path=f'{OUT}/p12_filter_mobile.png'); ctx.close()
     # ---------- souhlas s připojením aplikace (OAuth) ----------
     def consent(logged=True, aal='aal1', nxt='aal1', already=False):
         ctx = b.new_context(viewport={'width': 1000, 'height': 800}); calls_c = []

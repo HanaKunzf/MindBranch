@@ -9,7 +9,7 @@
 | RLS | `npm run test:rls` | PGlite (Postgres ve WASM), migrace se spouštějí nad emulací `auth`/`storage` | izolace map, souborů, klíčů, profilů; zákaz povýšení role; blokace; anon; sdílení owner/editor/viewer; `apply_map_patch`; veřejný odkaz; žádosti o pozvánku; 2FA (`aal1`/`aal2`) v RLS; pojistky zamčených map; tabulky asistenta nápovědy | 57/57 |
 | Funkce | `npm run test:functions` | Node 22 `--experimental-strip-types`, falešné `Deps`/`ReqDeps` a `fetch` | šifrování a vazba na uživatele; nezveřejnění klíče v chybách; SSRF; limity; cizí soubory; práva správce; žádosti, honeypot, limity IP, tokeny; 2FA v `auth()`, `mfa-reset`; asistent nápovědy (limity, prompt, historie, chyby) | 43/43 |
 | E2E | `npm run test:e2e` | Playwright (Python) + Chromium, `file://web/index.html` se simulovaným backendem | přihlášení, pozvánka, úvodní stránka, onboarding, ukládání, karta, štítky, značky, výběr více, filtr, Gantt a časová osa, AI (mock), nahrávky s odhadem, přílohy, .ics, importy (mmap, xmind, opml, mm, text), sdílení a live (mock kanál), veřejný náhled, záloha a obnova, správa uživatelů, mobilní rozložení, prohlídka aplikace, vzhled (světlý/tmavý), 2FA (zapnutí, kód při přihlášení, vypnutí), zamčené mapy (šifra v DB, odemčení, blokace AI a sdílení, šifrované přílohy, změna hesla, odemknutí), asistent nápovědy, klikací odkazy, duplikace mapy a tématu, export do Excelu a PDF, složky, banner Novinky a O aplikaci, e-mail do mapy (adresa, převzetí do větve, počet na dlaždici), žádné JS chyby | 262/262 |
-| Hesla v Chromu | `npm run test:hesla` | skutečný Chrome se zapnutým správcem hesel (bez obrazovky `xvfb-run -a npm run test:hesla`) | kdy se nabídka „Uložit heslo“ objevit nesmí, viz níže | 7/7 (v1.18.2) |
+| Hesla v Chromu | `npm run test:hesla` | skutečný Chrome se zapnutým správcem hesel (bez obrazovky `xvfb-run -a npm run test:hesla`) | kdy se nabídka „Uložit heslo“ objevit nesmí, viz níže | 8/8 (v1.19.0) |
 
 ### Hesla v Chromu: kdy je nabídka uložit heslo chyba
 
@@ -24,6 +24,7 @@ Playwright má správce hesel vypnutý, proto tohle běžné E2E testy nezachyt�
 | H5 | Obnovení stránky s `?mapa=` | **neptá se** |
 | H6 | Uložení API klíče | **neptá se** |
 | H7 | Zamčení a odemčení mapy heslem | **neptá se** |
+| H8 | Ve správci hesel zůstaly staré záznamy s názvem větve, tři mapy, otevření z dlaždice i z adresy `?mapa=` | **neptá se**, mapy nezmizí |
 
 Pravidlo: tajný údaj, který není přihlašovací heslo, má `class="sec" type="text"` už v HTML. Přepnutí `type=password` na `text` skriptem nestačí, Chrome si původní typ pamatuje. Spouštět před každým vydáním a při každé změně polí nebo přihlášení.
 

@@ -6,7 +6,7 @@ Běžné E2E testy tohle nezachytí – Playwright má správce hesel vypnutý.
 Spuštění:  npm run test:hesla        (na serveru bez obrazovky: xvfb-run -a npm run test:hesla)
 Potřebuje Google Chrome / Chrome for Testing; cestu lze zadat v CHROME_PATH.
 """
-import functools, http.server, os, re, shutil, sys, tempfile, threading
+import functools, http.server, json, os, re, shutil, sys, tempfile, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,16 +27,22 @@ URL = f'http://localhost:{srv.server_port}/index.html'
 
 class Chrome:
     """Čistý profil Chromu; saved=True v něm má uložené heslo k účtu (jako Roman)."""
-    def __init__(s, p, saved, logged):
+    def __init__(s, p, saved, logged, old=(), maps=0):
         s.dir = tempfile.mkdtemp(prefix='mb-chrome-')
         s.c = p.chromium.launch_persistent_context(s.dir, executable_path=CHROME, headless=False, no_viewport=True,
             ignore_default_args=['--enable-automation', '--disable-save-password-bubble'], args=['--password-store=basic', '--window-size=1280,900'])
         if saved:
             pm = s.c.new_page(); pm.goto('chrome://password-manager/passwords'); pm.wait_for_timeout(1200)
             pm.evaluate("([url,username,password])=>chrome.passwordsPrivate.addPassword({url,username,password,note:'',useAccountStore:false})", [URL, MAIL, PW])
+            for name in old:   # záznamy, které Chrome omylem uložil ve starších verzích: název větve jako jméno
+                pm.evaluate("([url,username,password])=>chrome.passwordsPrivate.addPassword({url,username,password,note:'',useAccountStore:false})", [URL, name, PW])
         s.log = s.c.new_page(); s.log.goto('chrome://password-manager-internals'); s.log.wait_for_timeout(400)
         s.pg = s.c.new_page()
         s.pg.add_init_script("try{sessionStorage.setItem('mb.tourAsked','1')}catch(e){}\n" + MOCK.replace('%LOGGED%', 'true' if logged else 'false').replace('%ROLE%', 'admin'))
+        if maps:
+            M = {f'map-hesla{i}': {'id': f'map-hesla{i}', 'title': f'Mapa {i}', 'layout': 'map', 'root': 'r', 't': i, 'nodes': {'r': {'id': 'r', 'text': f'Mapa {i}', 'parent': None, 'children': ['a']}, 'a': {'id': 'a', 'text': f'Větev {i}', 'parent': 'r', 'children': []}}} for i in range(1, maps + 1)}
+            seed = json.dumps({'logged': True, 'role': 'admin', 'maps': M, 'prefs': {'onboardDone': True, 'tourDone': True, 'sampleSeeded': True, 'seenVer': '99'}, 'keys': {}, 'users': [], 'files': {}, 'shares': {}})
+            s.pg.goto(URL.replace('index.html', 'robots.txt')); s.pg.evaluate("v=>localStorage.setItem('__mock',v)", seed)
         s.pg.goto(URL); s.pg.bring_to_front(); s.pg.wait_for_timeout(2500)
         s.pg.mouse.click(640, 850); s.pg.wait_for_timeout(600)   # Chrome zpřístupní doplněné hodnoty až po kliknutí
     def asks(s): return s.log.inner_text('body').count('Decision: ASK')
@@ -74,6 +80,19 @@ with sync_playwright() as p:
     b.pg.click('#ulPw'); b.pg.keyboard.type('dlouheheslo123'); b.pg.click('#ulGo'); b.pg.wait_for_timeout(3000)
     opened = b.pg.locator('#unlockSheet').is_hidden(); b.home()
     check('H7 zamčení a odemčení mapy: žádná nabídka', opened and b.asks() == 0, (opened, b.asks()))
+    b.close()
+
+    # H8: jako u Romana – ve správci hesel zůstaly staré záznamy s názvem větve, víc map, oba způsoby otevření
+    b = Chrome(p, saved=True, logged=True, old=('Název větve A', 'Větev 2'), maps=3)
+    tiles = lambda: b.pg.locator('.tile[data-o]').count()
+    ok = b.filled() == [] and tiles() == 3
+    for i in (1, 2, 3):
+        b.pg.click(f'.tile[data-o="map-hesla{i}"]'); b.pg.wait_for_timeout(1200); b.rename(f'Přejmenovaná {i}'); b.home(); ok = ok and tiles() == 3
+    n1 = b.asks()
+    for i in (1, 2, 3):
+        b.pg.goto(f'{URL}?mapa=map-hesla{i}'); b.pg.wait_for_timeout(2500); b.pg.mouse.click(640, 850); b.pg.wait_for_timeout(400); ok = ok and b.pg.evaluate('__mm.M.id') == f'map-hesla{i}'; b.rename(f'Z adresy {i}')
+    ok = ok and b.filled() == []; b.home()
+    check('H8 staré záznamy ve správci hesel, 3 mapy, otevření z dlaždice i z adresy: žádná nabídka, mapy nezmizí', ok and tiles() == 3 and n1 == 0 and b.asks() == 0, (ok, tiles(), n1, b.asks(), b.filled()))
     b.close()
 
 print(f'\nHesla v Chromu: {sum(results)}/{len(results)} passed'); sys.exit(0 if all(results) else 1)
